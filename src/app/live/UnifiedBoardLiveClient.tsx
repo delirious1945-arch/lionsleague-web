@@ -37,6 +37,10 @@ interface UnifiedBoardLiveProps {
   initialBoardId?: string;
 }
 
+// Zeitgesteuerter Herbstmeister-Wartescreen (12 Stunden aktiv auf Board 1–5)
+const HERBSTMEISTER_BOARD_IDS = new Set(['1', '2', '3', '4', '5']);
+const HERBSTMEISTER_UNTIL_MS = Date.parse('2026-11-28T11:05:00+01:00');
+
 const TARGET_ANGLES: Record<string, { angle: number; color: string; label: string }> = {
   D20: { angle: 0, color: '#ff3366', label: 'Tops · Doppel 20' },
   D10: { angle: 108, color: '#ff3366', label: 'Halb-Tops · Doppel 10' },
@@ -106,6 +110,9 @@ export default function UnifiedBoardLiveClient({ initialBoardId = '1' }: Unified
   });
   const [isFullscreen, setIsFullscreen] = useState<boolean>(false);
   const [currentTime, setCurrentTime] = useState<string>('');
+  const [isHerbstmeisterActive, setIsHerbstmeisterActive] = useState<boolean>(
+    () => Date.now() < HERBSTMEISTER_UNTIL_MS
+  );
   const loadedUiVersionRef = useRef<string | null>(null);
 
   // Synchronisiere boardId mit URL / localStorage
@@ -117,7 +124,7 @@ export default function UnifiedBoardLiveClient({ initialBoardId = '1' }: Unified
     }
   };
 
-  // Digital-Uhr
+  // Digital-Uhr & automatischer 12-Stunden-Ablauf für den Herbstmeister-Wartescreen
   useEffect(() => {
     const update = () => {
       const now = new Date();
@@ -128,6 +135,7 @@ export default function UnifiedBoardLiveClient({ initialBoardId = '1' }: Unified
           second: '2-digit',
         })
       );
+      setIsHerbstmeisterActive(now.getTime() < HERBSTMEISTER_UNTIL_MS);
     };
     update();
     const interval = setInterval(update, 1000);
@@ -258,6 +266,73 @@ export default function UnifiedBoardLiveClient({ initialBoardId = '1' }: Unified
   // 1. STANDBY SCREEN (Wenn kein Spiel aktiv ist)
   // =========================================================================
   if (liveState.status === 'idle' || liveState.gameType === 'idle') {
+    const showHerbstmeisterScreen =
+      isHerbstmeisterActive && HERBSTMEISTER_BOARD_IDS.has(boardId);
+
+    if (showHerbstmeisterScreen) {
+      return (
+        <div className="fixed inset-0 z-50 w-full h-full bg-[#040a1c] text-white overflow-hidden select-none font-sans">
+          {/* Vollbild 16:9 Herbstmeister-Grafik für externe Oche-Monitore */}
+          <Image
+            src="/herbstmeister-monitor.png"
+            alt="Lions Weyhausen – Herbstmeister BBDV 2. Kreisklasse 7"
+            fill
+            sizes="100vw"
+            className="object-contain"
+            priority
+            unoptimized
+          />
+
+          {/* Dezente Kopfzeile: Board-Kennung links, Uhrzeit & Vollbild rechts */}
+          <div className="pointer-events-none absolute top-3 left-4 right-4 z-10 flex items-center justify-between gap-3">
+            <div className="pointer-events-auto flex items-center gap-2.5 px-3.5 py-1.5 rounded-full bg-[#040a1c]/70 backdrop-blur-md border border-amber-400/35 shadow-[0_6px_24px_rgba(0,0,0,0.6)]">
+              <span className="w-2.5 h-2.5 rounded-full bg-amber-400 animate-pulse shadow-[0_0_10px_rgba(251,191,36,0.9)]" />
+              <span className="text-sm sm:text-base font-black tracking-wider text-amber-300 font-mono">
+                BOARD {boardId}
+              </span>
+              <span className="hidden sm:inline text-xs text-slate-300/90 font-mono border-l border-white/15 pl-2.5">
+                Warte auf nächstes Spiel...
+              </span>
+            </div>
+
+            <div className="pointer-events-auto flex items-center gap-2">
+              <div className="px-3 py-1.5 rounded-full bg-[#040a1c]/70 backdrop-blur-md border border-white/15 font-mono text-xs sm:text-sm text-amber-200/95 shadow-[0_6px_24px_rgba(0,0,0,0.6)]">
+                {currentTime}
+              </div>
+              <button
+                onClick={toggleFullscreen}
+                className="p-2 rounded-full bg-[#040a1c]/70 hover:bg-[#0b1638]/90 backdrop-blur-md border border-white/15 text-slate-200 hover:text-amber-300 transition-colors cursor-pointer shadow-[0_6px_24px_rgba(0,0,0,0.6)]"
+                title={isFullscreen ? 'Vollbild beenden' : 'Vollbild aktivieren'}
+                aria-label={isFullscreen ? 'Vollbild beenden' : 'Vollbild aktivieren'}
+              >
+                {isFullscreen ? <Minimize2 className="w-4 h-4" /> : <Maximize2 className="w-4 h-4" />}
+              </button>
+            </div>
+          </div>
+
+          {/* Kompakte Kanal-Leiste unten mittig (stört die Grafik nicht) */}
+          <div className="absolute bottom-3 left-1/2 -translate-x-1/2 z-10 flex items-center gap-2 px-4 py-1.5 rounded-2xl bg-[#040a1c]/75 backdrop-blur-md border border-amber-400/25 shadow-[0_8px_30px_rgba(0,0,0,0.75)]">
+            <span className="text-[11px] text-amber-200/80 font-mono font-bold tracking-wider mr-1">
+              KANAL:
+            </span>
+            {['1', '2', '3', '4', '5'].map((b) => (
+              <button
+                key={b}
+                onClick={() => handleSelectBoard(b)}
+                className={`w-8 h-8 rounded-lg font-mono text-xs font-black transition-all cursor-pointer ${
+                  boardId === b
+                    ? 'bg-gradient-to-b from-amber-300 to-amber-500 text-slate-950 shadow-[0_0_16px_rgba(251,191,36,0.7)] scale-105'
+                    : 'bg-slate-900/80 hover:bg-slate-800 text-slate-300 border border-white/15'
+                }`}
+              >
+                {b}
+              </button>
+            ))}
+          </div>
+        </div>
+      );
+    }
+
     return (
       <div className="fixed inset-0 z-50 w-full h-full bg-[#040711] text-white flex flex-col justify-between p-6 sm:p-12 overflow-hidden select-none font-sans">
         <div className="pointer-events-none absolute inset-0 overflow-hidden">

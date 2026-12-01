@@ -1,0 +1,1028 @@
+@import url("https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,500;0,600;0,700;0,800;0,900;1,700&family=DM+Sans:wght@400;500;600;700&display=swap");
+
+.cricket-scope {
+  color: #f5f3ec;
+  background: #090c0c;
+  font-family: "DM Sans", system-ui, sans-serif;
+  font-synthesis: none;
+  --ink: #0b0e0e;
+  --panel: #111515;
+  --line: #2b3130;
+  --muted: #89908d;
+  --cream: #f2efe5;
+  --amber: #f4bd45;
+  --coral: #ef654f;
+  --teal: #62c6b8;
+  min-height: 100vh;
+}
+
+.cricket-scope button,
+.cricket-scope select {
+  cursor: pointer;
+}
+
+.cricket-scope button:disabled {
+  cursor: not-allowed;
+}
+
+.cricket-scope .app {
+  min-height: 100vh;
+  background:
+    radial-gradient(circle at 15% 0%, rgba(98, 198, 184, 0.08), transparent 32rem),
+    #090c0c;
+}
+
+.cricket-scope .view-switcher {
+  height: 72px;
+  padding: 0 28px;
+  border-bottom: 1px solid #262b2a;
+  background: rgba(9, 12, 12, 0.94);
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  backdrop-filter: blur(16px);
+}
+
+.cricket-scope .brand-group {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.cricket-scope .arena-back-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 12px;
+  border-radius: 8px;
+  border: 1px solid #2a302f;
+  background: #141817;
+  color: #aeb5b2;
+  font-size: 11px;
+  font-weight: 700;
+  text-decoration: none;
+  transition: 0.15s ease;
+}
+
+.cricket-scope .arena-back-link:hover {
+  color: var(--cream);
+  border-color: #4a5350;
+  background: #1c2220;
+}
+
+.cricket-scope .brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.cricket-scope .brand-target {
+  width: 34px;
+  height: 34px;
+  border: 2px solid var(--amber);
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  position: relative;
+}
+
+.cricket-scope .brand-target::before,
+.cricket-scope .brand-target::after {
+  content: "";
+  position: absolute;
+  background: var(--amber);
+  opacity: 0.5;
+}
+
+.cricket-scope .brand-target::before {
+  width: 1px;
+  height: 29px;
+}
+
+.cricket-scope .brand-target::after {
+  height: 1px;
+  width: 29px;
+}
+
+.cricket-scope .brand-target span {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--coral);
+  z-index: 1;
+}
+
+.cricket-scope .brand strong {
+  font: 800 19px/1 "Barlow Condensed", sans-serif;
+  letter-spacing: 0.16em;
+  display: block;
+}
+
+.cricket-scope .brand small {
+  color: var(--muted);
+  font-size: 9px;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+}
+
+.cricket-scope .view-tabs {
+  padding: 5px;
+  border-radius: 10px;
+  background: #151918;
+  display: flex;
+  border: 1px solid #262c2b;
+  gap: 4px;
+}
+
+.cricket-scope .view-tabs button {
+  min-height: 38px;
+  padding: 0 16px;
+  border-radius: 7px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #858c89;
+  font-size: 12px;
+  font-weight: 700;
+  transition: 0.2s ease;
+  background: transparent;
+  border: none;
+}
+
+.cricket-scope .view-tabs button.active {
+  color: var(--ink);
+  background: var(--cream);
+  box-shadow: 0 2px 10px #0008;
+}
+
+.cricket-scope .nav-right {
+  justify-self: end;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.cricket-scope .setup-trigger {
+  min-height: 36px;
+  padding: 0 12px;
+  border-radius: 8px;
+  border: 1px solid #3c4341;
+  background: #171c1b;
+  color: var(--cream);
+  font-size: 11px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  transition: 0.15s ease;
+}
+
+.cricket-scope .setup-trigger:hover {
+  border-color: var(--amber);
+  color: var(--amber);
+}
+
+.cricket-scope .live-status {
+  color: #959b98;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.cricket-scope .live-status span {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--teal);
+  box-shadow: 0 0 10px var(--teal);
+}
+
+.cricket-scope .controller-shell {
+  max-width: 820px;
+  margin: 0 auto;
+  min-height: calc(100vh - 72px);
+  border-inline: 1px solid #202524;
+  background: #0d1010;
+  display: flex;
+  flex-direction: column;
+}
+
+.cricket-scope .controller-header {
+  padding: 20px 26px 0;
+}
+
+.cricket-scope .eyebrow-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 14px;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.cricket-scope .eyebrow-row p {
+  color: #8e9692;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.cricket-scope .eyebrow-row p span {
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  background: #49504e;
+}
+
+.cricket-scope .eyebrow-controls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.cricket-scope .eyebrow-row select {
+  appearance: none;
+  color: var(--amber);
+  background: #1b1b16;
+  border: 1px solid #4d4229;
+  border-radius: 99px;
+  font: 700 10px "DM Sans", sans-serif;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  padding: 7px 30px 7px 12px;
+  background-image:
+    linear-gradient(45deg, transparent 50%, var(--amber) 50%),
+    linear-gradient(135deg, var(--amber) 50%, transparent 50%);
+  background-position: calc(100% - 13px) 12px, calc(100% - 9px) 12px;
+  background-size: 4px 4px;
+  background-repeat: no-repeat;
+}
+
+.cricket-scope .player-cards {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.cricket-scope .player-card {
+  position: relative;
+  overflow: hidden;
+  text-align: left;
+  min-height: 136px;
+  padding: 18px 22px 16px;
+  border: 1px solid #282e2d;
+  background: #151918;
+  border-radius: 13px;
+  color: var(--cream);
+  display: grid;
+  grid-template-columns: 1fr auto;
+  grid-template-rows: auto 1fr auto;
+}
+
+.cricket-scope .player-card::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 3px;
+  opacity: 0;
+  background: var(--amber);
+}
+
+.cricket-scope .player-card.active {
+  border-color: #61502b;
+  background: linear-gradient(135deg, #201d15, #151918 65%);
+}
+
+.cricket-scope .player-card.active::before {
+  opacity: 1;
+}
+
+.cricket-scope .player-card.player-2.active {
+  border-color: #315b55;
+  background: linear-gradient(135deg, #14211f, #151918 65%);
+}
+
+.cricket-scope .player-card.player-2::before {
+  background: var(--teal);
+}
+
+.cricket-scope .player-number {
+  color: #737a77;
+  font: 700 10px "DM Sans", sans-serif;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.cricket-scope .player-name {
+  font: 700 26px "Barlow Condensed", sans-serif;
+  align-self: center;
+}
+
+.cricket-scope .player-card > strong {
+  grid-row: 1 / span 2;
+  grid-column: 2;
+  font: 800 58px/0.92 "Barlow Condensed", sans-serif;
+}
+
+.cricket-scope .player-card > small {
+  color: #7f8783;
+  font-size: 12px;
+}
+
+.cricket-scope .throwing {
+  position: absolute;
+  right: 18px;
+  bottom: 14px;
+  color: var(--amber);
+  font-size: 10px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.11em;
+}
+
+.cricket-scope .player-2 .throwing {
+  color: var(--teal);
+}
+
+.cricket-scope .turn-strip {
+  margin-top: 12px;
+  min-height: 76px;
+  padding: 10px 20px;
+  border-radius: 10px 10px 0 0;
+  background: #171b1a;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  border: 1px solid #272d2c;
+  border-bottom: 0;
+  gap: 8px;
+}
+
+.cricket-scope .turn-strip > div:first-child span {
+  display: block;
+  color: #737a77;
+  font-size: 10px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.cricket-scope .turn-strip > div:first-child strong {
+  font: 700 20px "Barlow Condensed", sans-serif;
+}
+
+.cricket-scope .dart-progress {
+  display: flex;
+  gap: 9px;
+  justify-content: center;
+}
+
+.cricket-scope .dart-progress span {
+  width: 34px;
+  height: 34px;
+  display: grid;
+  place-items: center;
+  border: 1px solid #414745;
+  color: #6f7673;
+  border-radius: 50%;
+  font: 700 13px "DM Sans", sans-serif;
+}
+
+.cricket-scope .dart-progress span.current {
+  border-color: var(--amber);
+  color: var(--amber);
+  box-shadow: inset 0 0 0 3px #171b1a, inset 0 0 0 12px #5f4c24;
+}
+
+.cricket-scope .dart-progress span.done {
+  color: var(--ink);
+  background: var(--amber);
+  border-color: var(--amber);
+}
+
+.cricket-scope .multiplier-toggle {
+  justify-self: end;
+  display: inline-flex;
+  gap: 6px;
+  background: #0f1312;
+  padding: 4px;
+  border-radius: 8px;
+  border: 1px solid #2b3231;
+}
+
+.cricket-scope .multiplier-toggle button {
+  min-width: 52px;
+  min-height: 44px;
+  border-radius: 6px;
+  border: none;
+  background: transparent;
+  color: #8c9491;
+  font-size: 14px;
+  font-weight: 800;
+  transition: 0.15s ease;
+}
+
+.cricket-scope .multiplier-toggle button.active {
+  background: var(--amber);
+  color: var(--ink);
+}
+
+.cricket-scope .score-list {
+  border-top: 1px solid #2a302f;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+.cricket-scope .score-list-head,
+.cricket-scope .score-row {
+  display: grid;
+  grid-template-columns: 1fr 1.25fr 1fr;
+  align-items: center;
+}
+
+.cricket-scope .score-list-head {
+  min-height: 40px;
+  flex-shrink: 0;
+  background: #111514;
+  color: #747b78;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.cricket-scope .score-list-head span {
+  text-align: center;
+}
+
+.cricket-scope .score-row {
+  flex: 1;
+  min-height: 88px;
+  position: relative;
+  border-top: 1px solid #232827;
+  transition: 0.18s ease;
+}
+
+.cricket-scope .score-row > button,
+.cricket-scope .score-row > .mark-display {
+  height: 100%;
+  display: grid;
+  place-items: center;
+  color: var(--cream);
+  background: transparent;
+  border: none;
+}
+
+.cricket-scope .score-row > button:disabled {
+  opacity: 0.45;
+}
+
+.cricket-scope .score-row .segment-label {
+  border-inline: 1px solid #222827;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  padding: 6px 4px;
+}
+
+.cricket-scope .score-row .segment-label:not(:disabled):hover {
+  background: #22231b;
+}
+
+.cricket-scope .score-row .segment-label:not(:disabled):active {
+  background: #2f2d1e;
+}
+
+.cricket-scope .segment-label strong {
+  font: 800 38px/1 "Barlow Condensed", sans-serif;
+  letter-spacing: 0.03em;
+}
+
+.cricket-scope .segment-label small {
+  margin-top: 5px;
+  color: #6c7471;
+  font-size: 11px;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+}
+
+.cricket-scope .score-row.closed {
+  opacity: 0.55;
+  background: #111413;
+}
+
+.cricket-scope .closed-bar {
+  position: absolute;
+  inset: 50% 22% auto;
+  transform: translateY(-50%) rotate(-2deg);
+  height: 26px;
+  display: grid;
+  place-items: center;
+  color: #0b0d0d;
+  background: var(--coral);
+  font: 800 11px "DM Sans", sans-serif;
+  text-transform: uppercase;
+  letter-spacing: 0.17em;
+  box-shadow: 0 2px 12px #0008;
+  pointer-events: none;
+}
+
+.cricket-scope .mark {
+  width: 52px;
+  height: 52px;
+  display: block;
+  position: relative;
+  color: var(--amber);
+}
+
+.cricket-scope .mark i {
+  position: absolute;
+  display: block;
+}
+
+.cricket-scope .mark-stroke {
+  width: 3px;
+  height: 46px;
+  background: currentColor;
+  top: 3px;
+  left: 24.5px;
+  border-radius: 2px;
+}
+
+.cricket-scope .mark-stroke-a {
+  transform: rotate(42deg);
+}
+
+.cricket-scope .mark-stroke-b {
+  transform: rotate(-42deg);
+}
+
+.cricket-scope .mark-ring {
+  inset: 3px;
+  border: 3px solid currentColor;
+  border-radius: 50%;
+}
+
+.cricket-scope .score-row > .mark-display:last-of-type .mark {
+  color: var(--teal);
+}
+
+.cricket-scope .mark-0::after {
+  content: "—";
+  color: #3c4240;
+  font: 500 26px "DM Sans", sans-serif;
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+}
+
+.cricket-scope .mark-closed {
+  color: #59605e !important;
+}
+
+.cricket-scope .quick-actions {
+  position: sticky;
+  bottom: 0;
+  padding: 14px 22px 20px;
+  display: grid;
+  grid-template-columns: 0.8fr 0.9fr 1.4fr;
+  gap: 12px;
+  background: #111514ed;
+  border-top: 1px solid #2b312f;
+  backdrop-filter: blur(12px);
+}
+
+.cricket-scope .quick-actions button {
+  min-height: 70px;
+  border: 1px solid #323836;
+  border-radius: 11px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  color: #b1b6b4;
+  background: #191d1c;
+  transition: 0.15s ease;
+}
+
+.cricket-scope .quick-actions button:hover:not(:disabled) {
+  border-color: #535c59;
+  color: var(--cream);
+}
+
+.cricket-scope .quick-actions button:disabled {
+  opacity: 0.35;
+}
+
+.cricket-scope .quick-actions button span {
+  text-align: left;
+}
+
+.cricket-scope .quick-actions strong,
+.cricket-scope .quick-actions small {
+  display: block;
+}
+
+.cricket-scope .quick-actions strong {
+  font-size: 15px;
+}
+
+.cricket-scope .quick-actions small {
+  color: #777e7b;
+  font-size: 11px;
+  margin-top: 3px;
+}
+
+.cricket-scope .quick-actions .primary-action {
+  color: #16130c;
+  background: var(--amber);
+  border-color: var(--amber);
+}
+
+.cricket-scope .quick-actions .primary-action:hover:not(:disabled) {
+  color: #16130c;
+  filter: brightness(1.06);
+}
+
+.cricket-scope .quick-actions .primary-action small {
+  color: #574518;
+}
+
+/* Spectator display */
+.cricket-scope .board-app {
+  min-height: 100vh;
+  background:
+    linear-gradient(rgba(255, 255, 255, 0.018) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.018) 1px, transparent 1px),
+    radial-gradient(circle at 50% 20%, #202522 0, #0b0e0e 60%);
+  background-size: 34px 34px, 34px 34px, auto;
+}
+
+.cricket-scope .spectator-shell {
+  max-width: 1500px;
+  margin: 0 auto;
+  min-height: calc(100vh - 72px);
+  padding: 24px 5vw 20px;
+  display: flex;
+  flex-direction: column;
+}
+
+.cricket-scope .board-header {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  border-bottom: 1px solid #313735;
+  padding-bottom: 16px;
+}
+
+.cricket-scope .board-kicker {
+  color: var(--amber);
+  text-transform: uppercase;
+  letter-spacing: 0.22em;
+  font-size: 9px;
+  font-weight: 800;
+}
+
+.cricket-scope .board-header h1 {
+  font: 800 32px/0.95 "Barlow Condensed", sans-serif;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+.cricket-scope .board-header h1 i {
+  color: var(--coral);
+  font-style: normal;
+}
+
+.cricket-scope .mode-pill {
+  padding: 8px 18px;
+  border: 1px solid #585043;
+  border-radius: 99px;
+  color: #d8c797;
+  text-transform: uppercase;
+  letter-spacing: 0.16em;
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.cricket-scope .board-meta {
+  text-align: right;
+  text-transform: uppercase;
+  font-size: 10px;
+  letter-spacing: 0.12em;
+}
+
+.cricket-scope .board-meta span {
+  color: #747c79;
+  margin-right: 12px;
+}
+
+.cricket-scope .board-score {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: clamp(32px, 5vw, 72px);
+  align-items: stretch;
+  padding: 24px 2vw 22px;
+  border-bottom: 1px solid #2c3230;
+}
+
+.cricket-scope .board-player {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 28px;
+  min-height: 112px;
+  padding-inline: 28px;
+}
+
+.cricket-scope .board-player::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 3px;
+  background: #343b38;
+}
+
+.cricket-scope .board-player.active::before {
+  background: var(--amber);
+  box-shadow: 0 0 14px var(--amber);
+}
+
+.cricket-scope .board-player-one::before {
+  left: 0;
+}
+
+.cricket-scope .board-player-two::before {
+  right: 0;
+}
+
+.cricket-scope .board-player-two {
+  flex-direction: row-reverse;
+  text-align: right;
+}
+
+.cricket-scope .board-player-two.active::before {
+  background: var(--teal);
+  box-shadow: 0 0 14px var(--teal);
+}
+
+.cricket-scope .board-player-info {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.cricket-scope .board-winner-tag {
+  color: var(--amber);
+  text-transform: uppercase;
+  letter-spacing: 0.15em;
+  font-size: 11px;
+  font-weight: 800;
+}
+
+.cricket-scope .board-player-two .board-winner-tag {
+  color: var(--teal);
+}
+
+.cricket-scope .board-player h2 {
+  font: 700 clamp(28px, 3.3vw, 52px)/1.02 "Barlow Condensed", sans-serif;
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+  margin: 0;
+}
+
+.cricket-scope .board-player-info small {
+  color: #828a86;
+  text-transform: uppercase;
+  font-size: 11px;
+  letter-spacing: 0.14em;
+}
+
+.cricket-scope .big-score {
+  font: 900 clamp(60px, 7.2vw, 108px)/0.85 "Barlow Condensed", sans-serif;
+  color: var(--amber);
+  flex-shrink: 0;
+}
+
+.cricket-scope .board-player-two .big-score {
+  color: var(--teal);
+}
+
+.cricket-scope .board-table {
+  flex: 1;
+  max-width: 800px;
+  width: 70%;
+  min-width: 600px;
+  margin: 0 auto;
+}
+
+.cricket-scope .board-table-head,
+.cricket-scope .board-row {
+  display: grid;
+  grid-template-columns: 1fr 0.65fr 1fr;
+  align-items: center;
+  text-align: center;
+}
+
+.cricket-scope .board-table-head {
+  height: 34px;
+  color: #59615e;
+  font-size: 9px;
+  text-transform: uppercase;
+  letter-spacing: 0.16em;
+}
+
+.cricket-scope .board-row {
+  position: relative;
+  min-height: 62px;
+  border-top: 1px solid #272c2b;
+}
+
+.cricket-scope .board-row > strong {
+  font: 900 clamp(28px, 3.5vw, 48px)/1 "Barlow Condensed", sans-serif;
+  color: #eeece5;
+  text-shadow: 0 0 24px #ffffff22;
+}
+
+.cricket-scope .board-row .mark {
+  justify-self: center;
+}
+
+.cricket-scope .mark-large {
+  transform: scale(0.95);
+  color: var(--amber);
+}
+
+.cricket-scope .board-row .mark:last-of-type {
+  color: var(--teal);
+}
+
+.cricket-scope .board-row.closed > *:not(.board-closed) {
+  opacity: 0.25;
+}
+
+.cricket-scope .board-closed {
+  position: absolute;
+  left: 16%;
+  right: 16%;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: var(--coral);
+  font: 800 10px "DM Sans", sans-serif;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+}
+
+.cricket-scope .board-closed i {
+  height: 2px;
+  flex: 1;
+  background: var(--coral);
+  box-shadow: 0 0 8px #ef654f88;
+}
+
+.cricket-scope .board-footer {
+  min-height: 46px;
+  border-top: 1px solid #303633;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: end;
+  color: #7a817e;
+  font-size: 9px;
+  text-transform: uppercase;
+  letter-spacing: 0.13em;
+  padding-top: 10px;
+}
+
+.cricket-scope .board-footer > div:first-child {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.cricket-scope .board-footer p {
+  color: #b7bcb9;
+}
+
+.cricket-scope .board-footer p b {
+  margin-inline: 9px;
+  color: #535a57;
+}
+
+.cricket-scope .accent-dot {
+  width: 6px;
+  height: 6px;
+  display: inline-block;
+  border-radius: 50%;
+  background: var(--amber);
+  margin-right: 6px;
+  box-shadow: 0 0 8px var(--amber);
+}
+
+.cricket-scope .sponsor {
+  justify-self: end;
+  color: #dedbd2;
+  font: 800 13px "Barlow Condensed", sans-serif;
+  letter-spacing: 0.12em;
+  text-align: right;
+}
+
+.cricket-scope .sponsor small {
+  display: block;
+  color: #747c78;
+  font-size: 6px;
+  letter-spacing: 0.2em;
+}
+
+@media (max-width: 700px) {
+  .cricket-scope .view-switcher {
+    height: 64px;
+    padding: 0 12px;
+    grid-template-columns: auto 1fr auto;
+    gap: 8px;
+  }
+  .cricket-scope .brand small,
+  .cricket-scope .live-status,
+  .cricket-scope .arena-back-link span {
+    display: none;
+  }
+  .cricket-scope .view-tabs button {
+    padding: 0 10px;
+    font-size: 10px;
+  }
+  .cricket-scope .controller-shell {
+    min-height: calc(100vh - 64px);
+    border: 0;
+  }
+  .cricket-scope .controller-header {
+    padding: 16px 14px 0;
+  }
+  .cricket-scope .player-card {
+    min-height: 116px;
+    padding: 14px;
+  }
+  .cricket-scope .player-name {
+    font-size: 20px;
+  }
+  .cricket-scope .player-card > strong {
+    font-size: 44px;
+  }
+  .cricket-scope .turn-strip {
+    padding: 8px 12px;
+    grid-template-columns: 1fr auto;
+  }
+  .cricket-scope .multiplier-toggle {
+    grid-column: 1 / -1;
+    justify-self: stretch;
+    justify-content: center;
+  }
+  .cricket-scope .score-row {
+    min-height: 70px;
+  }
+  .cricket-scope .quick-actions {
+    padding-inline: 10px;
+    grid-template-columns: 0.7fr 0.8fr 1.4fr;
+  }
+  .cricket-scope .quick-actions button {
+    min-height: 60px;
+    gap: 6px;
+  }
+}
+
+@media (max-width: 850px) {
+  .cricket-scope .spectator-shell {
+    padding-inline: 22px;
+    overflow-x: hidden;
+  }
+  .cricket-scope .board-score {
+    gap: 16px;
+    padding-inline: 0;
+  }
+  .cricket-scope .board-player {
+    padding-inline: 14px;
+    gap: 14px;
+    min-height: 88px;
+  }
+  .cricket-scope .board-table {
+    width: 100%;
+    min-width: 0;
+  }
+}

@@ -32,11 +32,6 @@ const UPCOMING_SPECIALS = [
     subtitle: 'Automatische Auslosung, roter Tablet-Buzzer & Live-Glücksrad auf dem TV-Monitor',
   },
   {
-    icon: '🏏',
-    title: 'Klassik-Cricket',
-    subtitle: 'Taktisches Schließen der Zahlen 15–20 + Bull mit Punktekampf',
-  },
-  {
     icon: '🎁',
     title: 'Schrottwichteln am Oche',
     subtitle: '6 geheime Weihnachtspakete erspielen, auspacken & dem Gegner wieder klauen',
@@ -574,6 +569,124 @@ export default function SpecialHubClient({
                 className="w-full min-h-[56px] py-4 px-6 rounded-2xl bg-gradient-to-r from-rose-500 via-amber-500 to-red-600 hover:from-rose-400 hover:to-amber-400 text-white font-black text-base sm:text-lg flex items-center justify-center gap-2.5 shadow-xl shadow-rose-500/25 hover:scale-[1.01] active:scale-[0.99] transition-all cursor-pointer"
               >
                 <span>Rallye starten</span>
+                <ArrowRight className="w-5 h-5" />
+              </Link>
+            </div>
+          </div>
+
+          {/* Karte: Darts Cricket */}
+          <div
+            data-ui-id="SPECIAL.GAME_CRICKET.CARD"
+            className="group relative overflow-hidden rounded-3xl border border-amber-500/35 bg-gradient-to-br from-slate-900/95 via-amber-950/25 to-teal-950/30 p-6 sm:p-7 flex flex-col justify-between gap-6 shadow-2xl hover:border-amber-400/60 transition-all"
+          >
+            <div className="absolute -top-16 -right-16 w-48 h-48 rounded-full bg-amber-500/10 blur-3xl pointer-events-none" />
+            <div className="relative z-10 space-y-4">
+              <div className="flex items-start justify-between gap-3">
+                <div className="flex items-center gap-3.5">
+                  <div className="w-14 h-14 rounded-2xl bg-amber-500/15 border border-amber-400/35 flex items-center justify-center text-3xl shadow-inner shrink-0">
+                    🏏
+                  </div>
+                  <div>
+                    <div className="flex flex-wrap items-center gap-2 mb-1">
+                      <span className="px-2.5 py-0.5 rounded-full text-[11px] font-black uppercase tracking-wider bg-amber-500/20 text-amber-300 border border-amber-500/30">
+                        Klassik · Cut-Throat · No Score
+                      </span>
+                      <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold uppercase tracking-wider bg-slate-800/80 text-teal-300 border border-teal-500/30">
+                        Tablet &amp; Zuschauer-Board
+                      </span>
+                    </div>
+                    <h3 className="text-xl sm:text-2xl font-black text-white tracking-tight">
+                      Darts Cricket
+                    </h3>
+                  </div>
+                </div>
+              </div>
+
+              <p className="text-sm text-slate-300 leading-relaxed">
+                Der weltbekannte Taktik-Klassiker auf 15–20 &amp; Bull! Öffne jedes Segment mit
+                3 Marks (1×/2×/3×), sammle Punkte im Standard-Modus oder verteile Strafpunkte im
+                Cut-Throat-Duell – inklusive Live-MPR und Zuschauer-Ansicht.
+              </p>
+
+              <div className="flex flex-wrap gap-2 text-xs font-semibold text-slate-300">
+                <span className="px-2.5 py-1 rounded-xl bg-slate-950/60 border border-slate-800">
+                  🎯 15–20 &amp; BULL
+                </span>
+                <span className="px-2.5 py-1 rounded-xl bg-slate-950/60 border border-slate-800">
+                  🔥 Standard &amp; Cut-Throat
+                </span>
+                <span className="px-2.5 py-1 rounded-xl bg-slate-950/60 border border-slate-800">
+                  📊 Live-MPR &amp; Undo
+                </span>
+              </div>
+            </div>
+
+            <div className="relative z-10">
+              <Link
+                href={`/special/cricket?board=${activeBoard}`}
+                data-ui-id="SPECIAL.GAME_CRICKET.START_BTN"
+                className="w-full min-h-[56px] py-4 px-6 rounded-2xl bg-gradient-to-r from-amber-400 via-yellow-400 to-teal-400 hover:from-amber-300 hover:to-teal-300 text-slate-950 font-black text-base sm:text-lg flex items-center justify-center gap-2.5 shadow-xl shadow-amber-500/20 hover:scale-[1.01] active:scale-[0.99] transition-all cursor-pointer"
+              >
+                <span>Cricket starten</span>
+                <ArrowRight className="w-5 h-5" />
+              </Link>
+            </div>
+          </div>
+
+          {/* Karte: Darts Connect 4 */}
+          <div
+            data-ui-id="SPECIAL.GAME_CONNECT4.CARD"
+            className="group relative overflow-hidden rounded-3xl border border-cyan-500/35 bg-gradient-to-br from-slate-900/95 via-cyan-950/25 to-slate-900/95 p-6 sm:p-7 flex flex-col justify-between gap-6 shadow-2xl hover:border-cyan-400/60 transition-all"
+          >
+            <div className="absolute -top-16 -right-16 w-48 h-48 rounded-full bg-cyan-500/10 blur-3xl pointer-events-none" />
+            <div className="relative z-10 space-y-4">
+              <div className="flex items-start justify-between gap-3">
+                <div className="flex items-center gap-3.5">
+                  <div className="w-14 h-14 rounded-2xl bg-cyan-500/15 border border-cyan-400/35 flex items-center justify-center text-3xl shadow-inner shrink-0">
+                    🟡
+                  </div>
+                  <div>
+                    <div className="flex flex-wrap items-center gap-2 mb-1">
+                      <span className="px-2.5 py-0.5 rounded-full text-[11px] font-black uppercase tracking-wider bg-cyan-500/20 text-cyan-300 border border-cyan-500/30">
+                        7×6 Vier Gewinnt
+                      </span>
+                      <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold uppercase tracking-wider bg-slate-800/80 text-yellow-300 border border-yellow-500/30">
+                        Zahlen-Rotation (1–20)
+                      </span>
+                    </div>
+                    <h3 className="text-xl sm:text-2xl font-black text-white tracking-tight">
+                      Darts Connect 4
+                    </h3>
+                  </div>
+                </div>
+              </div>
+
+              <p className="text-sm text-slate-300 leading-relaxed">
+                Das 7×6 Schwerkraft-Gitter am Dartboard! Jeder Treffer wirft genau 1 Chip in die
+                Spalte – und nach jeder 3. Aufnahme wechseln alle 7 Zielzahlen per Zufall (1–20),
+                sodass das gesamte Board bespielt werden muss.
+              </p>
+
+              <div className="flex flex-wrap gap-2 text-xs font-semibold text-slate-300">
+                <span className="px-2.5 py-1 rounded-xl bg-slate-950/60 border border-slate-800">
+                  🔄 Rotation alle 3 Aufnahmen
+                </span>
+                <span className="px-2.5 py-1 rounded-xl bg-slate-950/60 border border-slate-800">
+                  🎯 1 Treffer = 1 Chip
+                </span>
+                <span className="px-2.5 py-1 rounded-xl bg-slate-950/60 border border-slate-800">
+                  📺 16:9 Arena-Monitor
+                </span>
+              </div>
+            </div>
+
+            <div className="relative z-10">
+              <Link
+                href={`/special/connect4?board=${activeBoard}`}
+                data-ui-id="SPECIAL.GAME_CONNECT4.START_BTN"
+                className="w-full min-h-[56px] py-4 px-6 rounded-2xl bg-gradient-to-r from-red-500 via-amber-400 to-yellow-400 hover:from-red-400 hover:to-yellow-300 text-slate-950 font-black text-base sm:text-lg flex items-center justify-center gap-2.5 shadow-xl shadow-amber-500/20 hover:scale-[1.01] active:scale-[0.99] transition-all cursor-pointer"
+              >
+                <span>Connect 4 starten</span>
                 <ArrowRight className="w-5 h-5" />
               </Link>
             </div>
