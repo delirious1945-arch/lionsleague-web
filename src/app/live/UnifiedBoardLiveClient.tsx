@@ -31,6 +31,7 @@ import {
 } from '@/app/special/dartsgolf/types';
 import HolographicDartsRallyCockpit from '@/components/HolographicDartsRallyCockpit';
 import { createInitialRallyState } from '@/app/special/dartsrally/types';
+import HolographicCricketCockpit from '@/components/HolographicCricketCockpit';
 import { getPlayerBySlug, isPlayerSlug } from '@/lib/playerSlugs';
 
 interface UnifiedBoardLiveProps {
@@ -834,6 +835,21 @@ export default function UnifiedBoardLiveClient({ initialBoardId = '1' }: Unified
         boardId={boardId}
         rally={rallyState}
         currentTime={currentTime}
+        isFullscreen={isFullscreen}
+        onToggleFullscreen={toggleFullscreen}
+      />
+    );
+  }
+
+  // =========================================================================
+  // 14. SPIEL: DARTS CRICKET
+  // =========================================================================
+  if (liveState.gameType === 'cricket') {
+    const cd = liveState.cricketData || {};
+    return (
+      <HolographicCricketCockpit
+        boardId={boardId}
+        data={cd}
         isFullscreen={isFullscreen}
         onToggleFullscreen={toggleFullscreen}
       />

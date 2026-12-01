@@ -2,8 +2,15 @@
 
 import React, { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
-import { ArrowLeft, Dices, RotateCcw, Settings2, Trophy, X } from 'lucide-react';
+import { ArrowLeft, Dices, RotateCcw, Settings2, Trophy } from 'lucide-react';
 import type { Player } from '@/lib/data';
+import { getBoardNumberFromSessionName } from '@/lib/session';
+import {
+  getBoardDisplayName,
+  getPlayerSlug,
+  isPlayerSlug,
+  isValidBoardId,
+} from '@/lib/playerSlugs';
 import './cricket.css';
 
 export type CricketSegment = '20' | '19' | '18' | '17' | '16' | '15' | 'bull';
@@ -21,7 +28,7 @@ interface CricketPlayerState {
 interface CricketSnapshot {
   players: [CricketPlayerState, CricketPlayerState];
   activePlayer: CricketPlayerId;
-  dartsUsedInTurn: number;
+  marksInTurn: number;
   round: number;
   turnsInRound: number;
   winner: CricketPlayerId | null;
@@ -147,22 +154,10 @@ function Icon({
   name,
   size = 20,
 }: {
-  name: 'screen' | 'tablet' | 'undo' | 'skip' | 'close' | 'signal';
+  name: 'undo' | 'skip' | 'close';
   size?: number;
 }) {
   const paths = {
-    screen: (
-      <>
-        <rect x="3" y="4" width="18" height="13" rx="2" />
-        <path d="M8 21h8M12 17v4" />
-      </>
-    ),
-    tablet: (
-      <>
-        <rect x="5" y="2" width="14" height="20" rx="2.5" />
-        <path d="M10 18h4" />
-      </>
-    ),
     undo: (
       <>
         <path d="M9 7 4 12l5 5" />
@@ -176,9 +171,6 @@ function Icon({
       </>
     ),
     close: <path d="m6 6 12 12M18 6 6 18" />,
-    signal: (
-      <path d="M5 16.5a10 10 0 0 1 14 0M8.5 20a5 5 0 0 1 7 0M2 13a14 14 0 0 1 20 0" />
-    ),
   };
   return (
     <svg
@@ -239,23 +231,30 @@ export default function CricketClient({ players: dbPlayers, currentUser }: Crick
     return second?.name || 'Jonas Kern';
   }, [validPlayers, defaultP1]);
 
-  const [view, setView] = useState<'controller' | 'board'>('controller');
+  const sessionBoardNum = getBoardNumberFromSessionName(currentUser?.name);
+  const rawUserSlug = currentUser?.name ? getPlayerSlug(currentUser.name) : null;
+  const validUserSlug = rawUserSlug && isPlayerSlug(rawUserSlug) ? rawUserSlug : null;
+
+  const [gamePhase, setGamePhase] = useState<'setup' | 'playing'>('setup');
+  const [sessionId, setSessionId] = useState<string>(
+    () => `cricket-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`
+  );
   const [mode, setMode] = useState<CricketMode>('standard');
-  const [boardId, setBoardId] = useState<string>('01');
+  const [boardId, setBoardId] = useState<string>(
+    () => sessionBoardNum || validUserSlug || '1'
+  );
   const [players, setPlayers] = useState<[CricketPlayerState, CricketPlayerState]>(() => [
     createFreshPlayer(defaultP1),
     createFreshPlayer(defaultP2),
   ]);
   const [activePlayer, setActivePlayer] = useState<CricketPlayerId>(1);
-  const [dartsUsedInTurn, setDartsUsedInTurn] = useState<number>(0);
-  const [multiplier, setMultiplier] = useState<1 | 2 | 3>(1);
+  const [marksInTurn, setMarksInTurn] = useState<number>(0);
   const [round, setRound] = useState<number>(1);
   const [turnsInRound, setTurnsInRound] = useState<number>(0);
   const [winner, setWinner] = useState<CricketPlayerId | null>(null);
   const [history, setHistory] = useState<CricketSnapshot[]>([]);
 
-  // Setup-Modal State
-  const [showSetup, setShowSetup] = useState<boolean>(false);
+  // Setup State
   const [setupP1, setSetupP1] = useState<string>(defaultP1);
   const [setupP2, setSetupP2] = useState<string>(defaultP2);
   const [setupStarter, setSetupStarter] = useState<'random' | 1 | 2>('random');
@@ -266,10 +265,23 @@ export default function CricketClient({ players: dbPlayers, currentUser }: Crick
 
   useEffect(() => {
     if (typeof window === 'undefined') return;
-    const params = new URLSearchParams(window.location.search);
-    const b = params.get('board');
-    if (b && ['1', '2', '3', '4', '5'].includes(b)) {
-      setBoardId(b.padStart(2, '0'));
+    if (sessionBoardNum) {
+      setBoardId(sessionBoardNum);
+    } else {
+      const params = new URLSearchParams(window.location.search);
+      const urlBoard = params.get('board')?.trim().toLowerCase();
+      if (urlBoard && isValidBoardId(urlBoard)) {
+        setBoardId(urlBoard);
+      } else if (validUserSlug) {
+        setBoardId(validUserSlug);
+      } else {
+        try {
+          const savedBoard = localStorage.getItem('lions_tablet_board')?.trim().toLowerCase();
+          if (savedBoard && isValidBoardId(savedBoard)) {
+            setBoardId(savedBoard);
+          }
+        } catch {}
+      }
     }
     try {
       const raw = localStorage.getItem(CACHE_KEY);
@@ -286,7 +298,7 @@ export default function CricketClient({ players: dbPlayers, currentUser }: Crick
         }
       }
     } catch {}
-  }, []);
+  }, [sessionBoardNum, validUserSlug]);
 
   useEffect(() => {
     if (winner) {
@@ -304,7 +316,7 @@ export default function CricketClient({ players: dbPlayers, currentUser }: Crick
             boardId,
             players,
             activePlayer,
-            dartsUsedInTurn,
+            marksInTurn,
             round,
             turnsInRound,
             winner,
@@ -313,7 +325,7 @@ export default function CricketClient({ players: dbPlayers, currentUser }: Crick
         );
       } catch {}
     }
-  }, [mode, boardId, players, activePlayer, dartsUsedInTurn, round, turnsInRound, winner]);
+  }, [mode, boardId, players, activePlayer, marksInTurn, round, turnsInRound, winner]);
 
   const modeLabel =
     mode === 'standard'
@@ -321,6 +333,85 @@ export default function CricketClient({ players: dbPlayers, currentUser }: Crick
       : mode === 'cut_throat'
       ? 'Cut-Throat'
       : 'No Score';
+
+  const boardDisplayName = getBoardDisplayName(boardId);
+
+  // Echtzeit-Broadcast an externen TV-Monitor (/api/live/board + BroadcastChannel)
+  useEffect(() => {
+    if (gamePhase !== 'playing') return;
+
+    const payload = {
+      boardId,
+      sessionId,
+      status: winner ? ('completed' as const) : ('playing' as const),
+      gameType: 'cricket' as const,
+      gameTitle: `Darts Cricket · ${modeLabel}`,
+      p1Name: players[0].name,
+      p2Name: players[1].name,
+      activePlayer,
+      gameMode: mode,
+      scoreP1: players[0].score,
+      scoreP2: players[1].score,
+      currentRound: round,
+      winner: winner ? players[winner - 1].name : undefined,
+      cricketData: {
+        mode,
+        modeLabel,
+        boardId,
+        round,
+        activePlayer,
+        marksInTurn,
+        dartsUsedInTurn: marksInTurn,
+        winner,
+        players,
+      },
+      updatedAt: Date.now(),
+    };
+
+    try {
+      if (typeof window !== 'undefined' && 'BroadcastChannel' in window) {
+        const bc = new BroadcastChannel(`lions_board_live_sync_${boardId}`);
+        bc.postMessage(payload);
+        bc.close();
+      }
+      localStorage.setItem(`lions_board_live_sync_${boardId}`, JSON.stringify(payload));
+      fetch('/api/live/board', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+      }).catch(() => {});
+    } catch {}
+  }, [
+    gamePhase,
+    boardId,
+    sessionId,
+    mode,
+    modeLabel,
+    players,
+    activePlayer,
+    marksInTurn,
+    round,
+    winner,
+  ]);
+
+  // 12-Sekunden-Heartbeat während des laufenden Spiels
+  useEffect(() => {
+    if (gamePhase !== 'playing' || winner) return;
+    const interval = setInterval(() => {
+      fetch('/api/live/board', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          boardId,
+          sessionId,
+          gameType: 'cricket',
+          status: 'playing',
+          heartbeat: true,
+        }),
+      }).catch(() => {});
+    }, 12000);
+    return () => clearInterval(interval);
+  }, [gamePhase, boardId, sessionId, winner]);
 
   const active = players[activePlayer - 1];
 
@@ -330,7 +421,7 @@ export default function CricketClient({ players: dbPlayers, currentUser }: Crick
       {
         players: clonePlayers(players),
         activePlayer,
-        dartsUsedInTurn,
+        marksInTurn,
         round,
         turnsInRound,
         winner,
@@ -339,23 +430,24 @@ export default function CricketClient({ players: dbPlayers, currentUser }: Crick
   };
 
   const addHit = (segment: CricketSegment) => {
-    if (winner || dartsUsedInTurn >= 3) return;
+    if (winner || marksInTurn >= 9) return;
     const isClosed = players.every((p) => p.hits[segment] >= 3);
     if (isClosed) return;
 
     saveHistory();
-    const effectiveMult = segment === 'bull' ? Math.min(multiplier, 2) : multiplier;
     const playerIndex = activePlayer - 1;
     const opponentIndex = activePlayer === 1 ? 1 : 0;
 
     const next = clonePlayers(players);
     const prevHits = next[playerIndex].hits[segment];
-    const totalAfter = prevHits + effectiveMult;
+    const totalAfter = prevHits + 1;
     const scoringMarks = Math.max(0, totalAfter - 3);
 
     next[playerIndex].hits[segment] = Math.min(3, totalAfter);
-    next[playerIndex].totalDarts += 1;
-    next[playerIndex].totalMarks += effectiveMult;
+    if (marksInTurn === 0) {
+      next[playerIndex].totalDarts += 3;
+    }
+    next[playerIndex].totalMarks += 1;
 
     if (scoringMarks > 0 && next[opponentIndex].hits[segment] < 3) {
       if (mode === 'standard') {
@@ -369,8 +461,7 @@ export default function CricketClient({ players: dbPlayers, currentUser }: Crick
     const maybeWinner = checkWinner(next, mode, activePlayer);
 
     setPlayers(next);
-    setDartsUsedInTurn((v) => v + 1);
-    setMultiplier(1);
+    setMarksInTurn((v) => v + 1);
     setStarterNotice(null);
 
     if (maybeWinner) {
@@ -384,20 +475,11 @@ export default function CricketClient({ players: dbPlayers, currentUser }: Crick
   };
 
   const handleMiss = () => {
-    if (winner || dartsUsedInTurn >= 3) return;
+    if (winner || marksInTurn > 0) return;
     saveHistory();
     const next = clonePlayers(players);
-    next[activePlayer - 1].totalDarts += 1;
+    next[activePlayer - 1].totalDarts += 3;
     setPlayers(next);
-    setDartsUsedInTurn((v) => v + 1);
-    setMultiplier(1);
-    setStarterNotice(null);
-    playCricketTone('miss');
-  };
-
-  const finishTurn = () => {
-    if (winner) return;
-    saveHistory();
     const nextTurns = turnsInRound + 1;
     if (nextTurns >= 2) {
       setRound((r) => r + 1);
@@ -406,8 +488,28 @@ export default function CricketClient({ players: dbPlayers, currentUser }: Crick
       setTurnsInRound(nextTurns);
     }
     setActivePlayer((v) => (v === 1 ? 2 : 1));
-    setDartsUsedInTurn(0);
-    setMultiplier(1);
+    setMarksInTurn(0);
+    setStarterNotice(null);
+    playCricketTone('miss');
+  };
+
+  const finishTurn = () => {
+    if (winner) return;
+    saveHistory();
+    if (marksInTurn === 0) {
+      const next = clonePlayers(players);
+      next[activePlayer - 1].totalDarts += 3;
+      setPlayers(next);
+    }
+    const nextTurns = turnsInRound + 1;
+    if (nextTurns >= 2) {
+      setRound((r) => r + 1);
+      setTurnsInRound(0);
+    } else {
+      setTurnsInRound(nextTurns);
+    }
+    setActivePlayer((v) => (v === 1 ? 2 : 1));
+    setMarksInTurn(0);
     setStarterNotice(null);
   };
 
@@ -416,7 +518,7 @@ export default function CricketClient({ players: dbPlayers, currentUser }: Crick
     if (!previous) return;
     setPlayers(previous.players);
     setActivePlayer(previous.activePlayer);
-    setDartsUsedInTurn(previous.dartsUsedInTurn);
+    setMarksInTurn(previous.marksInTurn);
     setRound(previous.round);
     setTurnsInRound(previous.turnsInRound);
     setWinner(previous.winner);
@@ -430,16 +532,16 @@ export default function CricketClient({ players: dbPlayers, currentUser }: Crick
   ) => {
     const starter: CricketPlayerId =
       starterChoice === 'random' ? (Math.random() < 0.5 ? 1 : 2) : starterChoice;
+    setSessionId(`cricket-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`);
     setPlayers([createFreshPlayer(p1), createFreshPlayer(p2)]);
     setActivePlayer(starter);
-    setDartsUsedInTurn(0);
-    setMultiplier(1);
+    setMarksInTurn(0);
     setRound(1);
     setTurnsInRound(0);
     setWinner(null);
     setHistory([]);
     setCachedResume(null);
-    setShowSetup(false);
+    setGamePhase('playing');
     setStarterNotice(
       starterChoice === 'random'
         ? `🎲 Zufallslos: ${starter === 1 ? p1 : p2} eröffnet!`
@@ -452,16 +554,20 @@ export default function CricketClient({ players: dbPlayers, currentUser }: Crick
 
   const resumeCached = () => {
     if (!cachedResume) return;
+    setSessionId(`cricket-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`);
     setMode(cachedResume.mode || 'standard');
-    setBoardId(cachedResume.boardId || '01');
+    if (cachedResume.boardId && isValidBoardId(cachedResume.boardId) && !sessionBoardNum) {
+      setBoardId(cachedResume.boardId);
+    }
     setPlayers(cachedResume.players);
     setActivePlayer(cachedResume.activePlayer || 1);
-    setDartsUsedInTurn(cachedResume.dartsUsedInTurn || 0);
+    setMarksInTurn(cachedResume.marksInTurn ?? cachedResume.dartsUsedInTurn ?? 0);
     setRound(cachedResume.round || 1);
     setTurnsInRound(cachedResume.turnsInRound || 0);
     setWinner(null);
     setHistory([]);
     setCachedResume(null);
+    setGamePhase('playing');
   };
 
   const discardCached = () => {
@@ -471,10 +577,28 @@ export default function CricketClient({ players: dbPlayers, currentUser }: Crick
     } catch {}
   };
 
+  const returnToSetup = () => {
+    setSetupP1(players[0].name);
+    setSetupP2(players[1].name);
+    if (!winner && (players[0].totalDarts > 0 || players[1].totalDarts > 0)) {
+      setCachedResume({
+        mode,
+        boardId,
+        players,
+        activePlayer,
+        marksInTurn,
+        round,
+        turnsInRound,
+        winner: null,
+      });
+    }
+    setGamePhase('setup');
+  };
+
   return (
     <div className="cricket-scope">
-      <main className={view === 'board' ? 'app board-app' : 'app'}>
-        <nav className="view-switcher" aria-label="Ansicht wählen">
+      <main className="app">
+        <nav className="view-switcher" aria-label="Matchroom Navigation">
           <div className="brand-group">
             <Link href="/special" className="arena-back-link">
               <ArrowLeft className="w-3.5 h-3.5" />
@@ -491,82 +615,178 @@ export default function CricketClient({ players: dbPlayers, currentUser }: Crick
             </div>
           </div>
 
-          <div className="view-tabs">
-            <button
-              type="button"
-              className={view === 'controller' ? 'active' : ''}
-              onClick={() => setView('controller')}
-            >
-              <Icon name="tablet" size={17} /> Steuerung
-            </button>
-            <button
-              type="button"
-              className={view === 'board' ? 'active' : ''}
-              onClick={() => setView('board')}
-            >
-              <Icon name="screen" size={18} /> Zuschauer
-            </button>
-          </div>
-
           <div className="nav-right">
-            <button
-              type="button"
-              className="setup-trigger"
-              onClick={() => {
-                setSetupP1(players[0].name);
-                setSetupP2(players[1].name);
-                setShowSetup(true);
-              }}
-            >
-              <Settings2 className="w-3.5 h-3.5" />
-              <span>Setup / Neu</span>
-            </button>
+            {gamePhase === 'playing' && (
+              <button
+                type="button"
+                className="setup-trigger"
+                onClick={returnToSetup}
+              >
+                <Settings2 className="w-3.5 h-3.5" />
+                <span>Setup / Neu</span>
+              </button>
+            )}
             <div className="live-status">
-              <span /> Live verbunden
+              <span /> {boardDisplayName} · {gamePhase === 'playing' ? 'Live' : 'Bereit'}
             </div>
           </div>
         </nav>
 
-        {/* Wiederherstellungs-Dialog (Crash- & Wisch-Schutz) */}
-        {cachedResume && view === 'controller' && (
-          <div className="max-w-[760px] mx-auto px-4 pt-4">
-            <div className="rounded-xl p-4 bg-amber-500/15 border border-amber-400/50 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
-              <div>
-                <div className="text-xs font-black uppercase tracking-wider text-amber-300">
-                  ⚠️ Unterbrochenes Cricket-Spiel gefunden!
+        {gamePhase === 'setup' ? (
+          <section className="max-w-2xl mx-auto px-4 py-6 sm:py-10 space-y-5">
+            {/* Wiederherstellungs-Dialog (Crash- & Wisch-Schutz) */}
+            {cachedResume && (
+              <div className="rounded-2xl p-4 sm:p-5 bg-amber-500/15 border border-amber-400/50 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+                <div>
+                  <div className="text-xs font-black uppercase tracking-wider text-amber-300">
+                    ⚠️ Unterbrochenes Cricket-Spiel gefunden!
+                  </div>
+                  <div className="text-xs sm:text-sm text-slate-200 mt-1">
+                    {cachedResume.players[0].name} ({cachedResume.players[0].score}) vs.{' '}
+                    {cachedResume.players[1].name} ({cachedResume.players[1].score}) · Runde{' '}
+                    {cachedResume.round}
+                  </div>
                 </div>
-                <div className="text-xs text-slate-200 mt-0.5">
-                  {cachedResume.players[0].name} ({cachedResume.players[0].score}) vs.{' '}
-                  {cachedResume.players[1].name} ({cachedResume.players[1].score}) · Runde{' '}
-                  {cachedResume.round}
+                <div className="flex flex-wrap items-center gap-2 w-full sm:w-auto">
+                  <button
+                    type="button"
+                    onClick={resumeCached}
+                    className="flex-1 sm:flex-initial min-h-[52px] px-5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-sm font-black"
+                  >
+                    ▶ Spiel jetzt fortsetzen
+                  </button>
+                  <button
+                    type="button"
+                    onClick={discardCached}
+                    className="min-h-[52px] px-4 rounded-xl bg-red-950/80 border border-red-500/50 text-red-200 text-xs font-bold"
+                  >
+                    ✕ Spiel verwerfen
+                  </button>
                 </div>
               </div>
-              <div className="flex items-center gap-2">
-                <button
-                  type="button"
-                  onClick={resumeCached}
-                  className="min-h-[44px] px-4 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-black"
-                >
-                  ▶ Spiel fortsetzen
-                </button>
-                <button
-                  type="button"
-                  onClick={discardCached}
-                  className="min-h-[44px] px-3 rounded-lg bg-red-950/80 border border-red-500/50 text-red-200 text-xs font-bold"
-                >
-                  ✕ Verwerfen
-                </button>
-              </div>
-            </div>
-          </div>
-        )}
+            )}
 
-        {view === 'controller' ? (
+            <div className="rounded-2xl bg-[#111515] border border-[#2c3331] p-6 sm:p-8 space-y-6 shadow-2xl">
+              <div className="border-b border-[#252c2b] pb-4">
+                <span className="text-[11px] font-extrabold uppercase tracking-[0.2em] text-[#f4bd45]">
+                  DARTS FUN ARENA · TABLET-COCKPIT
+                </span>
+                <h1 className="text-2xl sm:text-3xl font-black uppercase tracking-wide text-[#f2efe5] mt-1">
+                  Cricket Match einrichten
+                </h1>
+                <p className="text-xs sm:text-sm text-[#89908d] mt-1">
+                  Spieler, Spielmodus &amp; Startrecht festlegen – der gekoppelte Monitor (
+                  {boardDisplayName}) aktualisiert sich automatisch.
+                </p>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div className="space-y-2">
+                  <label className="text-xs font-bold uppercase tracking-wider text-[#f4bd45] block">
+                    Spieler 1
+                  </label>
+                  <input
+                    type="text"
+                    value={setupP1}
+                    onChange={(e) => setSetupP1(e.target.value)}
+                    list="cricket-players-list"
+                    className="w-full min-h-[54px] px-4 rounded-xl bg-[#090c0c] border border-[#2f3735] text-white text-base font-bold focus:outline-none focus:border-[#f4bd45]"
+                  />
+                </div>
+                <div className="space-y-2">
+                  <label className="text-xs font-bold uppercase tracking-wider text-[#62c6b8] block">
+                    Spieler 2
+                  </label>
+                  <input
+                    type="text"
+                    value={setupP2}
+                    onChange={(e) => setSetupP2(e.target.value)}
+                    list="cricket-players-list"
+                    className="w-full min-h-[54px] px-4 rounded-xl bg-[#090c0c] border border-[#2f3735] text-white text-base font-bold focus:outline-none focus:border-[#62c6b8]"
+                  />
+                </div>
+                <datalist id="cricket-players-list">
+                  {validPlayers.map((p) => (
+                    <option key={p.id} value={p.name} />
+                  ))}
+                </datalist>
+              </div>
+
+              <div className="space-y-2">
+                <label className="text-xs font-bold uppercase tracking-wider text-slate-400 block">
+                  Spielmodus
+                </label>
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                  {[
+                    { id: 'standard' as const, label: 'Standard Cricket', sub: 'Punkte sammeln' },
+                    { id: 'cut_throat' as const, label: 'Cut-Throat', sub: 'Strafpunkte an Gegner' },
+                    { id: 'no_score' as const, label: 'No Score', sub: 'Nur schließen' },
+                  ].map((opt) => (
+                    <button
+                      key={opt.id}
+                      type="button"
+                      onClick={() => setMode(opt.id)}
+                      className={`min-h-[56px] px-3 py-2.5 rounded-xl border text-left transition-all ${
+                        mode === opt.id
+                          ? 'bg-[#f4bd45] text-[#0b0e0e] border-[#f4bd45]'
+                          : 'bg-[#090c0c] text-slate-200 border-[#2f3735] hover:border-[#4a5451]'
+                      }`}
+                    >
+                      <div className="text-sm font-black leading-tight">{opt.label}</div>
+                      <div
+                        className={`text-[11px] mt-0.5 ${
+                          mode === opt.id ? 'text-[#4f3d12] font-bold' : 'text-slate-400'
+                        }`}
+                      >
+                        {opt.sub}
+                      </div>
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <div className="space-y-2">
+                <label className="text-xs font-bold uppercase tracking-wider text-slate-400 flex items-center gap-1.5">
+                  <Dices className="w-4 h-4 text-[#f4bd45]" />
+                  <span>Wer beginnt?</span>
+                </label>
+                <div className="grid grid-cols-3 gap-2.5">
+                  {[
+                    { id: 'random' as const, label: '🎲 Zufall (50/50)' },
+                    { id: 1 as const, label: setupP1.trim() || 'Spieler 1' },
+                    { id: 2 as const, label: setupP2.trim() || 'Spieler 2' },
+                  ].map((opt) => (
+                    <button
+                      key={String(opt.id)}
+                      type="button"
+                      onClick={() => setSetupStarter(opt.id)}
+                      className={`min-h-[52px] px-3 rounded-xl border text-xs sm:text-sm font-black transition-all truncate ${
+                        setupStarter === opt.id
+                          ? 'bg-[#f4bd45] text-[#0b0e0e] border-[#f4bd45]'
+                          : 'bg-[#090c0c] text-slate-300 border-[#2f3735] hover:border-[#4a5451]'
+                      }`}
+                    >
+                      {opt.label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <button
+                type="button"
+                onClick={() => startNewGame()}
+                className="w-full min-h-[60px] rounded-xl bg-[#f4bd45] hover:brightness-105 text-[#0b0e0e] font-black text-base uppercase tracking-wider shadow-lg shadow-[#f4bd45]/20"
+              >
+                🏏 Cricket-Match starten
+              </button>
+            </div>
+          </section>
+        ) : (
           <section className="controller-shell">
             <header className="controller-header">
               <div className="eyebrow-row">
                 <p>
-                  Board {boardId} <span /> Runde {round}
+                  {boardDisplayName} <span /> Runde {round}
                   {starterNotice && (
                     <>
                       <span />
@@ -620,35 +840,9 @@ export default function CricketClient({ players: dbPlayers, currentUser }: Crick
                   <strong>{active.name}</strong>
                 </div>
 
-                <div className="dart-progress">
-                  {[1, 2, 3].map((dartNum) => (
-                    <span
-                      key={dartNum}
-                      className={
-                        dartNum <= dartsUsedInTurn
-                          ? 'done'
-                          : dartNum === dartsUsedInTurn + 1 && !winner
-                          ? 'current'
-                          : ''
-                      }
-                    >
-                      {dartNum}
-                    </span>
-                  ))}
-                </div>
-
-                <div className="multiplier-toggle" role="group" aria-label="Multiplikator wählen">
-                  {([1, 2, 3] as const).map((m) => (
-                    <button
-                      key={m}
-                      type="button"
-                      className={multiplier === m ? 'active' : ''}
-                      onClick={() => setMultiplier(m)}
-                      title={m === 1 ? 'Single (1×)' : m === 2 ? 'Doppel (2×)' : 'Triple (3×)'}
-                    >
-                      {m === 1 ? '1×' : m === 2 ? '2×' : '3×'}
-                    </button>
-                  ))}
+                <div className={`turn-marks-pill ${marksInTurn > 0 ? 'has-marks' : ''}`}>
+                  <strong>{marksInTurn}</strong>
+                  <span>{marksInTurn === 1 ? 'Mark in Aufnahme' : 'Marks in Aufnahme'}</span>
                 </div>
               </div>
             </header>
@@ -686,14 +880,13 @@ export default function CricketClient({ players: dbPlayers, currentUser }: Crick
             <div className="score-list">
               <div className="score-list-head">
                 <span>{players[0].name.split(' ')[0]}</span>
-                <span>Segment ({multiplier === 1 ? 'Single' : multiplier === 2 ? 'Doppel' : 'Triple'})</span>
+                <span>Segment</span>
                 <span>{players[1].name.split(' ')[0]}</span>
               </div>
 
               {SEGMENTS.map((segment) => {
                 const closed = players.every((p) => p.hits[segment] >= 3);
-                const selectable = !closed && !winner && dartsUsedInTurn < 3;
-                const effectiveMult = segment === 'bull' ? Math.min(multiplier, 2) : multiplier;
+                const selectable = !closed && !winner && marksInTurn < 9;
 
                 return (
                   <div className={`score-row ${closed ? 'closed' : ''}`} key={segment}>
@@ -709,17 +902,13 @@ export default function CricketClient({ players: dbPlayers, currentUser }: Crick
                       className="segment-label"
                       disabled={!selectable}
                       onClick={() => addHit(segment)}
-                      aria-label={`${effectiveMult}× Treffer auf ${
+                      aria-label={`+1 Mark auf ${
                         segment === 'bull' ? 'Bull' : segment
                       } für ${active.name} erfassen`}
                     >
                       <strong>{segment === 'bull' ? 'BULL' : segment}</strong>
                       <small>
-                        {closed
-                          ? 'geschlossen'
-                          : `${SEGMENT_VALUE[segment]} Pkt${
-                              effectiveMult > 1 ? ` · +${effectiveMult} Marks` : ''
-                            }`}
+                        {closed ? 'geschlossen' : `${SEGMENT_VALUE[segment]} Pkt`}
                       </small>
                     </button>
 
@@ -740,12 +929,12 @@ export default function CricketClient({ players: dbPlayers, currentUser }: Crick
               <button
                 type="button"
                 onClick={handleMiss}
-                disabled={Boolean(winner) || dartsUsedInTurn >= 3}
+                disabled={Boolean(winner) || marksInTurn > 0}
               >
                 <Icon name="close" />
                 <span>
                   <strong>Miss</strong>
-                  <small>0 Treffer</small>
+                  <small>0 Treffer · Weiter</small>
                 </span>
               </button>
               <button type="button" onClick={undo} disabled={!history.length}>
@@ -764,231 +953,15 @@ export default function CricketClient({ players: dbPlayers, currentUser }: Crick
                 <span>
                   <strong>Aufnahme beenden</strong>
                   <small>
-                    {dartsUsedInTurn >= 3 ? '3/3 geworfen · Weiter' : 'Nächster Spieler'}
+                    {marksInTurn > 0
+                      ? `${marksInTurn} ${marksInTurn === 1 ? 'Mark' : 'Marks'} · Weiter`
+                      : 'Nächster Spieler'}
                   </small>
                 </span>
                 <Icon name="skip" />
               </button>
             </footer>
           </section>
-        ) : (
-          <section className="spectator-shell">
-            <header className="board-header">
-              <div>
-                <span className="board-kicker">DARTS FUN ARENA</span>
-                <h1>
-                  Cricket <i>Night</i>
-                </h1>
-              </div>
-              <div className="mode-pill">{modeLabel}</div>
-              <div className="board-meta">
-                <span>Board {boardId}</span>
-                <strong>Runde {round}</strong>
-              </div>
-            </header>
-
-            <div className="board-score">
-              <div
-                className={`board-player board-player-one ${
-                  activePlayer === 1 || winner === 1 ? 'active' : ''
-                }`}
-              >
-                <div className="board-player-info">
-                  {winner === 1 && <span className="board-winner-tag">🏆 SIEGER</span>}
-                  <h2>{players[0].name}</h2>
-                  <small>
-                    {mode === 'no_score' ? 'Segmente' : 'Punkte'} · MPR {calcMpr(players[0])}
-                  </small>
-                </div>
-                <strong className="big-score">
-                  {mode === 'no_score' ? 7 - remainingOpen(players[0]) : players[0].score}
-                </strong>
-              </div>
-
-              <div
-                className={`board-player board-player-two ${
-                  activePlayer === 2 || winner === 2 ? 'active' : ''
-                }`}
-              >
-                <div className="board-player-info">
-                  {winner === 2 && <span className="board-winner-tag">🏆 SIEGER</span>}
-                  <h2>{players[1].name}</h2>
-                  <small>
-                    {mode === 'no_score' ? 'Segmente' : 'Punkte'} · MPR {calcMpr(players[1])}
-                  </small>
-                </div>
-                <strong className="big-score">
-                  {mode === 'no_score' ? 7 - remainingOpen(players[1]) : players[1].score}
-                </strong>
-              </div>
-            </div>
-
-            <div className="board-table">
-              <div className="board-table-head">
-                <span>Marks</span>
-                <span>Ziel</span>
-                <span>Marks</span>
-              </div>
-              {SEGMENTS.map((segment) => {
-                const closed = players.every((p) => p.hits[segment] >= 3);
-                return (
-                  <div className={`board-row ${closed ? 'closed' : ''}`} key={segment}>
-                    <Mark hits={players[0].hits[segment]} closed={closed} large />
-                    <strong>{segment === 'bull' ? 'BULL' : segment}</strong>
-                    <Mark hits={players[1].hits[segment]} closed={closed} large />
-                    {closed && (
-                      <span className="board-closed">
-                        <i /> Closed <i />
-                      </span>
-                    )}
-                  </div>
-                );
-              })}
-            </div>
-
-            <footer className="board-footer">
-              <div>
-                <Icon name="signal" size={17} />
-                <span>Live vom Oche</span>
-              </div>
-              <p>
-                <span className="accent-dot" />{' '}
-                {winner
-                  ? `🏆 ${players[winner - 1].name} gewinnt das Match!`
-                  : `${active.name} am Wurf`}
-                <b>·</b> {dartsUsedInTurn}/3 Darts erfasst
-              </p>
-              <div className="sponsor">
-                DARTS <small>FUN ARENA</small>
-              </div>
-            </footer>
-          </section>
-        )}
-
-        {/* Setup / Neues Spiel Modal */}
-        {showSetup && (
-          <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
-            <div className="w-full max-w-lg rounded-2xl bg-[#111515] border border-[#323a38] p-6 space-y-5 shadow-2xl">
-              <div className="flex items-center justify-between border-b border-[#252c2b] pb-3">
-                <div>
-                  <h2 className="text-xl font-black uppercase tracking-wide text-[#f2efe5]">
-                    Cricket Match einrichten
-                  </h2>
-                  <p className="text-xs text-[#89908d]">
-                    Spieler, Modus, Monitor &amp; Startrecht wählen
-                  </p>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => setShowSetup(false)}
-                  className="w-10 h-10 rounded-lg bg-[#1a201f] text-slate-300 hover:text-white flex items-center justify-center"
-                >
-                  <X className="w-5 h-5" />
-                </button>
-              </div>
-
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <div className="space-y-1.5">
-                  <label className="text-[11px] font-bold uppercase tracking-wider text-[#f4bd45]">
-                    Spieler 1 (Amber)
-                  </label>
-                  <input
-                    type="text"
-                    value={setupP1}
-                    onChange={(e) => setSetupP1(e.target.value)}
-                    list="cricket-players-list"
-                    className="w-full min-h-[48px] px-3.5 rounded-xl bg-[#090c0c] border border-[#2f3735] text-white text-sm font-bold focus:outline-none focus:border-[#f4bd45]"
-                  />
-                </div>
-                <div className="space-y-1.5">
-                  <label className="text-[11px] font-bold uppercase tracking-wider text-[#62c6b8]">
-                    Spieler 2 (Teal)
-                  </label>
-                  <input
-                    type="text"
-                    value={setupP2}
-                    onChange={(e) => setSetupP2(e.target.value)}
-                    list="cricket-players-list"
-                    className="w-full min-h-[48px] px-3.5 rounded-xl bg-[#090c0c] border border-[#2f3735] text-white text-sm font-bold focus:outline-none focus:border-[#62c6b8]"
-                  />
-                </div>
-                <datalist id="cricket-players-list">
-                  {validPlayers.map((p) => (
-                    <option key={p.id} value={p.name} />
-                  ))}
-                </datalist>
-              </div>
-
-              <div className="grid grid-cols-2 gap-3">
-                <div className="space-y-1.5">
-                  <label className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
-                    Spielmodus
-                  </label>
-                  <select
-                    value={mode}
-                    onChange={(e) => setMode(e.target.value as CricketMode)}
-                    className="w-full min-h-[48px] px-3 rounded-xl bg-[#090c0c] border border-[#2f3735] text-white text-sm font-bold"
-                  >
-                    <option value="standard">Standard Cricket</option>
-                    <option value="cut_throat">Cut-Throat (Strafpunkte)</option>
-                    <option value="no_score">No Score (Nur Schließen)</option>
-                  </select>
-                </div>
-
-                <div className="space-y-1.5">
-                  <label className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
-                    Monitor / Board
-                  </label>
-                  <select
-                    value={boardId}
-                    onChange={(e) => setBoardId(e.target.value)}
-                    className="w-full min-h-[48px] px-3 rounded-xl bg-[#090c0c] border border-[#2f3735] text-white text-sm font-bold"
-                  >
-                    {['01', '02', '03', '04', '05'].map((b) => (
-                      <option key={b} value={b}>
-                        Board {b} (TV)
-                      </option>
-                    ))}
-                  </select>
-                </div>
-              </div>
-
-              <div className="space-y-1.5">
-                <label className="text-[11px] font-bold uppercase tracking-wider text-slate-400 flex items-center gap-1.5">
-                  <Dices className="w-3.5 h-3.5 text-[#f4bd45]" />
-                  <span>Wer beginnt?</span>
-                </label>
-                <div className="grid grid-cols-3 gap-2">
-                  {[
-                    { id: 'random' as const, label: '🎲 Zufall (50/50)' },
-                    { id: 1 as const, label: 'P1 beginnt' },
-                    { id: 2 as const, label: 'P2 beginnt' },
-                  ].map((opt) => (
-                    <button
-                      key={String(opt.id)}
-                      type="button"
-                      onClick={() => setSetupStarter(opt.id)}
-                      className={`min-h-[46px] px-2 rounded-xl border text-xs font-black transition-all ${
-                        setupStarter === opt.id
-                          ? 'bg-[#f4bd45] text-[#0b0e0e] border-[#f4bd45]'
-                          : 'bg-[#090c0c] text-slate-300 border-[#2f3735]'
-                      }`}
-                    >
-                      {opt.label}
-                    </button>
-                  ))}
-                </div>
-              </div>
-
-              <button
-                type="button"
-                onClick={() => startNewGame()}
-                className="w-full min-h-[54px] rounded-xl bg-[#f4bd45] hover:brightness-105 text-[#0b0e0e] font-black text-sm uppercase tracking-wider"
-              >
-                🏏 Neues Cricket-Match starten
-              </button>
-            </div>
-          </div>
         )}
       </main>
     </div>
