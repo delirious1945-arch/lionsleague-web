@@ -2,7 +2,7 @@
 
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
-import { ArrowLeft, Check, Monitor, RotateCcw, Tablet, Undo2 } from 'lucide-react';
+import { ArrowLeft, Check, RotateCcw, Undo2 } from 'lucide-react';
 import {
   GOLF_BOT_CONFIGS,
   GolfBotDifficulty,
@@ -17,6 +17,13 @@ import {
   simulateGolfBotVisit,
 } from '@/app/special/dartsgolf/types';
 import { generateSessionId } from '@/lib/liveSession';
+import { getBoardNumberFromSessionName } from '@/lib/session';
+import {
+  getBoardDisplayName,
+  getPlayerSlug,
+  isPlayerSlug,
+  isValidBoardId,
+} from '@/lib/playerSlugs';
 import './dart-golf-monitor.css';
 
 const CACHE_KEY = 'lions_active_dartsgolf_v4';
@@ -179,8 +186,11 @@ export default function DartGolfArenaContainer({
     initialOpponentName?.trim() ||
     'Spieler 2';
 
+  const sessionBoardNum = getBoardNumberFromSessionName(currentUser?.name);
+  const rawUserSlug = currentUser?.name ? getPlayerSlug(currentUser.name) : null;
+  const validUserSlug = rawUserSlug && isPlayerSlug(rawUserSlug) ? rawUserSlug : null;
+
   // UI & Ansichten
-  const [view, setView] = useState<'tablet' | 'monitor'>('tablet');
   const [isGameStarted, setIsGameStarted] = useState<boolean>(false);
   const [isGameFinished, setIsGameFinished] = useState<boolean>(false);
 
@@ -195,15 +205,21 @@ export default function DartGolfArenaContainer({
   );
   const [isGuestP2, setIsGuestP2] = useState<boolean>(validPlayers.length < 2);
   const [activeBoard, setActiveBoard] = useState<string>(() => {
-    if (typeof window === 'undefined') return '1';
-    const urlBoard = new URLSearchParams(window.location.search).get('board');
-    if (urlBoard && ['1', '2', '3', '4', '5'].includes(urlBoard)) return urlBoard;
-    return (
-      localStorage.getItem('lions_tablet_board') ||
-      localStorage.getItem('lions_active_board_dartsgolf') ||
-      localStorage.getItem('lions_active_board') ||
-      '1'
-    );
+    if (sessionBoardNum) return sessionBoardNum;
+    if (typeof window !== 'undefined') {
+      const urlBoard = new URLSearchParams(window.location.search).get('board')?.trim().toLowerCase();
+      if (urlBoard && isValidBoardId(urlBoard)) return urlBoard;
+      if (validUserSlug) return validUserSlug;
+      const saved = (
+        localStorage.getItem('lions_tablet_board') ||
+        localStorage.getItem('lions_active_board_dartsgolf') ||
+        localStorage.getItem('lions_active_board')
+      )
+        ?.trim()
+        .toLowerCase();
+      if (saved && isValidBoardId(saved)) return saved;
+    }
+    return validUserSlug || '1';
   });
 
   // Strikte User-Arretierung im 1vsComputer-Modus (AGENTS.md §12.5)
@@ -451,15 +467,6 @@ export default function DartGolfArenaContainer({
     scoreNumber,
   ]);
 
-  const handleSelectBoard = (board: string) => {
-    setActiveBoard(board);
-    try {
-      localStorage.setItem('lions_tablet_board', board);
-      localStorage.setItem('lions_active_board', board);
-      localStorage.setItem('lions_active_board_dartsgolf', board);
-    } catch {}
-  };
-
   const applyShot = useCallback(
     (throwVal: number) => {
       if (!isGameStarted || isGameFinished || activePlayer.holeFinished) return;
@@ -691,8 +698,10 @@ export default function DartGolfArenaContainer({
     setCurrentHoleIndex(cachedResume.currentHoleIndex);
     setActivePlayerIndex(cachedResume.activePlayerIndex);
     setMatchPlayers(cachedResume.players);
-    setActiveBoard(cachedResume.activeBoard || '1');
-    setSessionId(cachedResume.sessionId || generateSessionId('dartsgolf', '1'));
+    if (!sessionBoardNum && cachedResume.activeBoard && isValidBoardId(cachedResume.activeBoard)) {
+      setActiveBoard(cachedResume.activeBoard);
+    }
+    setSessionId(cachedResume.sessionId || generateSessionId('dartsgolf', activeBoard));
     setIsGameFinished(false);
     setIsGameStarted(true);
     setCachedResume(null);
@@ -770,45 +779,24 @@ export default function DartGolfArenaContainer({
 
   return (
     <div className="dart-golf-scope min-h-screen relative">
-      {/* View Switcher Bar */}
-      <nav className="view-switcher" aria-label="Ansicht wählen">
+      {/* Navigation Bar */}
+      <nav className="view-switcher" aria-label="Arena Navigation">
         <Link
           href="/special"
-          className="flex items-center gap-1.5 px-3 py-1.5 rounded-full text-slate-400 hover:text-white text-xs font-bold mr-1"
+          className="flex items-center gap-1.5 px-3 py-1.5 rounded-full text-slate-400 hover:text-white text-xs font-bold"
         >
           <ArrowLeft className="w-3.5 h-3.5" />
           <span>Arena</span>
         </Link>
-        <button
-          type="button"
-          className={view === 'tablet' ? 'active' : ''}
-          onClick={() => setView('tablet')}
-          disabled={!isGameStarted}
-        >
-          <span className="flex items-center gap-1.5">
-            <Tablet className="w-3.5 h-3.5" />
-            <span>Tablet · Oche</span>
-          </span>
-        </button>
-        <button
-          type="button"
-          className={view === 'monitor' ? 'active' : ''}
-          onClick={() => setView('monitor')}
-          disabled={!isGameStarted}
-        >
-          <span className="flex items-center gap-1.5">
-            <Monitor className="w-3.5 h-3.5" />
-            <span>Monitor · Live 16:9</span>
-          </span>
-        </button>
         {isGameStarted && (
           <button
             type="button"
             onClick={returnToSetup}
-            className="text-amber-400 hover:text-amber-300 ml-1 px-2.5 py-1 text-xs font-bold"
+            className="text-amber-400 hover:text-amber-300 ml-1 px-2.5 py-1 text-xs font-bold flex items-center gap-1.5"
             title="Zurück zur Spielerauswahl / Neues Spiel"
           >
             <RotateCcw className="w-3.5 h-3.5" />
+            <span>Setup</span>
           </button>
         )}
       </nav>
@@ -990,24 +978,6 @@ export default function DartGolfArenaContainer({
               </div>
             </div>
 
-            <div className="setup-board-row">
-              <span className="setup-section-label" style={{ margin: 0 }}>
-                Board-Monitor
-              </span>
-              <div className="board-pills">
-                {['1', '2', '3', '4', '5'].map((b) => (
-                  <button
-                    type="button"
-                    key={b}
-                    className={`board-pill ${activeBoard === b ? 'active' : ''}`}
-                    onClick={() => handleSelectBoard(b)}
-                  >
-                    Board {b}
-                  </button>
-                ))}
-              </div>
-            </div>
-
             <button type="button" className="start-match-btn" onClick={startNewMatch}>
               ⛳ Spiel starten · Loch 1 eröffnen
             </button>
@@ -1018,7 +988,7 @@ export default function DartGolfArenaContainer({
       {/* =========================================================================
           ANSICHT 1: TABLET OCHE CONTROLLER
           ========================================================================= */}
-      {isGameStarted && view === 'tablet' && (
+      {isGameStarted && (
         <main className="tablet-shell animate-fadeIn">
           <div className="portrait-tablet">
             <header className="portrait-header">
@@ -1035,7 +1005,7 @@ export default function DartGolfArenaContainer({
                   <span>Schlag zurück</span>
                 </button>
                 <div className="connection">
-                  <span /> BOARD {activeBoard}
+                  <span /> {getBoardDisplayName(activeBoard).toUpperCase()}
                 </div>
               </div>
             </header>
@@ -1184,173 +1154,6 @@ export default function DartGolfArenaContainer({
         </main>
       )}
 
-      {/* =========================================================================
-          ANSICHT 2: MONITOR 16:9 LIVE ARENA
-          ========================================================================= */}
-      {isGameStarted && view === 'monitor' && (
-        <main className="monitor-shell animate-fadeIn">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
-            className="monitor-course"
-            src="/dart-golf-course.png"
-            alt="Golfplatz mit Fairway und Grün"
-          />
-          <div className="monitor-shade" />
-
-          <header className="monitor-header">
-            <Brand />
-            <div className="monitor-hole">
-              LOCH {currentHole.holeNumber}/{holes.length}{' '}
-              <span>
-                PAR {currentHole.par} · {currentHole.startDistance} M
-              </span>
-            </div>
-            <div className="live-badge">
-              <span /> BOARD {activeBoard} · LIVE
-            </div>
-          </header>
-
-          {/* Spieler 1 links, Gegner rechts direkt über dem Club Scorecard Board */}
-          <div className="monitor-bottom-dock">
-            <section className="monitor-players-hud" aria-label="Entfernung beider Spieler zum Loch">
-              {matchPlayers.map((pl, idx) => {
-                const progressPct = Math.max(
-                  0,
-                  Math.min(
-                    100,
-                    Math.round(
-                      ((currentHole.startDistance - pl.remainingDistance) /
-                        Math.max(1, currentHole.startDistance)) *
-                        100
-                    )
-                  )
-                );
-                const isAct = idx === activePlayerIndex && !isGameFinished;
-                const holedNow = pl.holeFinished && pl.remainingDistance === 0;
-
-                return (
-                  <article
-                    key={pl.id}
-                    className={`monitor-player-card ${isAct ? 'active' : ''} ${
-                      holedNow ? 'holed' : ''
-                    }`}
-                  >
-                    <div className="monitor-player-top">
-                      <div className="monitor-player-ident">
-                        <b>0{idx + 1}</b>
-                        <strong>{pl.playerName.toUpperCase()}</strong>
-                      </div>
-                      <span className="monitor-player-badge">
-                        {holedNow
-                          ? '⛳ EINGELOCHT'
-                          : isAct
-                          ? isEqualizingTurn
-                            ? '⚡ NACHZIEHEN'
-                            : 'AM ZUG'
-                          : 'WARTET'}
-                      </span>
-                    </div>
-
-                    <div className="monitor-player-distance">
-                      <div className="monitor-player-meters">
-                        <strong>{holedNow ? '0 m' : pl.remainingDistance}</strong>
-                        {!holedNow && <span>METER ZUM LOCH</span>}
-                      </div>
-                      <div className="monitor-player-meta">
-                        <b>MINUSPKT: {formatPenalty(pl.penaltyPoints)}</b>
-                        <span>Schlag {pl.currentHoleStrokes}</span>
-                      </div>
-                    </div>
-
-                    <div className="monitor-progress-track">
-                      <div
-                        className="monitor-progress-fill"
-                        style={{ width: `${holedNow ? 100 : progressPct}%` }}
-                      />
-                    </div>
-                  </article>
-                );
-              })}
-            </section>
-
-            {/* Club-Scoreboard unten inklusive REST-Spalte & Minuspunkte */}
-            <section className="scoreboard">
-              <div className="scoreboard-title">
-                <div>
-                  <span>CLUB SCORECARD</span>
-                  <strong>{nineTitle}</strong>
-                </div>
-                <div className="legend">
-                  <i className="birdie" /> EINGELOCHT (0){' '}
-                  <i className="bogey" /> MINUSPUNKTE (−1 PRO METER REST)
-                </div>
-              </div>
-
-              <div className="score-table">
-                <div className="score-row score-row--head">
-                  <span>SPIELER</span>
-                  <span>REST</span>
-                  {visibleHoles.map(({ holeNumber }) => (
-                    <span
-                      className={holeNumber === currentHole.holeNumber ? 'current-hole' : ''}
-                      key={holeNumber}
-                    >
-                      {holeNumber}
-                    </span>
-                  ))}
-                  <span>GES.</span>
-                </div>
-
-                {matchPlayers.map((pl, idx) => (
-                  <div
-                    key={pl.id}
-                    className={`score-row ${
-                      activePlayerIndex === idx && !isGameFinished ? 'score-row--active' : ''
-                    }`}
-                  >
-                    <span>
-                      <b>0{idx + 1}</b>
-                      <strong>{pl.playerName.toUpperCase()}</strong>
-                      <small>
-                        {pl.holeFinished && pl.remainingDistance === 0
-                          ? 'IM LOCH'
-                          : activePlayerIndex === idx && !isGameFinished
-                          ? isEqualizingTurn
-                            ? 'NACHZIEHEN'
-                            : 'AM ZUG'
-                          : 'WARTET'}
-                      </small>
-                    </span>
-                    <span className="rest-col">
-                      {pl.holeFinished && pl.remainingDistance === 0
-                        ? '⛳ 0m'
-                        : `${pl.remainingDistance} m`}
-                    </span>
-                    {visibleHoles.map(({ holeNumber }) => {
-                      const val = pl.scores[holeNumber];
-                      const holed = pl.holedByHole?.[holeNumber];
-                      return (
-                        <span
-                          key={holeNumber}
-                          className={
-                            val === undefined ? '' : holed ? 'under' : val > 0 ? 'over' : ''
-                          }
-                        >
-                          {val === undefined ? '•' : holed ? '⛳ 0' : `−${val}`}
-                        </span>
-                      );
-                    })}
-                    <span className={pl.penaltyPoints > 0 ? 'total-penalty' : 'total-under'}>
-                      {formatPenalty(pl.penaltyPoints)}
-                    </span>
-                  </div>
-                ))}
-              </div>
-            </section>
-          </div>
-        </main>
-      )}
-
       {/* Crash- & Wisch-Schutz Dialog */}
       {cachedResume && !isGameStarted && (
         <div className="golf-overlay" role="dialog" aria-modal="true">
@@ -1398,12 +1201,9 @@ export default function DartGolfArenaContainer({
               <button
                 type="button"
                 className="golf-btn-secondary"
-                onClick={() => {
-                  setIsGameFinished(false);
-                  setView('monitor');
-                }}
+                onClick={() => setIsGameFinished(false)}
               >
-                Scorecard ansehen
+                Endstand ansehen
               </button>
             </div>
           </div>

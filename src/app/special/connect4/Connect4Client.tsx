@@ -2,13 +2,19 @@
 
 import React, { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
-import { ArrowLeft, Dices, RotateCcw, Settings2, Trophy, Volume2, VolumeX, X } from 'lucide-react';
+import { ArrowLeft, Dices, RotateCcw, Settings2, Trophy, Volume2, VolumeX } from 'lucide-react';
 import type { Player } from '@/lib/data';
+import { getBoardNumberFromSessionName } from '@/lib/session';
+import {
+  getBoardDisplayName,
+  getPlayerSlug,
+  isPlayerSlug,
+  isValidBoardId,
+} from '@/lib/playerSlugs';
 import './connect4.css';
 
 export type Connect4PlayerId = 1 | 2;
 export type Connect4Cell = Connect4PlayerId | null;
-type ViewMode = 'tablet' | 'arena';
 
 interface Connect4Coord {
   row: number;
@@ -151,15 +157,13 @@ function Icon({
   name,
   size = 20,
 }: {
-  name: 'undo' | 'miss' | 'next' | 'grid' | 'tv';
+  name: 'undo' | 'miss' | 'next';
   size?: number;
 }) {
   const paths = {
     undo: <path d="M9 7 4 12l5 5M5 12h8a6 6 0 1 1 0 12h-2" />,
     miss: <path d="m6 6 12 12M18 6 6 18" />,
     next: <path d="m8 5 7 7-7 7M18 5v14" />,
-    grid: <path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z" />,
-    tv: <path d="M4 6h16v11H4zM9 21h6M12 17v4M9 2l3 3 3-3" />,
   };
   return (
     <svg
@@ -290,10 +294,19 @@ export default function Connect4Client({ players: dbPlayers, currentUser }: Conn
     return second?.name || 'Dirk';
   }, [validPlayers, defaultP1]);
 
-  const [view, setView] = useState<ViewMode>('tablet');
+  const sessionBoardNum = getBoardNumberFromSessionName(currentUser?.name);
+  const rawUserSlug = currentUser?.name ? getPlayerSlug(currentUser.name) : null;
+  const validUserSlug = rawUserSlug && isPlayerSlug(rawUserSlug) ? rawUserSlug : null;
+
+  const [gamePhase, setGamePhase] = useState<'setup' | 'playing'>('setup');
+  const [sessionId, setSessionId] = useState<string>(
+    () => `connect4-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`
+  );
   const [p1Name, setP1Name] = useState<string>(defaultP1);
   const [p2Name, setP2Name] = useState<string>(defaultP2);
-  const [boardId, setBoardId] = useState<string>('01');
+  const [boardId, setBoardId] = useState<string>(
+    () => sessionBoardNum || validUserSlug || '1'
+  );
   const [soundEnabled, setSoundEnabled] = useState<boolean>(true);
 
   const [board, setBoard] = useState<Connect4Cell[][]>(() => createEmptyBoard());
@@ -307,8 +320,7 @@ export default function Connect4Client({ players: dbPlayers, currentUser }: Conn
   const [justRotated, setJustRotated] = useState<boolean>(false);
   const [rotationBanner, setRotationBanner] = useState<string | null>(null);
 
-  // Setup Modal
-  const [showSetup, setShowSetup] = useState<boolean>(false);
+  // Setup State
   const [setupP1, setSetupP1] = useState<string>(defaultP1);
   const [setupP2, setSetupP2] = useState<string>(defaultP2);
   const [setupStarter, setSetupStarter] = useState<'random' | 1 | 2>('random');
@@ -318,10 +330,23 @@ export default function Connect4Client({ players: dbPlayers, currentUser }: Conn
 
   useEffect(() => {
     if (typeof window === 'undefined') return;
-    const params = new URLSearchParams(window.location.search);
-    const b = params.get('board');
-    if (b && ['1', '2', '3', '4', '5'].includes(b)) {
-      setBoardId(b.padStart(2, '0'));
+    if (sessionBoardNum) {
+      setBoardId(sessionBoardNum);
+    } else {
+      const params = new URLSearchParams(window.location.search);
+      const urlBoard = params.get('board')?.trim().toLowerCase();
+      if (urlBoard && isValidBoardId(urlBoard)) {
+        setBoardId(urlBoard);
+      } else if (validUserSlug) {
+        setBoardId(validUserSlug);
+      } else {
+        try {
+          const savedBoard = localStorage.getItem('lions_tablet_board')?.trim().toLowerCase();
+          if (savedBoard && isValidBoardId(savedBoard)) {
+            setBoardId(savedBoard);
+          }
+        } catch {}
+      }
     }
     try {
       const raw = localStorage.getItem(CACHE_KEY);
@@ -332,7 +357,7 @@ export default function Connect4Client({ players: dbPlayers, currentUser }: Conn
         }
       }
     } catch {}
-  }, []);
+  }, [sessionBoardNum, validUserSlug]);
 
   useEffect(() => {
     if (winner) {
@@ -362,6 +387,86 @@ export default function Connect4Client({ players: dbPlayers, currentUser }: Conn
       } catch {}
     }
   }, [p1Name, p2Name, boardId, board, activePlayer, darts, turns, columnTargets, winner, winningLine]);
+
+  const boardDisplayName = getBoardDisplayName(boardId);
+
+  // Echtzeit-Broadcast an externen TV-Monitor (/api/live/board + BroadcastChannel)
+  useEffect(() => {
+    if (gamePhase !== 'playing') return;
+
+    const payload = {
+      boardId,
+      sessionId,
+      status: winner ? ('completed' as const) : ('playing' as const),
+      gameType: 'connect4' as const,
+      gameTitle: 'Darts Connect 4',
+      p1Name,
+      p2Name,
+      activePlayer,
+      currentRound: turns + 1,
+      winner: winner === 1 ? p1Name : winner === 2 ? p2Name : winner === 'draw' ? 'Unentschieden' : undefined,
+      connect4Data: {
+        p1Name,
+        p2Name,
+        board,
+        activePlayer,
+        darts,
+        turns,
+        columnTargets,
+        winner,
+        winningLine,
+        justRotated,
+      },
+      updatedAt: Date.now(),
+    };
+
+    try {
+      if (typeof window !== 'undefined' && 'BroadcastChannel' in window) {
+        const bc = new BroadcastChannel(`lions_board_live_sync_${boardId}`);
+        bc.postMessage(payload);
+        bc.close();
+      }
+      localStorage.setItem(`lions_board_live_sync_${boardId}`, JSON.stringify(payload));
+      fetch('/api/live/board', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+      }).catch(() => {});
+    } catch {}
+  }, [
+    gamePhase,
+    boardId,
+    sessionId,
+    p1Name,
+    p2Name,
+    board,
+    activePlayer,
+    darts,
+    turns,
+    columnTargets,
+    winner,
+    winningLine,
+    justRotated,
+  ]);
+
+  // 12-Sekunden-Heartbeat während des laufenden Spiels
+  useEffect(() => {
+    if (gamePhase !== 'playing' || winner) return;
+    const interval = setInterval(() => {
+      fetch('/api/live/board', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          boardId,
+          sessionId,
+          gameType: 'connect4',
+          status: 'playing',
+          heartbeat: true,
+        }),
+      }).catch(() => {});
+    }, 12000);
+    return () => clearInterval(interval);
+  }, [gamePhase, boardId, sessionId, winner]);
 
   const turnsUntilRotation = TURNS_PER_ROTATION - (turns % TURNS_PER_ROTATION);
 
@@ -462,6 +567,7 @@ export default function Connect4Client({ players: dbPlayers, currentUser }: Conn
     const starter: Connect4PlayerId =
       starterChoice === 'random' ? (Math.random() < 0.5 ? 1 : 2) : starterChoice;
     const freshTargets = generateRandomColumnTargets();
+    setSessionId(`connect4-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`);
     setP1Name(name1);
     setP2Name(name2);
     setBoard(createEmptyBoard());
@@ -473,7 +579,7 @@ export default function Connect4Client({ players: dbPlayers, currentUser }: Conn
     setWinningLine([]);
     setHistory([]);
     setCachedResume(null);
-    setShowSetup(false);
+    setGamePhase('playing');
     setJustRotated(true);
     setRotationBanner(
       starterChoice === 'random'
@@ -488,9 +594,12 @@ export default function Connect4Client({ players: dbPlayers, currentUser }: Conn
 
   const resumeCached = () => {
     if (!cachedResume) return;
+    setSessionId(`connect4-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`);
     setP1Name(cachedResume.p1Name || defaultP1);
     setP2Name(cachedResume.p2Name || defaultP2);
-    setBoardId(cachedResume.boardId || '01');
+    if (cachedResume.boardId && isValidBoardId(cachedResume.boardId) && !sessionBoardNum) {
+      setBoardId(cachedResume.boardId);
+    }
     setBoard(cachedResume.board);
     setActivePlayer(cachedResume.activePlayer || 1);
     setDarts(cachedResume.darts || 0);
@@ -500,6 +609,7 @@ export default function Connect4Client({ players: dbPlayers, currentUser }: Conn
     setWinningLine([]);
     setHistory([]);
     setCachedResume(null);
+    setGamePhase('playing');
   };
 
   const discardCached = () => {
@@ -509,80 +619,166 @@ export default function Connect4Client({ players: dbPlayers, currentUser }: Conn
     } catch {}
   };
 
-  const scaleClass = useMemo(() => (view === 'arena' ? 'arena-preview' : 'tablet-preview'), [view]);
+  const returnToSetup = () => {
+    setSetupP1(p1Name);
+    setSetupP2(p2Name);
+    if (!winner && (turns > 0 || darts > 0)) {
+      setCachedResume({
+        p1Name,
+        p2Name,
+        boardId,
+        board,
+        activePlayer,
+        darts,
+        turns,
+        columnTargets,
+        winner: null,
+        winningLine,
+      });
+    }
+    setGamePhase('setup');
+  };
+
   const winnerName = winner === 1 ? p1Name : winner === 2 ? p2Name : null;
 
   return (
     <div className="connect4-scope">
       <div className="app">
-        <nav className="view-switcher" aria-label="Ansicht wählen">
+        <nav className="view-switcher" aria-label="Connect 4 Navigation">
           <Link href="/special" className="back-pill">
             <ArrowLeft className="w-3.5 h-3.5" />
             <span>Arena</span>
           </Link>
-          <button
-            type="button"
-            className={view === 'tablet' ? 'selected' : ''}
-            onClick={() => setView('tablet')}
-          >
-            <Icon name="grid" /> Tablet-Cockpit
-          </button>
-          <button
-            type="button"
-            className={view === 'arena' ? 'selected' : ''}
-            onClick={() => setView('arena')}
-          >
-            <Icon name="tv" /> Zuschauer-Monitor
-          </button>
-          <button
-            type="button"
-            className="compact-btn"
-            onClick={() => {
-              setSetupP1(p1Name);
-              setSetupP2(p2Name);
-              setShowSetup(true);
-            }}
-            title="Spieler, Monitor & Neues Spiel"
-          >
-            <Settings2 className="w-4 h-4" />
-            <span>Neu</span>
-          </button>
+          {gamePhase === 'playing' && (
+            <button
+              type="button"
+              className="compact-btn"
+              onClick={returnToSetup}
+              title="Zurück zur Spielpaarung / Neues Spiel"
+            >
+              <Settings2 className="w-4 h-4" />
+              <span>Setup / Neu</span>
+            </button>
+          )}
         </nav>
 
-        {/* Wiederherstellungs-Dialog */}
-        {cachedResume && view === 'tablet' && (
-          <div className="max-w-[768px] mx-auto mb-3 px-2">
-            <div className="rounded-xl p-4 bg-cyan-500/15 border border-cyan-400/50 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
-              <div>
-                <div className="text-xs font-black uppercase tracking-wider text-cyan-300">
-                  ⚠️ Unterbrochenes Connect-4-Spiel gefunden!
+        {gamePhase === 'setup' ? (
+          <section className="max-w-2xl mx-auto px-2 sm:px-4 py-4 sm:py-8 space-y-5">
+            {/* Wiederherstellungs-Dialog */}
+            {cachedResume && (
+              <div className="rounded-2xl p-4 sm:p-5 bg-cyan-500/15 border border-cyan-400/50 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+                <div>
+                  <div className="text-xs font-black uppercase tracking-wider text-cyan-300">
+                    ⚠️ Unterbrochenes Connect-4-Spiel gefunden!
+                  </div>
+                  <div className="text-xs sm:text-sm text-slate-200 mt-1">
+                    {cachedResume.p1Name} vs. {cachedResume.p2Name} · Aufnahme{' '}
+                    {cachedResume.turns + 1}
+                  </div>
                 </div>
-                <div className="text-xs text-slate-200 mt-0.5">
-                  {cachedResume.p1Name} vs. {cachedResume.p2Name} · Aufnahme {cachedResume.turns + 1}
+                <div className="flex flex-wrap items-center gap-2 w-full sm:w-auto">
+                  <button
+                    type="button"
+                    onClick={resumeCached}
+                    className="flex-1 sm:flex-initial min-h-[52px] px-5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-sm font-black"
+                  >
+                    ▶ Spiel jetzt fortsetzen
+                  </button>
+                  <button
+                    type="button"
+                    onClick={discardCached}
+                    className="min-h-[52px] px-4 rounded-xl bg-red-950/80 border border-red-500/50 text-red-200 text-xs font-bold"
+                  >
+                    ✕ Verwerfen
+                  </button>
                 </div>
               </div>
-              <div className="flex items-center gap-2">
-                <button
-                  type="button"
-                  onClick={resumeCached}
-                  className="min-h-[44px] px-4 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-black"
-                >
-                  ▶ Fortsetzen
-                </button>
-                <button
-                  type="button"
-                  onClick={discardCached}
-                  className="min-h-[44px] px-3 rounded-lg bg-red-950/80 border border-red-500/50 text-red-200 text-xs font-bold"
-                >
-                  ✕ Verwerfen
-                </button>
-              </div>
-            </div>
-          </div>
-        )}
+            )}
 
-        <div className={scaleClass}>
-          {view === 'tablet' ? (
+            <div className="rounded-2xl bg-[#0d1822] border border-cyan-500/30 p-6 sm:p-8 space-y-6 shadow-2xl">
+              <div className="border-b border-white/10 pb-4">
+                <span className="text-[11px] font-extrabold uppercase tracking-[0.2em] text-yellow-400">
+                  DARTS FUN ARENA · TABLET-COCKPIT
+                </span>
+                <h1 className="text-2xl sm:text-3xl font-black uppercase tracking-wide text-white mt-1">
+                  Darts Connect 4 einrichten
+                </h1>
+                <p className="text-xs sm:text-sm text-slate-400 mt-1">
+                  Spielpaarung festlegen (7×6 Schwerkraft-Gitter, Zahlenwechsel alle 3 Aufnahmen) –
+                  der gekoppelte Monitor ({boardDisplayName}) aktualisiert sich automatisch.
+                </p>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div className="space-y-2">
+                  <label className="text-xs font-bold uppercase tracking-wider text-red-400 block">
+                    Spieler 1 (Rot)
+                  </label>
+                  <input
+                    type="text"
+                    value={setupP1}
+                    onChange={(e) => setSetupP1(e.target.value)}
+                    list="connect4-players-list"
+                    className="w-full min-h-[54px] px-4 rounded-xl bg-[#071018] border border-white/15 text-white text-base font-bold focus:outline-none focus:border-red-400"
+                  />
+                </div>
+                <div className="space-y-2">
+                  <label className="text-xs font-bold uppercase tracking-wider text-yellow-300 block">
+                    Spieler 2 (Gelb)
+                  </label>
+                  <input
+                    type="text"
+                    value={setupP2}
+                    onChange={(e) => setSetupP2(e.target.value)}
+                    list="connect4-players-list"
+                    className="w-full min-h-[54px] px-4 rounded-xl bg-[#071018] border border-white/15 text-white text-base font-bold focus:outline-none focus:border-yellow-400"
+                  />
+                </div>
+                <datalist id="connect4-players-list">
+                  {validPlayers.map((p) => (
+                    <option key={p.id} value={p.name} />
+                  ))}
+                </datalist>
+              </div>
+
+              <div className="space-y-2">
+                <label className="text-xs font-bold uppercase tracking-wider text-slate-400 flex items-center gap-1.5">
+                  <Dices className="w-4 h-4 text-yellow-400" />
+                  <span>Wer beginnt das Match?</span>
+                </label>
+                <div className="grid grid-cols-3 gap-2.5">
+                  {[
+                    { id: 'random' as const, label: '🎲 Zufall (50/50)' },
+                    { id: 1 as const, label: setupP1.trim() || 'Rot beginnt' },
+                    { id: 2 as const, label: setupP2.trim() || 'Gelb beginnt' },
+                  ].map((opt) => (
+                    <button
+                      key={String(opt.id)}
+                      type="button"
+                      onClick={() => setSetupStarter(opt.id)}
+                      className={`min-h-[52px] px-3 rounded-xl border text-xs sm:text-sm font-black transition-all truncate ${
+                        setupStarter === opt.id
+                          ? 'bg-yellow-400 text-slate-950 border-yellow-300'
+                          : 'bg-[#071018] text-slate-300 border-white/15 hover:border-white/30'
+                      }`}
+                    >
+                      {opt.label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <button
+                type="button"
+                onClick={() => startNewGame()}
+                className="w-full min-h-[60px] rounded-xl bg-gradient-to-r from-yellow-400 to-amber-500 hover:brightness-105 text-slate-950 font-black text-base uppercase tracking-wider shadow-lg shadow-amber-500/20"
+              >
+                🟡🔴 Connect-4-Match starten
+              </button>
+            </div>
+          </section>
+        ) : (
+          <div className="tablet-preview">
             <main className="tablet-shell">
               <header className="tablet-header">
                 <div className="brand">
@@ -598,7 +794,7 @@ export default function Connect4Client({ players: dbPlayers, currentUser }: Conn
                   </div>
                 </div>
                 <div className="live-pill">
-                  <i /> BOARD {boardId} · LIVE
+                  <i /> {boardDisplayName.toUpperCase()} · LIVE
                 </div>
                 <button
                   type="button"
@@ -755,204 +951,6 @@ export default function Connect4Client({ players: dbPlayers, currentUser }: Conn
                 </button>
               </footer>
             </main>
-          ) : (
-            <main className="arena-shell">
-              <div className="arena-glow glow-one" />
-              <div className="arena-glow glow-two" />
-              <header className="arena-header">
-                <div className="brand arena-brand">
-                  <span className="brand-icon">
-                    <span />
-                    <span />
-                    <span />
-                    <span />
-                  </span>
-                  <div>
-                    <strong>DARTS</strong>
-                    <span>CONNECT 4</span>
-                  </div>
-                </div>
-                <div className="round-label">
-                  BOARD {boardId} <i /> AUFNAHME {turns + 1}
-                </div>
-                <div className="arena-live">
-                  <i /> LIVE
-                </div>
-              </header>
-
-              <section className="arena-content">
-                <div
-                  className={`arena-player p1 ${
-                    activePlayer === 1 || winner === 1 ? 'active' : ''
-                  }`}
-                >
-                  <div className="portrait">{getShortName(p1Name)}</div>
-                  <h2>{p1Name.toUpperCase()}</h2>
-                  {winner === 1 && <div className="turn-badge">🏆 SIEGER!</div>}
-                  <div className="large-mark">
-                    <Mark player={1} playerName={p1Name} />
-                  </div>
-                </div>
-
-                <div className="arena-board">
-                  <div className="next-change">
-                    {winner ? (
-                      <strong>
-                        {winner === 'draw'
-                          ? '🤝 UNENTSCHIEDEN!'
-                          : `🏆 ${winnerName?.toUpperCase()} GEWINNT!`}
-                      </strong>
-                    ) : (
-                      <>
-                        <span>↻</span> NEUE ZAHLEN IN <strong>{turnsUntilRotation}</strong>{' '}
-                        {turnsUntilRotation === 1 ? 'AUFNAHME' : 'AUFNAHMEN'}
-                      </>
-                    )}
-                  </div>
-                  <GameGrid
-                    board={board}
-                    targets={columnTargets}
-                    winningLine={winningLine}
-                    justRotated={justRotated}
-                    p1Name={p1Name}
-                    p2Name={p2Name}
-                  />
-                  <div className="arena-rule">
-                    <i /> 4 IN EINER REIHE GEWINNT
-                  </div>
-                </div>
-
-                <div
-                  className={`arena-player p2 ${
-                    activePlayer === 2 || winner === 2 ? 'active' : ''
-                  }`}
-                >
-                  <div className="portrait">{getShortName(p2Name)}</div>
-                  <h2>{p2Name.toUpperCase()}</h2>
-                  {winner === 2 && <div className="turn-badge">🏆 SIEGER!</div>}
-                  <div className="large-mark">
-                    <Mark player={2} playerName={p2Name} />
-                  </div>
-                </div>
-              </section>
-
-              <footer className="arena-footer">
-                <span>DARTS FUN ARENA</span>
-                <p>
-                  <i /> JEDER TREFFER ZÄHLT ALS EIN CHIP · ZAHLENWECHSEL ALLE 3 AUFNAHMEN
-                </p>
-                <span>CONNECT 4</span>
-              </footer>
-            </main>
-          )}
-        </div>
-
-        {/* Setup / Neues Spiel Modal */}
-        {showSetup && (
-          <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
-            <div className="w-full max-w-lg rounded-2xl bg-[#0d1822] border border-cyan-500/30 p-6 space-y-5 shadow-2xl">
-              <div className="flex items-center justify-between border-b border-white/10 pb-3">
-                <div>
-                  <h2 className="text-xl font-black uppercase tracking-wide text-white">
-                    Darts Connect 4 starten
-                  </h2>
-                  <p className="text-xs text-slate-400">
-                    7×6 Schwerkraft-Gitter · Zahlenwechsel alle 3 Aufnahmen (1–20)
-                  </p>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => setShowSetup(false)}
-                  className="w-10 h-10 rounded-lg bg-white/10 text-slate-300 hover:text-white flex items-center justify-center"
-                >
-                  <X className="w-5 h-5" />
-                </button>
-              </div>
-
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <div className="space-y-1.5">
-                  <label className="text-[11px] font-bold uppercase tracking-wider text-red-400">
-                    Spieler 1 (Rot)
-                  </label>
-                  <input
-                    type="text"
-                    value={setupP1}
-                    onChange={(e) => setSetupP1(e.target.value)}
-                    list="connect4-players-list"
-                    className="w-full min-h-[48px] px-3.5 rounded-xl bg-[#071018] border border-white/15 text-white text-sm font-bold focus:outline-none focus:border-red-400"
-                  />
-                </div>
-                <div className="space-y-1.5">
-                  <label className="text-[11px] font-bold uppercase tracking-wider text-yellow-300">
-                    Spieler 2 (Gelb)
-                  </label>
-                  <input
-                    type="text"
-                    value={setupP2}
-                    onChange={(e) => setSetupP2(e.target.value)}
-                    list="connect4-players-list"
-                    className="w-full min-h-[48px] px-3.5 rounded-xl bg-[#071018] border border-white/15 text-white text-sm font-bold focus:outline-none focus:border-yellow-400"
-                  />
-                </div>
-                <datalist id="connect4-players-list">
-                  {validPlayers.map((p) => (
-                    <option key={p.id} value={p.name} />
-                  ))}
-                </datalist>
-              </div>
-
-              <div className="space-y-1.5">
-                <label className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
-                  Monitor / Board
-                </label>
-                <select
-                  value={boardId}
-                  onChange={(e) => setBoardId(e.target.value)}
-                  className="w-full min-h-[48px] px-3 rounded-xl bg-[#071018] border border-white/15 text-white text-sm font-bold"
-                >
-                  {['01', '02', '03', '04', '05'].map((b) => (
-                    <option key={b} value={b}>
-                      Board {b} (TV)
-                    </option>
-                  ))}
-                </select>
-              </div>
-
-              <div className="space-y-1.5">
-                <label className="text-[11px] font-bold uppercase tracking-wider text-slate-400 flex items-center gap-1.5">
-                  <Dices className="w-3.5 h-3.5 text-yellow-400" />
-                  <span>Wer beginnt das Match?</span>
-                </label>
-                <div className="grid grid-cols-3 gap-2">
-                  {[
-                    { id: 'random' as const, label: '🎲 Zufall (50/50)' },
-                    { id: 1 as const, label: 'Rot beginnt' },
-                    { id: 2 as const, label: 'Gelb beginnt' },
-                  ].map((opt) => (
-                    <button
-                      key={String(opt.id)}
-                      type="button"
-                      onClick={() => setSetupStarter(opt.id)}
-                      className={`min-h-[46px] px-2 rounded-xl border text-xs font-black transition-all ${
-                        setupStarter === opt.id
-                          ? 'bg-yellow-400 text-slate-950 border-yellow-300'
-                          : 'bg-[#071018] text-slate-300 border-white/15'
-                      }`}
-                    >
-                      {opt.label}
-                    </button>
-                  ))}
-                </div>
-              </div>
-
-              <button
-                type="button"
-                onClick={() => startNewGame()}
-                className="w-full min-h-[54px] rounded-xl bg-gradient-to-r from-yellow-400 to-amber-500 hover:brightness-105 text-slate-950 font-black text-sm uppercase tracking-wider"
-              >
-                🟡🔴 Neues Connect-4-Spiel starten
-              </button>
-            </div>
           </div>
         )}
       </div>

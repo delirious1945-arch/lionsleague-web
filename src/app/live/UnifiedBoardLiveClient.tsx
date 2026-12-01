@@ -25,6 +25,7 @@ import {
 import HolographicDartsRallyCockpit from '@/components/HolographicDartsRallyCockpit';
 import { createInitialRallyState } from '@/app/special/dartsrally/types';
 import HolographicCricketCockpit from '@/components/HolographicCricketCockpit';
+import HolographicConnect4Cockpit from '@/components/HolographicConnect4Cockpit';
 import { getPlayerBySlug, isPlayerSlug } from '@/lib/playerSlugs';
 
 interface UnifiedBoardLiveProps {
@@ -775,6 +776,21 @@ export default function UnifiedBoardLiveClient({ initialBoardId = '1' }: Unified
       <HolographicCricketCockpit
         boardId={boardId}
         data={cd}
+        isFullscreen={isFullscreen}
+        onToggleFullscreen={toggleFullscreen}
+      />
+    );
+  }
+
+  // =========================================================================
+  // 15. SPIEL: DARTS CONNECT 4
+  // =========================================================================
+  if (liveState.gameType === 'connect4') {
+    const c4 = liveState.connect4Data || {};
+    return (
+      <HolographicConnect4Cockpit
+        boardId={boardId}
+        data={c4}
         isFullscreen={isFullscreen}
         onToggleFullscreen={toggleFullscreen}
       />

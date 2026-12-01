@@ -6,7 +6,7 @@ export const dynamic = 'force-dynamic';
 const BOARD_UI_VERSION =
   process.env.VERCEL_GIT_COMMIT_SHA || '2026-11-27-herbstmeister-12h-v1';
 
-export type GameType = 'idle' | 'doppelquote' | 'pdc_challenge' | 'fussball' | 'stellen_checken' | 'scoring_leiter' | 'darts_99' | 'tannenbaum' | 'adventskalender' | 'dartsgolf' | 'dartsrally' | 'cricket';
+export type GameType = 'idle' | 'doppelquote' | 'pdc_challenge' | 'fussball' | 'stellen_checken' | 'scoring_leiter' | 'darts_99' | 'tannenbaum' | 'adventskalender' | 'dartsgolf' | 'dartsrally' | 'cricket' | 'connect4';
 
 export interface UnifiedLiveState {
   boardId: string;
@@ -30,6 +30,7 @@ export interface UnifiedLiveState {
   dartsgolfData?: any;
   dartsrallyData?: any;
   cricketData?: any;
+  connect4Data?: any;
   // Direct access fields for UI components
   currentTarget?: string;
   currentTargetIndex?: number;
@@ -216,7 +217,8 @@ export async function POST(req: Request) {
         !data.adventskalenderData &&
         !data.dartsgolfData &&
         !data.dartsrallyData &&
-        !data.cricketData);
+        !data.cricketData &&
+        !data.connect4Data);
 
     if (isBareHeartbeat) {
       try {
