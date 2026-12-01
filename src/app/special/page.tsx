@@ -6,8 +6,8 @@ import { canAccessSpecialArena } from '@/lib/session';
 import SpecialHubClient from './SpecialHubClient';
 
 export const metadata: Metadata = {
-  title: 'Geheim-Arena | Lions Weyhausen',
-  description: 'Geschützter Admin-Bereich',
+  title: 'Darts Fun Arena | Lions Weyhausen',
+  description: 'Wähle dein Spiel in der Darts Fun Arena der Lions Weyhausen.',
 };
 
 export const dynamic = 'force-dynamic';
