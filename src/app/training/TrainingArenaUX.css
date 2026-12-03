@@ -1,0 +1,914 @@
+@import url("https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap");
+
+/* =========================================================================
+   Modernes UX-Design – Trainings-Arena (/training)
+   1:1 Scoped Integration aus UI Trainingsbereich/Modernes UX-Design
+   ========================================================================= */
+
+.training-ux-scope {
+  color-scheme: dark;
+  font-family: var(--font-dm-sans), "DM Sans", system-ui, sans-serif;
+  color: #f4f7fb;
+  background: #07090e;
+  min-height: 100vh;
+}
+
+.training-ux-scope button,
+.training-ux-scope input,
+.training-ux-scope select {
+  font-family: inherit;
+}
+
+.training-ux-scope button {
+  cursor: pointer;
+}
+
+.training-ux-scope .app-shell {
+  position: relative;
+  min-height: 100vh;
+  overflow-x: hidden;
+  padding: 24px max(24px, calc((100vw - 1240px) / 2)) 64px;
+  background:
+    radial-gradient(circle at 8% 0%, rgba(0, 210, 184, 0.07), transparent 28%),
+    linear-gradient(180deg, #090c12 0%, #07090e 100%);
+}
+
+.training-ux-scope .ambient {
+  position: absolute;
+  border-radius: 999px;
+  filter: blur(100px);
+  pointer-events: none;
+  opacity: 0.16;
+}
+
+.training-ux-scope .ambient-one {
+  width: 360px;
+  height: 360px;
+  background: #00d2ad;
+  top: 240px;
+  left: -260px;
+}
+
+.training-ux-scope .ambient-two {
+  width: 300px;
+  height: 300px;
+  background: #7857ff;
+  top: 520px;
+  right: -240px;
+}
+
+/* Topbar */
+.training-ux-scope .topbar {
+  position: relative;
+  z-index: 15;
+  display: flex;
+  align-items: center;
+  min-height: 64px;
+  padding: 8px 14px;
+  gap: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 18px;
+  background: rgba(15, 19, 27, 0.78);
+  backdrop-filter: blur(18px);
+  box-shadow: 0 16px 50px rgba(0, 0, 0, 0.24);
+}
+
+.training-ux-scope .icon-button,
+.training-ux-scope .modal-close {
+  display: grid;
+  width: 40px;
+  height: 40px;
+  place-items: center;
+  color: #9ca7b8;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 11px;
+  background: rgba(255, 255, 255, 0.035);
+  transition: 0.2s ease;
+  text-decoration: none;
+}
+
+.training-ux-scope .icon-button:hover,
+.training-ux-scope .modal-close:hover {
+  color: white;
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.training-ux-scope .icon {
+  width: 18px;
+  height: 18px;
+}
+
+.training-ux-scope .brand-mark {
+  display: grid;
+  width: 38px;
+  height: 38px;
+  margin-left: 6px;
+  place-items: center;
+  border-radius: 11px;
+  color: #06110f;
+  background: #21d8b5;
+  font-family: var(--font-manrope), "Manrope", sans-serif;
+  font-size: 13px;
+  font-weight: 800;
+  flex-shrink: 0;
+}
+
+.training-ux-scope .brand-copy {
+  display: flex;
+  flex-direction: column;
+  margin-left: 6px;
+  line-height: 1.08;
+}
+
+.training-ux-scope .brand-copy strong {
+  font-family: var(--font-manrope), "Manrope", sans-serif;
+  font-size: 17px;
+  font-weight: 800;
+  color: #f4f7fb;
+}
+
+.training-ux-scope .section-label {
+  display: block;
+  margin-bottom: 10px;
+  color: #21d8b5;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.training-ux-scope .header-spacer {
+  flex: 1;
+}
+
+.training-ux-scope .topbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.training-ux-scope .admin-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 8px 14px;
+  color: #c6ced9;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 11px;
+  background: rgba(255, 255, 255, 0.03);
+  font-size: 12px;
+  font-weight: 600;
+  text-decoration: none;
+  transition: 0.2s ease;
+}
+
+.training-ux-scope .admin-button:hover {
+  color: #ffffff;
+  border-color: rgba(33, 216, 181, 0.35);
+  background: rgba(33, 216, 181, 0.08);
+}
+
+.training-ux-scope .admin-button.tv-btn {
+  color: #f5d06c;
+  border-color: rgba(246, 197, 78, 0.22);
+  background: rgba(246, 197, 78, 0.06);
+}
+
+.training-ux-scope .admin-button.tv-btn:hover {
+  color: #ffe399;
+  border-color: rgba(246, 197, 78, 0.45);
+  background: rgba(246, 197, 78, 0.12);
+}
+
+.training-ux-scope .admin-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #21d8b5;
+  box-shadow: 0 0 0 4px rgba(33, 216, 181, 0.12);
+}
+
+/* Topbar Monitor Dropdown Wrapper */
+.training-ux-scope .topbar-monitor-wrap {
+  position: relative;
+}
+
+.training-ux-scope .monitor-pill-label {
+  max-width: 190px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.training-ux-scope .connection-card {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  gap: 13px;
+  padding: 15px 16px;
+  border: 1px solid rgba(33, 216, 181, 0.22);
+  border-radius: 16px;
+  background: linear-gradient(135deg, rgba(33, 216, 181, 0.09), rgba(16, 21, 29, 0.9));
+  text-align: left;
+  transition: 0.2s ease;
+}
+
+.training-ux-scope .connection-card:hover {
+  border-color: rgba(33, 216, 181, 0.48);
+  background: linear-gradient(135deg, rgba(33, 216, 181, 0.14), rgba(16, 21, 29, 0.94));
+}
+
+.training-ux-scope .monitor-icon-wrap {
+  position: relative;
+  display: grid;
+  width: 44px;
+  height: 44px;
+  place-items: center;
+  border-radius: 13px;
+  background: rgba(33, 216, 181, 0.1);
+  color: #21d8b5;
+  flex-shrink: 0;
+}
+
+.training-ux-scope .monitor-icon {
+  width: 22px;
+  height: 22px;
+}
+
+.training-ux-scope .status-dot {
+  position: absolute;
+  right: 3px;
+  bottom: 4px;
+  width: 8px;
+  height: 8px;
+  border: 2px solid #10161d;
+  border-radius: 50%;
+  background: #21d8b5;
+}
+
+.training-ux-scope .connection-card .connection-copy {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.training-ux-scope .connection-card .connection-copy span {
+  color: #7f8b9d;
+  font-size: 11px;
+}
+
+.training-ux-scope .connection-card .connection-copy strong {
+  margin-top: 2px;
+  font-size: 14px;
+  color: #f4f7fb;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.training-ux-scope .connection-card .live-pill {
+  padding: 4px 9px;
+  color: #21d8b5;
+  border-radius: 99px;
+  background: rgba(33, 216, 181, 0.12);
+  font-size: 9px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+.training-ux-scope .monitor-dropdown {
+  position: absolute;
+  top: calc(100% + 10px);
+  right: 0;
+  width: min(360px, 100vw - 32px);
+  padding: 14px;
+  border-radius: 16px;
+  border: 1px solid rgba(33, 216, 181, 0.28);
+  background: rgba(13, 18, 26, 0.98);
+  backdrop-filter: blur(20px);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+  z-index: 40;
+}
+
+.training-ux-scope .monitor-dropdown-title {
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #7d899b;
+  margin-bottom: 10px;
+}
+
+.training-ux-scope .monitor-options {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+}
+
+.training-ux-scope .monitor-opt {
+  min-height: 44px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  background: rgba(255, 255, 255, 0.03);
+  color: #cbd2dc;
+  font-size: 12px;
+  font-weight: 700;
+  transition: 0.15s ease;
+}
+
+.training-ux-scope .monitor-opt:hover {
+  border-color: rgba(33, 216, 181, 0.4);
+  color: #ffffff;
+}
+
+.training-ux-scope .monitor-opt.active {
+  background: #21d8b5;
+  border-color: #21d8b5;
+  color: #06110e;
+  font-weight: 800;
+}
+
+.training-ux-scope .monitor-opt.personal {
+  grid-column: 1 / -1;
+}
+
+.training-ux-scope .monitor-open-link {
+  margin-top: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 42px;
+  padding: 0 12px;
+  border-radius: 10px;
+  border: 1px solid rgba(33, 216, 181, 0.22);
+  background: rgba(33, 216, 181, 0.07);
+  color: #21d8b5;
+  font-size: 12px;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.training-ux-scope .monitor-open-link:hover {
+  background: rgba(33, 216, 181, 0.14);
+}
+
+/* Lottery Card */
+.training-ux-scope .lottery-card {
+  position: relative;
+  z-index: 5;
+  margin-top: 18px;
+  display: grid;
+  grid-template-columns: 1.25fr 1.5fr 0.6fr;
+  align-items: center;
+  gap: 44px;
+  padding: 22px 26px;
+  border: 1px solid rgba(246, 188, 50, 0.2);
+  border-radius: 19px;
+  background: linear-gradient(110deg, rgba(246, 188, 50, 0.1), rgba(17, 20, 27, 0.92) 45%);
+  box-shadow: inset 0 1px rgba(255, 255, 255, 0.025);
+}
+
+.training-ux-scope .lottery-prize {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+}
+
+.training-ux-scope .gift-icon {
+  display: grid;
+  width: 44px;
+  height: 44px;
+  flex: 0 0 auto;
+  place-items: center;
+  color: #f6c54e;
+  border-radius: 13px;
+  background: rgba(246, 197, 78, 0.1);
+  font-size: 22px;
+}
+
+.training-ux-scope .section-label.gold {
+  margin-bottom: 4px;
+  color: #d5a936;
+}
+
+.training-ux-scope .lottery-prize h2 {
+  font-family: var(--font-manrope), "Manrope", sans-serif;
+  font-size: 18px;
+  font-weight: 700;
+  color: #f4f7fb;
+}
+
+.training-ux-scope .progress-copy {
+  display: flex;
+  justify-content: space-between;
+  color: #8b96a7;
+  font-size: 11px;
+}
+
+.training-ux-scope .progress-copy strong {
+  color: #cbd2dc;
+  font-weight: 600;
+}
+
+.training-ux-scope .progress-copy b {
+  color: #f6c54e;
+}
+
+.training-ux-scope .progress-track {
+  height: 6px;
+  margin: 9px 0 7px;
+  overflow: hidden;
+  border-radius: 99px;
+  background: rgba(255, 255, 255, 0.07);
+}
+
+.training-ux-scope .progress-track span {
+  display: block;
+  min-width: 8px;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, #f4b72d, #ffe087);
+  box-shadow: 0 0 12px rgba(246, 197, 78, 0.5);
+  transition: width 0.6s ease;
+}
+
+.training-ux-scope .lottery-progress p {
+  color: #7c899b;
+  font-size: 11px;
+}
+
+.training-ux-scope .lottery-progress p.qualified {
+  color: #54d98c;
+  font-weight: 700;
+}
+
+.training-ux-scope .lottery-date {
+  padding-left: 24px;
+  border-left: 1px solid rgba(255, 255, 255, 0.07);
+}
+
+.training-ux-scope .lottery-date span,
+.training-ux-scope .lottery-date strong {
+  display: block;
+  text-align: right;
+}
+
+.training-ux-scope .lottery-date span {
+  color: #778294;
+  font-size: 10px;
+}
+
+.training-ux-scope .lottery-date strong {
+  margin-top: 3px;
+  color: #e5bd58;
+  font-size: 14px;
+}
+
+/* Library Heading */
+.training-ux-scope .library-heading {
+  position: relative;
+  z-index: 5;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 24px;
+  padding: 48px 4px 22px;
+}
+
+.training-ux-scope .library-heading h2 {
+  font-family: var(--font-manrope), "Manrope", sans-serif;
+  font-size: 27px;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  color: #f4f7fb;
+}
+
+.training-ux-scope .library-tools {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.training-ux-scope .search-field {
+  display: flex;
+  width: 200px;
+  height: 42px;
+  align-items: center;
+  gap: 8px;
+  padding: 0 12px;
+  color: #788496;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 11px;
+  background: rgba(255, 255, 255, 0.025);
+}
+
+.training-ux-scope .search-field:focus-within {
+  border-color: rgba(33, 216, 181, 0.45);
+}
+
+.training-ux-scope .search-icon {
+  width: 16px;
+  height: 16px;
+  flex: 0 0 auto;
+}
+
+.training-ux-scope .search-field input {
+  width: 100%;
+  outline: 0;
+  border: 0;
+  color: #eef2f7;
+  background: transparent;
+  font-size: 12px;
+}
+
+.training-ux-scope .search-field input::placeholder {
+  color: #626d7e;
+}
+
+.training-ux-scope .category-tabs {
+  display: flex;
+  gap: 3px;
+  padding: 4px;
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.025);
+}
+
+.training-ux-scope .category-tabs button {
+  min-height: 34px;
+  padding: 7px 13px;
+  color: #778294;
+  border-radius: 8px;
+  border: none;
+  background: transparent;
+  font-size: 11px;
+  font-weight: 600;
+  transition: 0.2s ease;
+}
+
+.training-ux-scope .category-tabs button:hover {
+  color: #dbe1e9;
+}
+
+.training-ux-scope .category-tabs button.active {
+  color: #07120f;
+  background: #21d8b5;
+  font-weight: 700;
+}
+
+/* Game Grid */
+.training-ux-scope .game-grid {
+  position: relative;
+  z-index: 5;
+  margin-top: 22px;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.training-ux-scope .game-card {
+  position: relative;
+  display: flex;
+  min-height: 356px;
+  flex-direction: column;
+  overflow: hidden;
+  padding: 22px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 20px;
+  background: linear-gradient(145deg, rgba(19, 24, 33, 0.96), rgba(12, 15, 21, 0.98));
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.18), inset 0 1px rgba(255, 255, 255, 0.025);
+  transition: transform 0.25s ease, border-color 0.25s ease;
+}
+
+.training-ux-scope .game-card::before {
+  position: absolute;
+  width: 180px;
+  height: 180px;
+  top: -100px;
+  left: -70px;
+  border-radius: 50%;
+  background: var(--accent);
+  filter: blur(70px);
+  opacity: 0.11;
+  content: "";
+  pointer-events: none;
+}
+
+.training-ux-scope .game-card:hover {
+  transform: translateY(-3px);
+  border-color: color-mix(in srgb, var(--accent) 38%, transparent);
+}
+
+.training-ux-scope .game-card.cyan { --accent: #27d4c5; }
+.training-ux-scope .game-card.violet { --accent: #8d75ff; }
+.training-ux-scope .game-card.amber { --accent: #f4b94a; }
+.training-ux-scope .game-card.emerald { --accent: #54d98c; }
+.training-ux-scope .game-card.rose { --accent: #ed6f82; }
+.training-ux-scope .game-card.blue { --accent: #5c9eff; }
+
+.training-ux-scope .game-top {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.training-ux-scope .game-icon {
+  display: grid;
+  width: 40px;
+  height: 40px;
+  flex: 0 0 auto;
+  place-items: center;
+  color: var(--accent);
+  border: 1px solid color-mix(in srgb, var(--accent) 24%, transparent);
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--accent) 10%, transparent);
+  font-size: 19px;
+  font-weight: 800;
+}
+
+.training-ux-scope .game-badge {
+  overflow: hidden;
+  padding: 6px 9px;
+  color: #a9b2c0;
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  border-radius: 7px;
+  background: rgba(255, 255, 255, 0.035);
+  font-size: 10px;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.training-ux-scope .game-title {
+  position: relative;
+  margin-top: 22px;
+}
+
+.training-ux-scope .game-title h3 {
+  font-family: var(--font-manrope), "Manrope", sans-serif;
+  font-size: 21px;
+  font-weight: 700;
+  letter-spacing: -0.035em;
+  color: #f4f7fb;
+}
+
+.training-ux-scope .game-title span {
+  display: block;
+  margin-top: 2px;
+  color: var(--accent);
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.training-ux-scope .game-card > p {
+  margin-top: 14px;
+  color: #929dab;
+  font-size: 12.5px;
+  line-height: 1.62;
+}
+
+.training-ux-scope .meta-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 16px;
+  margin-bottom: 18px;
+}
+
+.training-ux-scope .meta-row span {
+  padding: 5px 8px;
+  color: #8b96a7;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.045);
+  font-size: 10px;
+  font-weight: 600;
+}
+
+.training-ux-scope .start-button,
+.training-ux-scope .confirm-button {
+  display: flex;
+  width: 100%;
+  min-height: 52px;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: auto;
+  padding: 0 16px;
+  color: #06110e;
+  border: none;
+  border-radius: 12px;
+  background: #21d8b5;
+  font-size: 13px;
+  font-weight: 800;
+  text-decoration: none;
+  transition: 0.2s ease;
+  box-shadow: 0 8px 24px rgba(33, 216, 181, 0.16);
+}
+
+.training-ux-scope .start-button:hover,
+.training-ux-scope .confirm-button:hover {
+  background: #3ce5c4;
+  transform: translateY(-1px);
+}
+
+.training-ux-scope .start-icon {
+  width: 17px;
+  height: 17px;
+}
+
+.training-ux-scope .empty-state {
+  padding: 70px 20px;
+  color: #778294;
+  text-align: center;
+  font-size: 14px;
+}
+
+/* Modal */
+.training-ux-scope .modal-backdrop {
+  position: fixed;
+  z-index: 60;
+  inset: 0;
+  display: grid;
+  padding: 20px;
+  place-items: center;
+  background: rgba(2, 4, 8, 0.8);
+  backdrop-filter: blur(12px);
+}
+
+.training-ux-scope .game-modal {
+  position: relative;
+  width: min(470px, 100%);
+  padding: 30px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 24px;
+  background: #11151d;
+  box-shadow: 0 30px 100px rgba(0, 0, 0, 0.6);
+}
+
+.training-ux-scope .modal-close {
+  position: absolute;
+  top: 18px;
+  right: 18px;
+}
+
+.training-ux-scope .modal-game-icon {
+  margin-bottom: 20px;
+}
+
+.training-ux-scope .modal-game-icon.cyan { --accent: #27d4c5; }
+.training-ux-scope .modal-game-icon.violet { --accent: #8d75ff; }
+.training-ux-scope .modal-game-icon.amber { --accent: #f4b94a; }
+.training-ux-scope .modal-game-icon.emerald { --accent: #54d98c; }
+.training-ux-scope .modal-game-icon.rose { --accent: #ed6f82; }
+.training-ux-scope .modal-game-icon.blue { --accent: #5c9eff; }
+
+.training-ux-scope .game-modal h2 {
+  font-family: var(--font-manrope), "Manrope", sans-serif;
+  font-size: 27px;
+  font-weight: 700;
+  letter-spacing: -0.04em;
+  color: #f4f7fb;
+}
+
+.training-ux-scope .game-modal > p {
+  margin-top: 10px;
+  color: #8f9aaa;
+  font-size: 13px;
+  line-height: 1.65;
+}
+
+.training-ux-scope .modal-downloads {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 16px;
+}
+
+.training-ux-scope .modal-download-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 11px;
+  border-radius: 9px;
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  background: rgba(255, 255, 255, 0.04);
+  color: #cbd2dc;
+  font-size: 11px;
+  font-weight: 600;
+  text-decoration: none;
+  transition: 0.15s ease;
+}
+
+.training-ux-scope .modal-download-chip:hover {
+  border-color: rgba(246, 197, 78, 0.4);
+  color: #ffffff;
+}
+
+.training-ux-scope .modal-monitor {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 20px;
+  padding: 13px 14px;
+  color: #21d8b5;
+  border: 1px solid rgba(33, 216, 181, 0.16);
+  border-radius: 13px;
+  background: rgba(33, 216, 181, 0.06);
+}
+
+.training-ux-scope .modal-monitor-left {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.training-ux-scope .modal-monitor-copy {
+  display: flex;
+  flex-direction: column;
+}
+
+.training-ux-scope .modal-monitor-copy span {
+  color: #738092;
+  font-size: 10px;
+}
+
+.training-ux-scope .modal-monitor-select {
+  margin-top: 2px;
+  background: #0b1118;
+  color: #e8edf3;
+  border: 1px solid rgba(33, 216, 181, 0.25);
+  border-radius: 8px;
+  padding: 5px 10px;
+  font-size: 12px;
+  font-weight: 700;
+  outline: none;
+}
+
+.training-ux-scope .confirm-button {
+  margin-top: 14px;
+}
+
+@media (max-width: 980px) {
+  .training-ux-scope .game-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .training-ux-scope .lottery-card {
+    grid-template-columns: 1fr 1.2fr;
+  }
+  .training-ux-scope .lottery-date {
+    display: none;
+  }
+  .training-ux-scope .library-heading {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}
+
+@media (max-width: 720px) {
+  .training-ux-scope .app-shell {
+    padding: 14px 14px 40px;
+  }
+  .training-ux-scope .admin-button span.btn-text {
+    display: none;
+  }
+  .training-ux-scope .hero {
+    align-items: flex-start;
+    flex-direction: column;
+    padding: 40px 4px 28px;
+  }
+  .training-ux-scope .hero h1 {
+    font-size: 38px;
+  }
+  .training-ux-scope .connection-wrap {
+    width: 100%;
+    min-width: 0;
+  }
+  .training-ux-scope .lottery-card {
+    grid-template-columns: 1fr;
+    gap: 20px;
+    padding: 20px;
+  }
+  .training-ux-scope .library-tools {
+    width: 100%;
+    align-items: stretch;
+    flex-direction: column;
+  }
+  .training-ux-scope .search-field {
+    width: 100%;
+  }
+  .training-ux-scope .category-tabs {
+    align-self: flex-start;
+    max-width: 100%;
+    overflow-x: auto;
+  }
+  .training-ux-scope .game-grid {
+    grid-template-columns: 1fr;
+  }
+}

@@ -1,16 +1,9 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import Link from 'next/link';
 import { UserSession } from '@/app/actions';
-import {
-  CheckCircle2,
-  ArrowRight,
-  FileSpreadsheet,
-  FileText,
-  ArrowLeft,
-  Tv,
-} from 'lucide-react';
+import { FileSpreadsheet, FileText, ChevronDown, ExternalLink } from 'lucide-react';
 import { PlayerMonthProgress, LotteryWinner } from '@/lib/trainingLottery';
 import {
   getPlayerSlug,
@@ -18,6 +11,7 @@ import {
   isPlayerSlug,
   getBoardDisplayName,
 } from '@/lib/playerSlugs';
+import './TrainingArenaUX.css';
 
 interface TrainingSelectionClientProps {
   user: UserSession;
@@ -25,6 +19,139 @@ interface TrainingSelectionClientProps {
   monthProgress?: PlayerMonthProgress | null;
   bannerWinner?: LotteryWinner | null;
 }
+
+interface TrainingGameItem {
+  id: string;
+  uiId: string;
+  startBtnUiId: string;
+  title: string;
+  subtitle: string;
+  icon: string;
+  badge: string;
+  description: string;
+  metadata: string[];
+  color: 'cyan' | 'violet' | 'amber' | 'emerald' | 'rose' | 'blue';
+  routeBase: string;
+  downloads?: { label: string; href: string; kind: 'pdf' | 'xlsx' }[];
+}
+
+const TRAINING_GAMES: TrainingGameItem[] = [
+  {
+    id: 'checkout-battle',
+    uiId: 'TRAINING.GAME_CHECKOUT.CARD',
+    startBtnUiId: 'TRAINING.GAME_CHECKOUT.START_BTN',
+    title: 'Checkout Battle',
+    subtitle: 'Doppelquote',
+    icon: '◎',
+    badge: '150 Darts · Solo & 1vs1',
+    description:
+      'Trainiere systematisch die fünf wichtigsten Doppel-Felder im Ligaspiel: D20, D10, D16, D8 und D4. Jedes Feld wird 10 Runden (30 Darts) angeworfen.',
+    metadata: ['D20 · D10 · D16 · D8 · D4', 'Liga-Fokus', '150 Darts'],
+    color: 'cyan',
+    routeBase: '/doppelquote',
+    downloads: [
+      { label: 'PDF Vorlage', href: '/Darts_Doppelquote_Trainingsblatt_A4.pdf', kind: 'pdf' },
+      { label: 'Excel Vorlage', href: '/Darts_Doppelquote_Trainingsblatt_A4.xlsx', kind: 'xlsx' },
+    ],
+  },
+  {
+    id: 'pdc-challenge-routine',
+    uiId: 'TRAINING.GAME_PDC.CARD',
+    startBtnUiId: 'TRAINING.GAME_PDC.START_BTN',
+    title: 'PDC Challenge Routine',
+    subtitle: 'Profi-Training',
+    icon: '◈',
+    badge: '57 Darts · Solo & 1vs1',
+    description:
+      'Drei kompakte Profi-Sektionen kombinieren Shanghai 10–15, die Doppel-Runde D1–Bull und Shanghai 15–20 inklusive 8 Leistungsstufen von Weiß bis Gold.',
+    metadata: ['3 Sektionen', '+100 Shanghai-Bonus', 'Weiß bis Gold'],
+    color: 'violet',
+    routeBase: '/training/pdc-challenge',
+  },
+  {
+    id: 'fussball',
+    uiId: 'TRAINING.GAME_FUSSBALL.CARD',
+    startBtnUiId: 'TRAINING.GAME_FUSSBALL.START_BTN',
+    title: 'Fußball',
+    subtitle: 'Soccer Darts',
+    icon: '◇',
+    badge: 'Freie Tore · 1vs1 & Computer',
+    description:
+      'Erobere den Ball über Bullseye oder Single Bull und schieße auf beliebige Doppel zum Tor! Spiele 1-gegen-1 oder gegen 5 KI-Stufen von Kreisliga bis PDC Pro.',
+    metadata: ['5 KI-Ligen', 'PDC Pro', '1vs1 & Bot'],
+    color: 'amber',
+    routeBase: '/training/fussball',
+  },
+  {
+    id: 'stellen-checken',
+    uiId: 'TRAINING.GAME_STELLEN_CHECKEN.CARD',
+    startBtnUiId: 'TRAINING.GAME_STELLEN_CHECKEN.START_BTN',
+    title: 'Stellen & Checken',
+    subtitle: '3–101',
+    icon: '✓',
+    badge: '15 Aufnahmen · Solo & 1vs1',
+    description:
+      'Du hast pro Zielzahl eine Aufnahme (3 Darts) Zeit: Stelle dir dein Doppel und checke! 200 fest hinterlegte Zufalls-Sequenzen (#001–#200) garantieren 100 % faire Vergleiche.',
+    metadata: ['3–101', '200 Sequenzen', '+1 bis +3 Pkt'],
+    color: 'emerald',
+    routeBase: '/training/stellen-checken',
+  },
+  {
+    id: 'scoring-leiter',
+    uiId: 'TRAINING.GAME_SCORING_LEITER.CARD',
+    startBtnUiId: 'TRAINING.GAME_SCORING_LEITER.START_BTN',
+    title: 'Scoring-Leiter',
+    subtitle: '41–140',
+    icon: '↗',
+    badge: '8 Stufen · Solo & 1vs1',
+    description:
+      'Klettere über acht Scoring-Hürden (41 bis 140). Zwei Treffer innerhalb von 10 Aufnahmen bringen dich eine Stufe weiter – bei rechnerischem Aus ist das Spiel vorbei!',
+    metadata: ['41–140', '2 Treffer / 10 Aufn.', 'K.o.-Modus'],
+    color: 'rose',
+    routeBase: '/training/scoring-leiter',
+  },
+  {
+    id: '99-darts-challenge',
+    uiId: 'TRAINING.GAME_99_DARTS.CARD',
+    startBtnUiId: 'TRAINING.GAME_99_DARTS.START_BTN',
+    title: '99 Darts Challenge',
+    subtitle: '20 · 19 · 18',
+    icon: '◉',
+    badge: '99 Darts · Solo & 1vs1',
+    description:
+      'Wirf 99 Darts (33 Aufnahmen) auf deine gewählte Spitzenzahl 20, 19 oder 18 und sammle Punkte für Singles (+1), Doubles (+2) und Triples (+3).',
+    metadata: ['Zahlen 20–18', 'Single bis Triple', '297 max.'],
+    color: 'blue',
+    routeBase: '/training/99-darts',
+  },
+];
+
+type IconProps = { className?: string };
+
+const ArrowLeftIcon = ({ className }: IconProps) => (
+  <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+    <path d="m15 18-6-6 6-6" />
+  </svg>
+);
+
+const ArrowUpRightIcon = ({ className }: IconProps) => (
+  <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+    <path d="M7 17 17 7M7 7h10v10" />
+  </svg>
+);
+
+const MonitorIcon = ({ className }: IconProps) => (
+  <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
+    <rect x="3" y="4" width="18" height="13" rx="2" />
+    <path d="M8 21h8M12 17v4" />
+  </svg>
+);
+
+const CloseIcon = ({ className }: IconProps) => (
+  <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+    <path d="m6 6 12 12M18 6 6 18" />
+  </svg>
+);
 
 export default function TrainingSelectionClient({
   user,
@@ -52,14 +179,17 @@ export default function TrainingSelectionClient({
         return userSlug;
       }
     }
-    return (initialBoard?.trim().toLowerCase()) || userSlug || '1';
+    return initialBoard?.trim().toLowerCase() || userSlug || '1';
   });
+
+  const [activeGame, setActiveGame] = useState<TrainingGameItem | null>(null);
+  const [monitorMenuOpen, setMonitorMenuOpen] = useState<boolean>(false);
+  const monitorMenuRef = useRef<HTMLDivElement | null>(null);
 
   // Automatische Kopplung beim Laden, falls noch kein aktives Board oder altes Board gesetzt ist
   useEffect(() => {
     if (userSlug && typeof window !== 'undefined') {
       const saved = localStorage.getItem('lions_active_board');
-      // Falls noch nichts gespeichert oder bisher nur Standard '1' ohne expliziten URL-Parameter
       if (!saved || saved === '1') {
         setActiveBoard(userSlug);
         localStorage.setItem('lions_active_board', userSlug);
@@ -71,8 +201,21 @@ export default function TrainingSelectionClient({
     }
   }, [userSlug, user?.name]);
 
+  // Schließe Monitor-Dropdown bei Klick außerhalb
+  useEffect(() => {
+    if (!monitorMenuOpen) return;
+    const handleOutside = (e: MouseEvent) => {
+      if (monitorMenuRef.current && !monitorMenuRef.current.contains(e.target as Node)) {
+        setMonitorMenuOpen(false);
+      }
+    };
+    document.addEventListener('mousedown', handleOutside);
+    return () => document.removeEventListener('mousedown', handleOutside);
+  }, [monitorMenuOpen]);
+
   const handleSelectBoard = (b: string) => {
     setActiveBoard(b);
+    setMonitorMenuOpen(false);
     if (typeof window !== 'undefined') {
       localStorage.setItem('lions_tablet_board', b);
       localStorage.setItem('lions_active_board', b);
@@ -85,7 +228,7 @@ export default function TrainingSelectionClient({
     }
   };
 
-  // Beim Aufruf der Trainingsauswahl: Standby-Signal an das Board senden, falls vorher ein Spiel abgebrochen/verlassen wurde
+  // Beim Aufruf der Trainingsauswahl: Standby-Signal an das Board senden
   useEffect(() => {
     try {
       const idlePayload = {
@@ -106,449 +249,273 @@ export default function TrainingSelectionClient({
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(idlePayload),
       }).catch(() => {});
-    } catch (e) {}
+    } catch {}
   }, [activeBoard]);
 
   const completed = monthProgress?.completedGames ?? 0;
-  const target = monthProgress?.targetGames ?? 20;
-  const pct = Math.min(100, Math.round((completed / target) * 100));
+  const target = monthProgress?.targetGames ?? 40;
+  const pct = Math.min(100, Math.round((completed / Math.max(1, target)) * 100));
+  const boardDisplayName = getBoardDisplayName(activeBoard);
 
   return (
-    <div className="relative min-h-[85vh] py-4 sm:py-7 max-w-6xl mx-auto px-3 sm:px-5 animate-fadeIn">
-      {/* Dezente Hintergrund-Lichtquellen für echten Glassmorphism-Tiefeneffekt */}
-      <div className="pointer-events-none fixed inset-0 overflow-hidden -z-10">
-        <div className="absolute top-[12%] left-[18%] w-96 h-96 rounded-full bg-amber-500/[0.06] blur-[130px]" />
-        <div className="absolute bottom-[15%] right-[15%] w-[28rem] h-[28rem] rounded-full bg-slate-400/[0.05] blur-[140px]" />
-        <div className="absolute top-[45%] left-[50%] -translate-x-1/2 -translate-y-1/2 w-[36rem] h-64 rounded-full bg-amber-400/[0.04] blur-[150px]" />
-      </div>
+    <div className="training-ux-scope">
+      <main className="app-shell">
+        <div className="ambient ambient-one" />
+        <div className="ambient ambient-two" />
 
-      <div className="space-y-5">
-        {/* 1. Kompakte, elegante Top-Leiste */}
-        <div
-          data-ui-id="TRAINING.NAV.BAR"
-          className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 rounded-2xl bg-white/[0.03] backdrop-blur-xl border border-white/[0.09] shadow-[inset_0_1px_0_0_rgba(255,255,255,0.12),0_12px_32px_rgba(0,0,0,0.45)]"
-        >
-          <div className="flex items-center gap-3.5" data-ui-id="TRAINING.HEADER.TITLE">
-            <Link
-              href="/"
-              data-ui-id="TRAINING.NAV.BACK_BTN"
-              className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-white/[0.05] hover:bg-white/[0.1] text-slate-300 hover:text-white border border-white/[0.1] text-xs font-semibold transition-all"
-            >
-              <ArrowLeft className="w-3.5 h-3.5" />
-              <span>Startseite</span>
-            </Link>
-
-            <div className="h-5 w-px bg-white/10 hidden sm:block" />
-
-            <h1 className="text-xl sm:text-2xl font-black text-white tracking-tight">
-              Trainings-Arena
-            </h1>
+        {/* 1. Topbar */}
+        <header className="topbar" data-ui-id="TRAINING.NAV.BAR">
+          <Link
+            href="/"
+            className="icon-button"
+            aria-label="Zurück zur Startseite"
+            data-ui-id="TRAINING.NAV.BACK_BTN"
+          >
+            <ArrowLeftIcon className="icon" />
+          </Link>
+          <div className="brand-copy" data-ui-id="TRAINING.HEADER.TITLE">
+            <strong>Trainings-Arena</strong>
           </div>
+          <div className="header-spacer" />
 
-          <div className="flex items-center gap-2.5">
+          <div className="topbar-actions">
+            {/* Monitor-Auswahl im kompakten Pill-Stil direkt in der Topbar */}
+            <div
+              className="topbar-monitor-wrap"
+              ref={monitorMenuRef}
+              data-ui-id="TRAINING.TABLET_LOCK.BAR"
+            >
+              <button
+                type="button"
+                className="admin-button monitor-pill-btn"
+                onClick={() => setMonitorMenuOpen((v) => !v)}
+                aria-expanded={monitorMenuOpen}
+                title="Verbundenen Monitor wechseln"
+              >
+                <span className="admin-dot" />
+                <span className="monitor-pill-label">{boardDisplayName}</span>
+                <ChevronDown
+                  className={`w-3.5 h-3.5 text-slate-400 transition-transform ${
+                    monitorMenuOpen ? 'rotate-180' : ''
+                  }`}
+                />
+              </button>
+
+              {monitorMenuOpen && (
+                <div className="monitor-dropdown" role="dialog" aria-label="Monitor wählen">
+                  <div className="monitor-dropdown-title">Monitor / Board zuweisen</div>
+                  <div className="monitor-options">
+                    {userPlayer && (
+                      <button
+                        type="button"
+                        onClick={() => handleSelectBoard(userPlayer.slug)}
+                        className={`monitor-opt personal ${
+                          activeBoard === userPlayer.slug ? 'active' : ''
+                        }`}
+                      >
+                        👤 Mein Monitor ({userPlayer.slug.toUpperCase()})
+                      </button>
+                    )}
+                    {['1', '2', '3', '4', '5'].map((b) => (
+                      <button
+                        key={b}
+                        type="button"
+                        onClick={() => handleSelectBoard(b)}
+                        className={`monitor-opt ${activeBoard === b ? 'active' : ''}`}
+                      >
+                        Board {b}
+                      </button>
+                    ))}
+                  </div>
+                  <Link
+                    href={`/board/${activeBoard}`}
+                    target="_blank"
+                    className="monitor-open-link"
+                  >
+                    <span>TV-Monitor ({activeBoard.toUpperCase()}) öffnen</span>
+                    <ExternalLink className="w-3.5 h-3.5" />
+                  </Link>
+                </div>
+              )}
+            </div>
+
             {user.role === 'admin' && (
               <Link
                 href="/verwaltung?tab=training"
+                className="admin-button"
                 data-ui-id="TRAINING.LOTTERY.ADMIN_LINK"
-                className="px-3.5 py-2 rounded-xl bg-white/[0.05] hover:bg-white/[0.1] text-slate-200 border border-white/[0.12] font-bold text-xs flex items-center gap-1.5 transition-all"
               >
-                <span>👑 Admin-Übersicht</span>
+                <span className="admin-dot" />
+                <span className="btn-text">Admin-Übersicht</span>
               </Link>
             )}
-
-            <Link
-              href="/training/live"
-              data-ui-id="TRAINING.HEADER.TV_BOARD_BTN"
-              className="px-4 py-2 rounded-xl bg-amber-400/[0.08] hover:bg-amber-400/[0.16] text-amber-200 border border-amber-400/40 font-bold text-xs sm:text-sm flex items-center gap-2 backdrop-blur-md shadow-[inset_0_1px_0_0_rgba(251,191,36,0.2)] transition-all cursor-pointer"
-            >
-              <Tv className="w-4 h-4 text-amber-300" />
-              <span>Vereinsheim TV-Board</span>
-            </Link>
           </div>
-        </div>
+        </header>
 
-        {/* 1.5 Tablet-Arretierung & Feste Board-Zuweisung */}
-        <div
-          data-ui-id="TRAINING.TABLET_LOCK.BAR"
-          className="flex flex-wrap items-center justify-between gap-3 p-3.5 sm:p-4 rounded-2xl bg-slate-900/70 border border-cyan-500/30 backdrop-blur-xl shadow-[0_4px_25px_rgba(6,182,212,0.15)]"
-        >
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-cyan-500/20 border border-cyan-400/40 flex items-center justify-center text-cyan-300 font-mono font-bold text-lg shadow-[0_0_15px_rgba(6,182,212,0.3)] shrink-0">
-              🎯
-            </div>
-            <div>
-              <div className="flex items-center gap-2">
-                <span className="text-[11px] font-mono font-bold uppercase tracking-wider text-cyan-300">
-                  Geräte-Zuweisung (Tablet Lock)
-                </span>
-                <span className="px-2 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-400/40 text-[10px] font-mono text-emerald-300 font-bold">
-                  AKTIV
-                </span>
-              </div>
-              <p className="text-sm font-bold text-white">
-                Dieses Tablet steuert: <span className="text-cyan-400 font-mono text-base font-black">{getBoardDisplayName(activeBoard)}</span>
-              </p>
-            </div>
-          </div>
-
-          <div className="flex items-center gap-1.5 sm:gap-2 flex-wrap">
-            <span className="text-xs font-mono text-slate-400 mr-1 hidden sm:inline">Monitor wählen:</span>
-            {userPlayer && (
-              <button
-                onClick={() => handleSelectBoard(userPlayer.slug)}
-                className={`px-3 py-1.5 rounded-xl font-mono text-xs sm:text-sm font-black transition-all cursor-pointer ${
-                  activeBoard === userPlayer.slug
-                    ? 'bg-emerald-500 text-slate-950 shadow-[0_0_15px_rgba(16,185,129,0.6)] scale-105'
-                    : 'bg-emerald-950/60 hover:bg-emerald-900 text-emerald-300 border border-emerald-500/30'
-                }`}
-                title={`Mein persönlicher Monitor (${userPlayer.slug.toUpperCase()})`}
-              >
-                👤 Mein Monitor ({userPlayer.slug.toUpperCase()})
-              </button>
-            )}
-            {['1', '2', '3', '4', '5'].map((b) => (
-              <button
-                key={b}
-                onClick={() => handleSelectBoard(b)}
-                className={`px-3 py-1.5 rounded-xl font-mono text-xs sm:text-sm font-black transition-all cursor-pointer ${
-                  activeBoard === b
-                    ? 'bg-cyan-500 text-slate-950 shadow-[0_0_15px_rgba(6,182,212,0.6)] scale-105'
-                    : 'bg-slate-800/80 hover:bg-slate-700 text-slate-300 border border-white/10'
-                }`}
-              >
-                Board {b}
-              </button>
-            ))}
-            <Link
-              href={`/board/${activeBoard}`}
-              target="_blank"
-              className="ml-1 sm:ml-2 px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-cyan-500/30 text-cyan-300 hover:text-white font-mono text-xs font-bold flex items-center gap-1.5 transition-all"
-              title={`TV-Monitor für ${getBoardDisplayName(activeBoard)} öffnen`}
-            >
-              <Tv className="w-3.5 h-3.5" />
-              <span className="hidden md:inline">Monitor {activeBoard.toUpperCase()}</span>
-            </Link>
-          </div>
-        </div>
-
-        {/* 2. Schlanker Monatsverlosungs-Banner (Glassmorphism) */}
+        {/* 2. Monatsverlosungs-Karte (Live-Daten) */}
         {monthProgress && (
-          <div
-            data-ui-id="TRAINING.LOTTERY.PROGRESS_CARD"
-            className="rounded-2xl px-5 py-4 bg-white/[0.035] backdrop-blur-xl border border-amber-400/30 shadow-[inset_0_1px_0_0_rgba(255,255,255,0.14),0_16px_40px_rgba(0,0,0,0.45)] flex flex-col lg:flex-row lg:items-center justify-between gap-4"
-          >
-            <div className="space-y-1">
-              <div className="flex items-center gap-2 flex-wrap">
-                <span className="text-base">🍻</span>
-                <span className="text-sm sm:text-base font-black text-white">
-                  Monatsverlosung (5 Freigetränke)
+          <section className="lottery-card" data-ui-id="TRAINING.LOTTERY.PROGRESS_CARD">
+            <div className="lottery-prize">
+              <span className="gift-icon">✦</span>
+              <div>
+                <span className="section-label gold">
+                  Monatsverlosung · {monthProgress.monthLabel}
                 </span>
-                <span className="text-xs px-2 py-0.5 rounded-md bg-white/[0.06] border border-white/10 text-slate-300 font-medium">
-                  {monthProgress.monthLabel}
-                </span>
-              </div>
-
-              <div className="text-xs text-slate-300 flex items-center gap-2 flex-wrap">
-                {monthProgress.isBlockedByPastWin ? (
-                  <span className="text-purple-300 font-medium">
-                    ℹ️ Gewinnersperre aktiv (4-Monats-Regel)
-                  </span>
-                ) : monthProgress.isQualified ? (
-                  <span className="text-emerald-300 font-bold flex items-center gap-1">
-                    <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400" />
-                    <span>Im Lostopf für die Auslosung am 1. dabei!</span>
-                  </span>
-                ) : (
-                  <span>
-                    Noch <strong className="text-amber-300">{monthProgress.remainingGames} Spiele</strong> bis zur Teilnahme
-                  </span>
-                )}
-                <span className="text-slate-600">•</span>
-                <span className="text-slate-400">
-                  {monthProgress.eligiblePlayersCount} Spieler qualifiziert
-                </span>
+                <h2>5 Freigetränke gewinnen</h2>
               </div>
             </div>
 
-            <div className="w-full lg:w-80 space-y-1.5 shrink-0">
-              <div className="flex items-center justify-between text-xs font-mono">
-                <span className="text-amber-300 font-bold">
-                  {completed} / {target} Spiele ({pct}%)
-                </span>
-                <span className="text-slate-400">
-                  Noch {monthProgress.daysRemainingInMonth} Tage
-                </span>
+            <div className="lottery-progress">
+              <div className="progress-copy">
+                <span>Deine Chancen ({monthProgress.eligiblePlayersCount} qualifiziert)</span>
+                <strong>
+                  <b>{completed}</b> von {target} Spielen
+                </strong>
               </div>
-              <div className="w-full h-2.5 bg-black/50 rounded-full border border-white/10 overflow-hidden p-0.5">
-                <div
-                  className="h-full rounded-full bg-gradient-to-r from-amber-300 via-amber-400 to-yellow-500 transition-all duration-700"
-                  style={{ width: `${pct}%` }}
-                />
+              <div className="progress-track">
+                <span style={{ width: `${Math.max(pct, completed > 0 ? 4 : 2.5)}%` }} />
               </div>
+              {monthProgress.isBlockedByPastWin ? (
+                <p>ℹ️ Gewinnersperre aktiv (4-Monats-Regel)</p>
+              ) : monthProgress.isQualified ? (
+                <p className="qualified">✓ Im Lostopf für die Auslosung am 1. dabei!</p>
+              ) : (
+                <p>Noch {monthProgress.remainingGames} Spiele für dein nächstes Los</p>
+              )}
+            </div>
+
+            <div className="lottery-date">
+              <span>Nächste Ziehung</span>
+              <strong>in {monthProgress.daysRemainingInMonth} Tagen</strong>
+            </div>
+          </section>
+        )}
+
+        {/* 4. 3-Spaltiges Spiele-Grid */}
+        <section className="game-grid" data-ui-id="TRAINING.GAMES.GRID">
+          {TRAINING_GAMES.map((game) => (
+            <article className={`game-card ${game.color}`} key={game.id} data-ui-id={game.uiId}>
+              <div className="game-top">
+                <span className="game-icon">{game.icon}</span>
+                <span className="game-badge">{game.badge}</span>
+              </div>
+              <div className="game-title">
+                <h3>{game.title}</h3>
+                <span>{game.subtitle}</span>
+              </div>
+              <p>{game.description}</p>
+              <div className="meta-row">
+                {game.metadata.map((item) => (
+                  <span key={item}>{item}</span>
+                ))}
+              </div>
+              <button
+                type="button"
+                className="start-button"
+                data-ui-id={game.startBtnUiId}
+                onClick={() => setActiveGame(game)}
+              >
+                <span>Spiel starten</span>
+                <ArrowUpRightIcon className="start-icon" />
+              </button>
+            </article>
+          ))}
+        </section>
+
+        {/* 6. Start-Modal mit Live-Monitor-Wahl & Direktstart */}
+        {activeGame && (
+          <div
+            className="modal-backdrop"
+            role="presentation"
+            onMouseDown={() => setActiveGame(null)}
+          >
+            <div
+              className="game-modal"
+              role="dialog"
+              aria-modal="true"
+              onMouseDown={(e) => e.stopPropagation()}
+            >
+              <button
+                type="button"
+                className="modal-close"
+                onClick={() => setActiveGame(null)}
+                aria-label="Schließen"
+              >
+                <CloseIcon className="icon" />
+              </button>
+
+              <span className={`game-icon modal-game-icon ${activeGame.color}`}>
+                {activeGame.icon}
+              </span>
+              <span className="section-label">Bereit für dein Training?</span>
+              <h2>{activeGame.title}</h2>
+              <p>{activeGame.description}</p>
+
+              {activeGame.downloads && activeGame.downloads.length > 0 && (
+                <div className="modal-downloads">
+                  {activeGame.downloads.map((dl) => (
+                    <a
+                      key={dl.href}
+                      href={dl.href}
+                      download
+                      className="modal-download-chip"
+                    >
+                      {dl.kind === 'pdf' ? (
+                        <FileText className="w-3.5 h-3.5 text-amber-300" />
+                      ) : (
+                        <FileSpreadsheet className="w-3.5 h-3.5 text-amber-300" />
+                      )}
+                      <span>{dl.label}</span>
+                    </a>
+                  ))}
+                </div>
+              )}
+
+              <div className="modal-monitor">
+                <div className="modal-monitor-left">
+                  <MonitorIcon className="monitor-icon" />
+                  <div className="modal-monitor-copy">
+                    <span>Ausgabe auf</span>
+                    <select
+                      value={activeBoard}
+                      onChange={(e) => handleSelectBoard(e.target.value)}
+                      className="modal-monitor-select"
+                      aria-label="Ausgabe-Monitor wählen"
+                    >
+                      {userPlayer && (
+                        <option value={userPlayer.slug}>
+                          Mein Monitor ({userPlayer.slug.toUpperCase()})
+                        </option>
+                      )}
+                      {['1', '2', '3', '4', '5'].map((b) => (
+                        <option key={b} value={b}>
+                          Board {b} (TV)
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                </div>
+                <Link
+                  href={`/board/${activeBoard}`}
+                  target="_blank"
+                  className="text-xs font-bold text-[#21d8b5] hover:underline shrink-0"
+                >
+                  TV öffnen ↗
+                </Link>
+              </div>
+
+              <Link
+                href={`${activeGame.routeBase}?board=${activeBoard}`}
+                className="confirm-button"
+                onClick={() => setActiveGame(null)}
+              >
+                <span>Training jetzt starten</span>
+                <ArrowUpRightIcon className="start-icon" />
+              </Link>
             </div>
           </div>
         )}
-
-        {/* 3. 2x2 Grid der 4 Trainings-Disziplinen (Einheitlicher, edler Glassmorphism-Stil) */}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-5" data-ui-id="TRAINING.GAMES.GRID">
-          {/* SPIEL 1: Checkout Battle (Doppelquote) */}
-          <div
-            data-ui-id="TRAINING.GAME_CHECKOUT.CARD"
-            className="group relative rounded-3xl p-6 bg-white/[0.03] hover:bg-white/[0.05] backdrop-blur-2xl border border-white/[0.09] hover:border-emerald-400/40 shadow-[inset_0_1px_0_0_rgba(255,255,255,0.12),0_20px_50px_rgba(0,0,0,0.55)] transition-all duration-300 flex flex-col justify-between"
-          >
-            <div className="space-y-3.5">
-              <div className="flex items-start justify-between gap-3">
-                <h2 className="text-lg sm:text-xl font-black text-white tracking-tight">
-                  Checkout Battle (Doppelquote)
-                </h2>
-                <span className="shrink-0 px-2.5 py-1 rounded-lg bg-amber-400/[0.08] border border-amber-400/30 text-amber-200 font-mono font-bold text-[11px]">
-                  150 Darts · Solo & 1vs1
-                </span>
-              </div>
-
-              <p className="text-xs sm:text-sm text-slate-300 leading-relaxed">
-                Trainiere systematisch die fünf wichtigsten Doppel-Felder im Ligaspiel: D20, D10, D16, D8 und D4. Jedes Feld wird 10 Runden (30 Darts) angeworfen. Treffer werden in Echtzeit berechnet und gespeichert.
-              </p>
-
-              <div className="pt-1 flex flex-wrap items-center gap-2 text-[11px]">
-                <span className="px-2.5 py-1 rounded-lg bg-white/[0.04] border border-white/10 text-slate-200 font-mono font-semibold">
-                  D20 · D10 · D16 · D8 · D4
-                </span>
-                <a
-                  href="/Darts_Doppelquote_Trainingsblatt_A4.pdf"
-                  download
-                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-white/[0.04] hover:bg-white/[0.1] text-slate-300 hover:text-white border border-white/10 transition-colors"
-                >
-                  <FileText className="w-3 h-3 text-amber-300" />
-                  <span>PDF Vorlage</span>
-                </a>
-                <a
-                  href="/Darts_Doppelquote_Trainingsblatt_A4.xlsx"
-                  download
-                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-white/[0.04] hover:bg-white/[0.1] text-slate-300 hover:text-white border border-white/10 transition-colors"
-                >
-                  <FileSpreadsheet className="w-3 h-3 text-amber-300" />
-                  <span>Excel Vorlage</span>
-                </a>
-              </div>
-            </div>
-
-            <div className="mt-6 pt-4 border-t border-white/[0.08] flex items-center">
-
-              <Link
-                href={`/doppelquote?board=${activeBoard}`}
-                data-ui-id="TRAINING.GAME_CHECKOUT.START_BTN"
-                className="w-full min-h-[56px] py-4 sm:py-5 px-6 rounded-2xl bg-gradient-to-r from-emerald-500 via-teal-500 to-green-600 hover:from-emerald-400 hover:to-green-500 text-slate-950 font-black text-base sm:text-lg flex items-center justify-center gap-2.5 shadow-xl shadow-emerald-500/25 hover:scale-[1.01] active:scale-[0.99] transition-all cursor-pointer"
-              >
-                <span>Spiel starten</span>
-                <ArrowRight className="w-5 h-5" />
-              </Link>
-            </div>
-          </div>
-
-          {/* SPIEL 2: PDC Challenge Routine */}
-          <div
-            data-ui-id="TRAINING.GAME_PDC.CARD"
-            className="group relative rounded-3xl p-6 bg-white/[0.03] hover:bg-white/[0.05] backdrop-blur-2xl border border-white/[0.09] hover:border-emerald-400/40 shadow-[inset_0_1px_0_0_rgba(255,255,255,0.12),0_20px_50px_rgba(0,0,0,0.55)] transition-all duration-300 flex flex-col justify-between"
-          >
-            <div className="space-y-3.5">
-              <div className="flex items-start justify-between gap-3">
-                <h2 className="text-lg sm:text-xl font-black text-white tracking-tight">
-                  PDC Challenge Routine
-                </h2>
-                <span className="shrink-0 px-2.5 py-1 rounded-lg bg-amber-400/[0.08] border border-amber-400/30 text-amber-200 font-mono font-bold text-[11px]">
-                  57 Darts · Solo & 1vs1
-                </span>
-              </div>
-
-              <p className="text-xs sm:text-sm text-slate-300 leading-relaxed">
-                Das renommierte Qualifikations- und Trainingsformat der Profis: 3 Sektionen inklusive Shanghai 10–15, Doppel-Runde D1–D20 + Bullseye und Shanghai 15–20. Erringe dein persönliches Leistungsabzeichen von Weiß bis Gold!
-              </p>
-
-              <div className="pt-1 flex flex-wrap items-center gap-2 text-[11px]">
-                <span className="px-2.5 py-1 rounded-lg bg-white/[0.04] border border-white/10 text-slate-200 font-semibold">
-                  8 Leistungsstufen (Weiß bis Gold)
-                </span>
-                <span className="px-2.5 py-1 rounded-lg bg-white/[0.04] border border-white/10 text-slate-200 font-semibold">
-                  +100 Shanghai-Bonus
-                </span>
-              </div>
-            </div>
-
-            <div className="mt-6 pt-4 border-t border-white/[0.08] flex items-center">
-
-              <Link
-                href={`/training/pdc-challenge?board=${activeBoard}`}
-                data-ui-id="TRAINING.GAME_PDC.START_BTN"
-                className="w-full min-h-[56px] py-4 sm:py-5 px-6 rounded-2xl bg-gradient-to-r from-emerald-500 via-teal-500 to-green-600 hover:from-emerald-400 hover:to-green-500 text-slate-950 font-black text-base sm:text-lg flex items-center justify-center gap-2.5 shadow-xl shadow-emerald-500/25 hover:scale-[1.01] active:scale-[0.99] transition-all cursor-pointer"
-              >
-                <span>Spiel starten</span>
-                <ArrowRight className="w-5 h-5" />
-              </Link>
-            </div>
-          </div>
-
-          {/* SPIEL 3: Fußball (Soccer Darts) */}
-          <div
-            data-ui-id="TRAINING.GAME_FUSSBALL.CARD"
-            className="group relative rounded-3xl p-6 bg-white/[0.03] hover:bg-white/[0.05] backdrop-blur-2xl border border-white/[0.09] hover:border-emerald-400/40 shadow-[inset_0_1px_0_0_rgba(255,255,255,0.12),0_20px_50px_rgba(0,0,0,0.55)] transition-all duration-300 flex flex-col justify-between"
-          >
-            <div className="space-y-3.5">
-              <div className="flex items-start justify-between gap-3">
-                <h2 className="text-lg sm:text-xl font-black text-white tracking-tight">
-                  Fußball (Soccer Darts)
-                </h2>
-                <span className="shrink-0 px-2.5 py-1 rounded-lg bg-amber-400/[0.08] border border-amber-400/30 text-amber-200 font-mono font-bold text-[11px]">
-                  Freie Tore · 1vs1 & Computer
-                </span>
-              </div>
-
-              <p className="text-xs sm:text-sm text-slate-300 leading-relaxed">
-                Erobere den Ball über Bullseye oder Single Bull! Wer in Ballbesitz ist, schießt auf beliebige Doppel – jeder Treffer ist ein Tor. Spiele 1-gegen-1 oder gegen 5 anspruchsvolle KI-Stufen (Kreisliga bis PDC Pro).
-              </p>
-
-              <div className="pt-1 flex flex-wrap items-center gap-2 text-[11px]">
-                <span className="px-2.5 py-1 rounded-lg bg-white/[0.04] border border-white/10 text-slate-200 font-semibold">
-                  Kreisliga · Bezirksliga · Landesliga · Bundesliga · PDC Pro
-                </span>
-              </div>
-            </div>
-
-            <div className="mt-6 pt-4 border-t border-white/[0.08] flex items-center">
-
-              <Link
-                href={`/training/fussball?board=${activeBoard}`}
-                data-ui-id="TRAINING.GAME_FUSSBALL.START_BTN"
-                className="w-full min-h-[56px] py-4 sm:py-5 px-6 rounded-2xl bg-gradient-to-r from-emerald-500 via-teal-500 to-green-600 hover:from-emerald-400 hover:to-green-500 text-slate-950 font-black text-base sm:text-lg flex items-center justify-center gap-2.5 shadow-xl shadow-emerald-500/25 hover:scale-[1.01] active:scale-[0.99] transition-all cursor-pointer"
-              >
-                <span>Spiel starten</span>
-                <ArrowRight className="w-5 h-5" />
-              </Link>
-            </div>
-          </div>
-
-          {/* SPIEL 4: Stellen & Checken (3–101) */}
-          <div
-            data-ui-id="TRAINING.GAME_STELLEN_CHECKEN.CARD"
-            className="group relative rounded-3xl p-6 bg-white/[0.03] hover:bg-white/[0.05] backdrop-blur-2xl border border-white/[0.09] hover:border-emerald-400/40 shadow-[inset_0_1px_0_0_rgba(255,255,255,0.12),0_20px_50px_rgba(0,0,0,0.55)] transition-all duration-300 flex flex-col justify-between"
-          >
-            <div className="space-y-3.5">
-              <div className="flex items-start justify-between gap-3">
-                <h2 className="text-lg sm:text-xl font-black text-white tracking-tight">
-                  Stellen & Checken (3–101)
-                </h2>
-                <span className="shrink-0 px-2.5 py-1 rounded-lg bg-amber-400/[0.08] border border-amber-400/30 text-amber-200 font-mono font-bold text-[11px]">
-                  15 Aufnahmen · Solo & 1vs1
-                </span>
-              </div>
-
-              <p className="text-xs sm:text-sm text-slate-300 leading-relaxed">
-                Du hast pro Zielzahl genau eine Aufnahme (3 Darts) Zeit: Stelle dir mit 1–2 Darts dein Doppel und checke! 200 fest hinterlegte Zufalls-Sequenzen (#001–#200) sorgen für 100 % faire Vergleiche im Solo oder 1vs1.
-              </p>
-
-              <div className="pt-1 flex flex-wrap items-center gap-2 text-[11px]">
-                <span className="px-2.5 py-1 rounded-lg bg-white/[0.04] border border-white/10 text-slate-200 font-semibold">
-                  3–60: +1 Punkt · 61–80: +2 Punkte · 81–101: +3 Punkte
-                </span>
-              </div>
-            </div>
-
-            <div className="mt-6 pt-4 border-t border-white/[0.08] flex items-center">
-
-              <Link
-                href={`/training/stellen-checken?board=${activeBoard}`}
-                data-ui-id="TRAINING.GAME_STELLEN_CHECKEN.START_BTN"
-                className="w-full min-h-[56px] py-4 sm:py-5 px-6 rounded-2xl bg-gradient-to-r from-emerald-500 via-teal-500 to-green-600 hover:from-emerald-400 hover:to-green-500 text-slate-950 font-black text-base sm:text-lg flex items-center justify-center gap-2.5 shadow-xl shadow-emerald-500/25 hover:scale-[1.01] active:scale-[0.99] transition-all cursor-pointer"
-              >
-                <span>Spiel starten</span>
-                <ArrowRight className="w-5 h-5" />
-              </Link>
-            </div>
-          </div>
-
-          {/* SPIEL 5: Scoring-Leiter (41–140) */}
-          <div
-            data-ui-id="TRAINING.GAME_SCORING_LEITER.CARD"
-            className="group relative rounded-3xl p-6 bg-white/[0.03] hover:bg-white/[0.05] backdrop-blur-2xl border border-white/[0.09] hover:border-emerald-400/40 shadow-[inset_0_1px_0_0_rgba(255,255,255,0.12),0_20px_50px_rgba(0,0,0,0.55)] transition-all duration-300 flex flex-col justify-between"
-          >
-            <div className="space-y-3.5">
-              <div className="flex items-start justify-between gap-3">
-                <h2 className="text-lg sm:text-xl font-black text-white tracking-tight">
-                  🪜 Scoring-Leiter (41–140)
-                </h2>
-                <span className="shrink-0 px-2.5 py-1 rounded-lg bg-amber-400/[0.08] border border-amber-400/30 text-amber-200 font-mono font-bold text-[11px]">
-                  8 Stufen · Solo & 1vs1
-                </span>
-              </div>
-
-              <p className="text-xs sm:text-sm text-slate-300 leading-relaxed">
-                Klettere über die 8 Scoring-Hürden: 41, 60, 65, 80, 95, 100, 120 und 140. Du hast pro Stufe 10 Aufnahmen Zeit, um den Zielwert zweimal mit 3 Darts zu erreichen oder zu übertreffen. Schaffst du es nicht mehr, ist das Spiel vorbei!
-              </p>
-
-              <div className="pt-1 flex flex-wrap items-center gap-2 text-[11px]">
-                <span className="px-2.5 py-1 rounded-lg bg-white/[0.04] border border-white/10 text-slate-200 font-mono font-semibold">
-                  41 · 60 · 65 · 80 · 95 · 100 · 120 · 140
-                </span>
-                <span className="px-2.5 py-1 rounded-lg bg-white/[0.04] border border-white/10 text-slate-200 font-semibold">
-                  2 Treffer in 10 Aufnahmen • Rechnerisches Aus
-                </span>
-              </div>
-            </div>
-
-            <div className="mt-6 pt-4 border-t border-white/[0.08] flex items-center">
-              <Link
-                href={`/training/scoring-leiter?board=${activeBoard}`}
-                data-ui-id="TRAINING.GAME_SCORING_LEITER.START_BTN"
-                className="w-full min-h-[56px] py-4 sm:py-5 px-6 rounded-2xl bg-gradient-to-r from-emerald-500 via-teal-500 to-green-600 hover:from-emerald-400 hover:to-green-500 text-slate-950 font-black text-base sm:text-lg flex items-center justify-center gap-2.5 shadow-xl shadow-emerald-500/25 hover:scale-[1.01] active:scale-[0.99] transition-all cursor-pointer"
-              >
-                <span>Spiel starten</span>
-                <ArrowRight className="w-5 h-5" />
-              </Link>
-            </div>
-          </div>
-
-          {/* SPIEL 6: 99 Darts Challenge (20 · 19 · 18) */}
-          <div
-            data-ui-id="TRAINING.GAME_99_DARTS.CARD"
-            className="group relative rounded-3xl p-6 bg-white/[0.03] hover:bg-white/[0.05] backdrop-blur-2xl border border-white/[0.09] hover:border-emerald-400/40 shadow-[inset_0_1px_0_0_rgba(255,255,255,0.12),0_20px_50px_rgba(0,0,0,0.55)] transition-all duration-300 flex flex-col justify-between"
-          >
-            <div className="space-y-3.5">
-              <div className="flex items-start justify-between gap-3">
-                <h2 className="text-lg sm:text-xl font-black text-white tracking-tight">
-                  🎯 99 Darts Challenge (20 · 19 · 18)
-                </h2>
-                <span className="shrink-0 px-2.5 py-1 rounded-lg bg-amber-400/[0.08] border border-amber-400/30 text-amber-200 font-mono font-bold text-[11px]">
-                  99 Darts (33 Aufn.) · Solo & 1vs1
-                </span>
-              </div>
-
-              <p className="text-xs sm:text-sm text-slate-300 leading-relaxed">
-                Wirf 99 Darts (33 Aufnahmen à 3 Darts) auf deine gewählte Zielzahl (20, 19 oder 18). Jeder Single-Treffer bringt 1 Punkt, Double 2 Punkte und Triple 3 Punkte – maximal 297 Punkte für maximale Scoring-Konstanz!
-              </p>
-
-              <div className="pt-1 flex flex-wrap items-center gap-2 text-[11px]">
-                <span className="px-2.5 py-1 rounded-lg bg-white/[0.04] border border-white/10 text-slate-200 font-mono font-semibold">
-                  Zielzahlen: 20 · 19 · 18
-                </span>
-                <span className="px-2.5 py-1 rounded-lg bg-white/[0.04] border border-white/10 text-slate-200 font-semibold">
-                  Single +1 · Double +2 · Triple +3 (Max. 297)
-                </span>
-              </div>
-            </div>
-
-            <div className="mt-6 pt-4 border-t border-white/[0.08] flex items-center">
-              <Link
-                href={`/training/99-darts?board=${activeBoard}`}
-                data-ui-id="TRAINING.GAME_99_DARTS.START_BTN"
-                className="w-full min-h-[56px] py-4 sm:py-5 px-6 rounded-2xl bg-gradient-to-r from-emerald-500 via-teal-500 to-green-600 hover:from-emerald-400 hover:to-green-500 text-slate-950 font-black text-base sm:text-lg flex items-center justify-center gap-2.5 shadow-xl shadow-emerald-500/25 hover:scale-[1.01] active:scale-[0.99] transition-all cursor-pointer"
-              >
-                <span>Spiel starten</span>
-                <ArrowRight className="w-5 h-5" />
-              </Link>
-            </div>
-          </div>
-        </div>
-      </div>
+      </main>
     </div>
   );
 }
