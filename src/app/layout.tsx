@@ -24,9 +24,6 @@ export const metadata: Metadata = {
   title: "Lions Weyhausen | SC Weyhausen Dartsport",
   description:
     "Offizielles Ranglisten- und Leistungsdiagnostik-Portal des SC Weyhausen von 1921 e.V. Sparte Dartsport",
-  icons: {
-    icon: "/favicon.ico",
-  },
   alternates: {
     canonical: "https://lionsweyhausen.vercel.app",
   },
