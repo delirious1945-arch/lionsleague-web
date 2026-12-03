@@ -6,10 +6,15 @@
    ========================================================================= */
 
 .training-ux-scope {
+  position: relative;
+  width: 100%;
+  overflow-x: hidden;
   color-scheme: dark;
   font-family: var(--font-dm-sans), "DM Sans", system-ui, sans-serif;
   color: #f4f7fb;
-  background: #07090e;
+  background:
+    radial-gradient(circle at 8% 0%, rgba(0, 210, 184, 0.07), transparent 28%),
+    linear-gradient(180deg, #090c12 0%, #07090e 100%);
   min-height: 100vh;
 }
 
@@ -25,12 +30,11 @@
 
 .training-ux-scope .app-shell {
   position: relative;
+  width: 100%;
+  max-width: 1280px;
+  margin: 0 auto;
   min-height: 100vh;
-  overflow-x: hidden;
-  padding: 24px max(24px, calc((100vw - 1240px) / 2)) 64px;
-  background:
-    radial-gradient(circle at 8% 0%, rgba(0, 210, 184, 0.07), transparent 28%),
-    linear-gradient(180deg, #090c12 0%, #07090e 100%);
+  padding: 20px 24px 64px;
 }
 
 .training-ux-scope .ambient {
