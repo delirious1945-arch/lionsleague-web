@@ -12,6 +12,8 @@ import {
   TannenbaumStarTarget,
   TannenbaumWinCondition,
   countTotalLit,
+  createEmptyTree,
+  createInitialPlayerState,
   getRequiredLitToWin,
 } from '@/app/special/tannenbaum/types';
 import './HolographicTannenbaumCockpit.css';
@@ -195,9 +197,14 @@ export default function HolographicTannenbaumCockpit({
   }, [currentTime]);
 
   const displayTime = currentTime || fallbackTime;
-  const safeP2 = p2 || p1;
+  const safeP1: TannenbaumPlayerState = p1?.tree
+    ? p1
+    : { ...createInitialPlayerState(), ...(p1 || {}), tree: createEmptyTree() };
+  const safeP2: TannenbaumPlayerState = (p2 || safeP1)?.tree
+    ? p2 || safeP1
+    : { ...createInitialPlayerState(), ...(p2 || {}), tree: createEmptyTree() };
 
-  const p1Lit = countTotalLit(p1.tree);
+  const p1Lit = countTotalLit(safeP1.tree);
   const p2Lit = countTotalLit(safeP2.tree);
   const requiredToWin = getRequiredLitToWin(winCondition, is1vs1);
 
@@ -228,7 +235,7 @@ export default function HolographicTannenbaumCockpit({
   const { firstName: p1First } = splitPlayerName(p1Name);
   const { firstName: p2First } = splitPlayerName(p2Name);
 
-  const trunkOwner: 1 | 2 | null = p1.tree.trunk
+  const trunkOwner: 1 | 2 | null = safeP1.tree.trunk
     ? 1
     : is1vs1 && safeP2.tree.trunk
     ? 2
@@ -237,7 +244,7 @@ export default function HolographicTannenbaumCockpit({
     p1RecentlyExtinguished === 'TRUNK' ||
     (is1vs1 && p2RecentlyExtinguished === 'TRUNK');
 
-  const starOwner: 1 | 2 | null = p1.tree.star
+  const starOwner: 1 | 2 | null = safeP1.tree.star
     ? 1
     : is1vs1 && safeP2.tree.star
     ? 2
@@ -356,7 +363,7 @@ export default function HolographicTannenbaumCockpit({
 
           <div className="tb-solo-grid">
             {TANNENBAUM_BALL_NUMBERS.map((num) => {
-              const lit = p1.tree.balls[num];
+              const lit = safeP1.tree.balls[num];
               return (
                 <div key={num} className={`tb-solo-node ${lit ? 'is-lit' : ''}`}>
                   <b>{num}</b>
@@ -367,13 +374,13 @@ export default function HolographicTannenbaumCockpit({
           </div>
 
           <div className="tb-solo-specials">
-            <div className={`tb-solo-node ${p1.tree.trunk ? 'is-lit' : ''}`}>
+            <div className={`tb-solo-node ${safeP1.tree.trunk ? 'is-lit' : ''}`}>
               <b>Stamm</b>
-              <small>{p1.tree.trunk ? 'An' : 'Doppel'}</small>
+              <small>{safeP1.tree.trunk ? 'An' : 'Doppel'}</small>
             </div>
-            <div className={`tb-solo-node ${p1.tree.star ? 'is-lit' : ''}`}>
+            <div className={`tb-solo-node ${safeP1.tree.star ? 'is-lit' : ''}`}>
               <b>{starTarget}</b>
-              <small>{p1.tree.star ? 'An' : 'Spitze'}</small>
+              <small>{safeP1.tree.star ? 'An' : 'Spitze'}</small>
             </div>
           </div>
 
@@ -534,7 +541,7 @@ export default function HolographicTannenbaumCockpit({
       </header>
 
       <section className="game-layout">
-        {renderPlayerCard(1, is1vs1 ? p1Name : activeName || p1Name, p1, p1Lit)}
+        {renderPlayerCard(1, is1vs1 ? p1Name : activeName || p1Name, safeP1, p1Lit)}
 
         <section className="board-stage" aria-label="Tannenbaum-Spielbrett">
           <div className="tree-board">
@@ -592,7 +599,7 @@ export default function HolographicTannenbaumCockpit({
             </div>
 
             {BALL_TARGETS.map(({ num, x, y }) => {
-              const p1LitBall = p1.tree.balls[num];
+              const p1LitBall = safeP1.tree.balls[num];
               const p2LitBall = is1vs1 && safeP2.tree.balls[num];
               const owner: 1 | 2 | null = p1LitBall ? 1 : p2LitBall ? 2 : null;
               const isStolen =
@@ -707,14 +714,14 @@ export default function HolographicTannenbaumCockpit({
               </div>
               <div>
                 <span>Darts</span>
-                <b>{winnerPlayer === 2 ? safeP2.dartsThrown : p1.dartsThrown}</b>
+                <b>{winnerPlayer === 2 ? safeP2.dartsThrown : safeP1.dartsThrown}</b>
               </div>
               <div>
                 <span>Gestohlen</span>
                 <b>
                   {winnerPlayer === 2
                     ? safeP2.extinguishedCount
-                    : p1.extinguishedCount}
+                    : safeP1.extinguishedCount}
                 </b>
               </div>
             </div>

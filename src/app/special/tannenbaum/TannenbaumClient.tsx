@@ -187,6 +187,16 @@ export default function TannenbaumClient({
     generateSessionId('tannenbaum', activeBoard)
   );
   const liveBroadcastRef = useRef<BroadcastChannel | null>(null);
+  const activeBoardRef = useRef<string>(activeBoard);
+  const gameSessionIdRef = useRef<string>(gameSessionId);
+
+  useEffect(() => {
+    activeBoardRef.current = activeBoard;
+  }, [activeBoard]);
+
+  useEffect(() => {
+    gameSessionIdRef.current = gameSessionId;
+  }, [gameSessionId]);
 
   const playSound = useCallback(
     (kind: SoundKind) => {
@@ -237,40 +247,39 @@ export default function TannenbaumClient({
     }
   }, []);
 
-  // Standby-Reset Helfer
-  const sendStandbySignal = useCallback(
-    (bId = activeBoard, sId = gameSessionId) => {
-      try {
-        const idlePayload = {
-          boardId: bId,
-          sessionId: sId,
-          status: 'idle',
-          reset: true,
-          updatedAt: Date.now(),
-        };
-        liveBroadcastRef.current?.postMessage(idlePayload);
-        if (typeof window !== 'undefined' && 'BroadcastChannel' in window) {
-          const masterBc = new BroadcastChannel(`lions_board_live_sync_${bId}`);
-          masterBc.postMessage(idlePayload);
-          masterBc.close();
-        }
-        localStorage.setItem(`lions_board_live_sync_${bId}`, JSON.stringify(idlePayload));
+  // Standby-Reset Helfer (stabile Referenz via Refs, damit ein Spielstart niemals ein falsches idle-Reset triggert!)
+  const sendStandbySignal = useCallback((bId?: string, sId?: string) => {
+    const targetBoard = bId || activeBoardRef.current;
+    const targetSession = sId || gameSessionIdRef.current;
+    try {
+      const idlePayload = {
+        boardId: targetBoard,
+        sessionId: targetSession,
+        status: 'idle',
+        reset: true,
+        updatedAt: Date.now(),
+      };
+      liveBroadcastRef.current?.postMessage(idlePayload);
+      if (typeof window !== 'undefined' && 'BroadcastChannel' in window) {
+        const masterBc = new BroadcastChannel(`lions_board_live_sync_${targetBoard}`);
+        masterBc.postMessage(idlePayload);
+        masterBc.close();
+      }
+      localStorage.setItem(`lions_board_live_sync_${targetBoard}`, JSON.stringify(idlePayload));
 
-        const payloadStr = JSON.stringify(idlePayload);
-        if (typeof navigator !== 'undefined' && navigator.sendBeacon) {
-          navigator.sendBeacon('/api/live/board', new Blob([payloadStr], { type: 'application/json' }));
-        } else {
-          fetch('/api/live/board', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: payloadStr,
-            keepalive: true,
-          }).catch(() => {});
-        }
-      } catch {}
-    },
-    [activeBoard, gameSessionId]
-  );
+      const payloadStr = JSON.stringify(idlePayload);
+      if (typeof navigator !== 'undefined' && navigator.sendBeacon) {
+        navigator.sendBeacon('/api/live/board', new Blob([payloadStr], { type: 'application/json' }));
+      } else {
+        fetch('/api/live/board', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: payloadStr,
+          keepalive: true,
+        }).catch(() => {});
+      }
+    } catch {}
+  }, []);
 
   // Standby beim Verlassen / Unmount
   useEffect(() => {
