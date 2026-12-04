@@ -814,6 +814,9 @@ export default function UnifiedBoardLiveClient({ initialBoardId = '1' }: Unified
         computerLevel={dg.computerLevel || 'clubmeister'}
         p1={dg.p1 || fallbackPlayer}
         p2={dg.p2 || fallbackPlayer}
+        players={dg.players}
+        isEqualizingTurn={Boolean(dg.isEqualizingTurn)}
+        isGameFinished={Boolean(dg.isGameFinished || liveState.status === 'completed')}
         lastAction={dg.lastAction ?? null}
         winnerPlayer={dg.winnerPlayer ?? null}
         winnerName={dg.winnerName ?? null}

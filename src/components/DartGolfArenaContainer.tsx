@@ -1,8 +1,7 @@
 'use client';
 
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import Link from 'next/link';
-import { ArrowLeft, Check, RotateCcw, Undo2 } from 'lucide-react';
+import { Check, RotateCcw, Undo2 } from 'lucide-react';
 import {
   GOLF_BOT_CONFIGS,
   GolfBotDifficulty,
@@ -261,6 +260,71 @@ export default function DartGolfArenaContainer({
   const [cachedResume, setCachedResume] = useState<SavedGolfSession | null>(null);
 
   const holeAdvanceTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const activeBoardRef = useRef<string>(activeBoard);
+  const sessionIdRef = useRef<string>(sessionId);
+  const isGameStartedRef = useRef<boolean>(isGameStarted);
+
+  useEffect(() => {
+    activeBoardRef.current = activeBoard;
+  }, [activeBoard]);
+
+  useEffect(() => {
+    sessionIdRef.current = sessionId;
+  }, [sessionId]);
+
+  useEffect(() => {
+    isGameStartedRef.current = isGameStarted;
+  }, [isGameStarted]);
+
+  const sendStandbySignal = useCallback((bId?: string, sId?: string) => {
+    const targetBoard = bId || activeBoardRef.current;
+    const targetSession = sId || sessionIdRef.current;
+    try {
+      const idlePayload = {
+        boardId: targetBoard,
+        sessionId: targetSession,
+        status: 'idle' as const,
+        gameType: 'idle' as const,
+        reset: true,
+        updatedAt: Date.now(),
+      };
+      if (typeof window !== 'undefined' && 'BroadcastChannel' in window) {
+        const masterBc = new BroadcastChannel(`lions_board_live_sync_${targetBoard}`);
+        masterBc.postMessage(idlePayload);
+        masterBc.close();
+      }
+      localStorage.setItem(`lions_board_live_sync_${targetBoard}`, JSON.stringify(idlePayload));
+
+      const payloadStr = JSON.stringify(idlePayload);
+      if (typeof navigator !== 'undefined' && navigator.sendBeacon) {
+        navigator.sendBeacon('/api/live/board', new Blob([payloadStr], { type: 'application/json' }));
+      } else {
+        fetch('/api/live/board', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: payloadStr,
+          keepalive: true,
+        }).catch(() => {});
+      }
+    } catch {}
+  }, []);
+
+  useEffect(() => {
+    const handleUnload = () => {
+      if (isGameStartedRef.current) {
+        sendStandbySignal();
+      }
+    };
+    window.addEventListener('beforeunload', handleUnload);
+    window.addEventListener('pagehide', handleUnload);
+    return () => {
+      window.removeEventListener('beforeunload', handleUnload);
+      window.removeEventListener('pagehide', handleUnload);
+      if (isGameStartedRef.current) {
+        sendStandbySignal();
+      }
+    };
+  }, [sendStandbySignal]);
 
   // Crash- & Wisch-Schutz prüfen
   useEffect(() => {
@@ -323,9 +387,17 @@ export default function DartGolfArenaContainer({
     };
   }, []);
 
-  // Live-Board-Sync (/api/live/board + BroadcastChannel)
-  useEffect(() => {
-    if (!isGameStarted) return;
+  const currentHole = holes[currentHoleIndex] || holes[0];
+  const activePlayer = matchPlayers[activePlayerIndex];
+  const otherPlayerOfActive = matchPlayers[activePlayerIndex === 0 ? 1 : 0];
+  const isEqualizingTurn =
+    isGameStarted &&
+    !isGameFinished &&
+    !activePlayer.holeFinished &&
+    otherPlayerOfActive.holeFinished &&
+    otherPlayerOfActive.remainingDistance === 0;
+
+  const buildLivePayload = useCallback(() => {
     const toLiveState = (pl: GolfPlayer): GolfPlayerState => {
       const base = createInitialGolfPlayerState(holes[0]?.startDistance ?? 150);
       return {
@@ -371,7 +443,7 @@ export default function DartGolfArenaContainer({
         ? 'Unentschieden'
         : undefined;
 
-    const payload = {
+    return {
       boardId: activeBoard,
       sessionId,
       status: isGameFinished ? ('completed' as const) : ('playing' as const),
@@ -394,6 +466,9 @@ export default function DartGolfArenaContainer({
         computerLevel: botDifficulty,
         p1: toLiveState(matchPlayers[0]),
         p2: toLiveState(matchPlayers[1]),
+        players: matchPlayers,
+        isEqualizingTurn: Boolean(isEqualizingTurn),
+        isGameFinished: Boolean(isGameFinished),
         lastAction: message
           ? {
               id: Date.now(),
@@ -409,43 +484,45 @@ export default function DartGolfArenaContainer({
       },
       updatedAt: Date.now(),
     };
-
-    try {
-      if (typeof window !== 'undefined' && 'BroadcastChannel' in window) {
-        const masterBc = new BroadcastChannel(`lions_board_live_sync_${activeBoard}`);
-        masterBc.postMessage(payload);
-        masterBc.close();
-      }
-      localStorage.setItem(`lions_board_live_sync_${activeBoard}`, JSON.stringify(payload));
-      fetch('/api/live/board', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(payload),
-      }).catch(() => {});
-    } catch {}
   }, [
-    isGameStarted,
-    isGameFinished,
     activeBoard,
     sessionId,
+    isGameFinished,
     holes,
-    currentHoleIndex,
-    activePlayerIndex,
     matchPlayers,
+    activePlayerIndex,
+    currentHoleIndex,
     gameMode,
     botDifficulty,
+    isEqualizingTurn,
     message,
   ]);
 
-  const currentHole = holes[currentHoleIndex] || holes[0];
-  const activePlayer = matchPlayers[activePlayerIndex];
-  const otherPlayerOfActive = matchPlayers[activePlayerIndex === 0 ? 1 : 0];
-  const isEqualizingTurn =
-    isGameStarted &&
-    !isGameFinished &&
-    !activePlayer.holeFinished &&
-    otherPlayerOfActive.holeFinished &&
-    otherPlayerOfActive.remainingDistance === 0;
+  // Live-Board-Sync (/api/live/board + BroadcastChannel + 12s Heartbeat)
+  useEffect(() => {
+    if (!isGameStarted) return;
+
+    const pushPayload = () => {
+      const payload = buildLivePayload();
+      try {
+        if (typeof window !== 'undefined' && 'BroadcastChannel' in window) {
+          const masterBc = new BroadcastChannel(`lions_board_live_sync_${activeBoard}`);
+          masterBc.postMessage(payload);
+          masterBc.close();
+        }
+        localStorage.setItem(`lions_board_live_sync_${activeBoard}`, JSON.stringify(payload));
+        fetch('/api/live/board', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload),
+        }).catch(() => {});
+      } catch {}
+    };
+
+    pushPayload();
+    const heartbeat = setInterval(pushPayload, 12000);
+    return () => clearInterval(heartbeat);
+  }, [isGameStarted, activeBoard, buildLivePayload]);
 
   const scoreNumber = Number(score);
   const isValid =
@@ -737,6 +814,7 @@ export default function DartGolfArenaContainer({
     try {
       localStorage.removeItem(CACHE_KEY);
     } catch {}
+    sendStandbySignal();
     setIsGameStarted(false);
     setIsGameFinished(false);
     setScore('');
@@ -768,11 +846,6 @@ export default function DartGolfArenaContainer({
       return Number(next) <= 180 ? next : current;
     });
   }
-
-  // Aktiver Scoreboard-Block (Front Nine 1–9 oder Back Nine 10–18)
-  const visibleNineStart = currentHoleIndex < 9 ? 0 : 9;
-  const visibleHoles = holes.slice(visibleNineStart, visibleNineStart + 9);
-  const nineTitle = visibleNineStart === 0 ? 'Front Nine (1–9)' : 'Back Nine (10–18)';
 
   // Siegerermittlung bei Spielende (wenigste Minuspunkte gewinnen)
   const winnerText = useMemo(() => {
@@ -1111,10 +1184,9 @@ export default function DartGolfArenaContainer({
                       <button
                         type="button"
                         key={value}
-                        disabled={isBotThrowing || activePlayer.holeFinished}
+                        disabled={isBotThrowing || activePlayer.holeFinished || isGameFinished}
                         onClick={() => {
-                          setMessage('');
-                          setScore(String(value));
+                          applyShot(value);
                         }}
                       >
                         {value}
