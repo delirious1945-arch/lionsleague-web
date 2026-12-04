@@ -1,0 +1,294 @@
+@import url("https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap");
+
+/* =========================================================================
+   Einheitliche Funspiel-Kopfzeile (SpecialGameHeader)
+   Exakter Dark-Glass-Pill-Stil wie Trainings-Arena
+   ========================================================================= */
+
+.sgh-wrap {
+  width: 100%;
+  font-family: var(--font-dm-sans), "DM Sans", system-ui, sans-serif;
+  position: relative;
+  z-index: 45;
+}
+
+.sgh-topbar {
+  position: relative;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  min-height: 64px;
+  padding: 8px 14px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 18px;
+  background: rgba(15, 19, 27, 0.86);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  box-shadow: 0 16px 50px rgba(0, 0, 0, 0.28);
+  color: #f4f7fb;
+}
+
+.sgh-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.sgh-icon-btn {
+  display: inline-grid;
+  width: 40px;
+  height: 40px;
+  place-items: center;
+  flex-shrink: 0;
+  color: #9ca7b8;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 11px;
+  background: rgba(255, 255, 255, 0.035);
+  transition: 0.2s ease;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.sgh-icon-btn:hover {
+  color: #ffffff;
+  border-color: rgba(255, 255, 255, 0.16);
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.sgh-title {
+  font-family: var(--font-manrope), "Manrope", system-ui, sans-serif;
+  font-size: 17px;
+  font-weight: 800;
+  color: #f4f7fb;
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.sgh-chips {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.sgh-chip {
+  padding: 4px 9px;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: rgba(255, 255, 255, 0.04);
+  color: #9ca7b8;
+  font-size: 11px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.sgh-spacer {
+  flex: 1;
+  min-width: 8px;
+}
+
+.sgh-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.sgh-extra {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.sgh-action-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 40px;
+  padding: 0 12px;
+  color: #cbd5e1;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 11px;
+  background: rgba(255, 255, 255, 0.035);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: 0.2s ease;
+}
+
+.sgh-action-btn:hover {
+  color: #ffffff;
+  border-color: rgba(251, 191, 36, 0.45);
+  background: rgba(251, 191, 36, 0.1);
+}
+
+/* Exakte Pill-Buttons wie in der Trainings-Arena */
+.sgh-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 8px 14px;
+  color: #d6dde8;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 11px;
+  background: rgba(255, 255, 255, 0.03);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1;
+  text-decoration: none;
+  transition: 0.2s ease;
+  white-space: nowrap;
+}
+
+button.sgh-pill {
+  cursor: pointer;
+}
+
+button.sgh-pill:hover,
+a.sgh-pill:hover {
+  color: #ffffff;
+  border-color: rgba(33, 216, 181, 0.35);
+  background: rgba(33, 216, 181, 0.08);
+}
+
+.sgh-pill-label {
+  max-width: 210px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.sgh-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.sgh-dot-mint {
+  background: #21d8b5;
+  box-shadow: 0 0 0 4px rgba(33, 216, 181, 0.14);
+}
+
+.sgh-dot-player {
+  background: #38bdf8;
+  box-shadow: 0 0 0 4px rgba(56, 189, 248, 0.14);
+}
+
+/* Monitor Dropdown */
+.sgh-monitor-wrap {
+  position: relative;
+}
+
+.sgh-dropdown {
+  position: absolute;
+  top: calc(100% + 10px);
+  right: 0;
+  width: min(350px, calc(100vw - 28px));
+  padding: 14px;
+  border-radius: 16px;
+  border: 1px solid rgba(33, 216, 181, 0.28);
+  background: rgba(13, 18, 26, 0.98);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.7);
+  z-index: 60;
+}
+
+.sgh-dropdown-title {
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #7d899b;
+  margin-bottom: 10px;
+}
+
+.sgh-dropdown-note {
+  font-size: 11px;
+  color: #9ca7b8;
+  margin-bottom: 10px;
+  line-height: 1.45;
+}
+
+.sgh-monitor-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+}
+
+.sgh-monitor-opt {
+  min-height: 44px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  background: rgba(255, 255, 255, 0.03);
+  color: #cbd2dc;
+  font-size: 12px;
+  font-weight: 700;
+  transition: 0.15s ease;
+  cursor: pointer;
+}
+
+.sgh-monitor-opt:hover {
+  border-color: rgba(33, 216, 181, 0.45);
+  color: #ffffff;
+}
+
+.sgh-monitor-opt.active {
+  background: #21d8b5;
+  border-color: #21d8b5;
+  color: #06110e;
+  font-weight: 800;
+}
+
+.sgh-monitor-opt.personal {
+  grid-column: 1 / -1;
+}
+
+.sgh-tv-link {
+  margin-top: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 42px;
+  padding: 0 12px;
+  border-radius: 10px;
+  border: 1px solid rgba(33, 216, 181, 0.24);
+  background: rgba(33, 216, 181, 0.08);
+  color: #21d8b5;
+  font-size: 12px;
+  font-weight: 700;
+  text-decoration: none;
+  transition: 0.15s ease;
+}
+
+.sgh-tv-link:hover {
+  background: rgba(33, 216, 181, 0.16);
+}
+
+@media (max-width: 720px) {
+  .sgh-topbar {
+    padding: 8px 10px;
+    gap: 8px;
+  }
+  .sgh-title {
+    font-size: 15px;
+  }
+  .sgh-pill {
+    padding: 7px 10px;
+    font-size: 11px;
+    min-height: 38px;
+  }
+  .sgh-pill-label {
+    max-width: 128px;
+  }
+}

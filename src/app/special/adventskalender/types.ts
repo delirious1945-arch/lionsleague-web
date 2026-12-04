@@ -110,71 +110,73 @@ export interface AdventsLiveData {
 
 const DUEL_REWARD_POOL: AdventsDoorReward[] = [
   // 10x Punkte & Boni
-  { kind: 'points_25', icon: '🍫', title: 'Schoko-Nikolaus', shortBadge: '+25', tone: 'good' },
-  { kind: 'points_35', icon: '🍪', title: 'Zimtstern-Teller', shortBadge: '+35', tone: 'good' },
-  { kind: 'points_40', icon: '🥐', title: 'Vanillekipferl', shortBadge: '+40', tone: 'good' },
-  { kind: 'points_50', icon: '🎁', title: 'Weihnachtsgeschenk', shortBadge: '+50', tone: 'good' },
-  { kind: 'points_55', icon: '🧸', title: 'Wichtel-Überraschung', shortBadge: '+55', tone: 'good' },
-  { kind: 'points_65', icon: '🍷', title: 'Heißer Glühwein', shortBadge: '+65', tone: 'jackpot' },
-  { kind: 'points_75', icon: '🛷', title: 'Rentier-Schlitten', shortBadge: '+75', tone: 'jackpot' },
-  { kind: 'bell_bless_30', icon: '🔔', title: 'Glöckchen-Segen I', shortBadge: '+30 · HEILT', tone: 'good' },
-  { kind: 'bell_bless_45', icon: '🔔', title: 'Glöckchen-Segen II', shortBadge: '+45 · HEILT', tone: 'good' },
-  { kind: 'double_star', icon: '🌟', title: 'Weihnachtsstern', shortBadge: '×2 PUNKTE', tone: 'jackpot' },
+  { kind: 'points_25', icon: '🍫', title: '+25 Punkte', shortBadge: '+25', tone: 'good' },
+  { kind: 'points_35', icon: '⭐', title: '+35 Punkte', shortBadge: '+35', tone: 'good' },
+  { kind: 'points_40', icon: '🥐', title: '+40 Punkte', shortBadge: '+40', tone: 'good' },
+  { kind: 'points_50', icon: '🎁', title: '+50 Punkte', shortBadge: '+50', tone: 'good' },
+  { kind: 'points_55', icon: '🧝', title: '+55 Punkte', shortBadge: '+55', tone: 'good' },
+  { kind: 'points_65', icon: '🍷', title: '+65 Punkte', shortBadge: '+65', tone: 'jackpot' },
+  { kind: 'points_75', icon: '🦌', title: '+75 Punkte', shortBadge: '+75', tone: 'jackpot' },
+  { kind: 'bell_bless_30', icon: '🔔', title: '+30 & Heilung', shortBadge: '+30', tone: 'good' },
+  { kind: 'bell_bless_45', icon: '🔔', title: '+45 & Heilung', shortBadge: '+45', tone: 'good' },
+  { kind: 'double_star', icon: '🌟', title: '×2 Punkte', shortBadge: '×2', tone: 'jackpot' },
   // 5x Steal, Tausch & Schutz
-  { kind: 'steal_25', icon: '🥷', title: 'Wichtel-Dieb', shortBadge: '−25', tone: 'social' },
-  { kind: 'steal_50', icon: '🏴‍☠️', title: 'Großer Geschenke-Räuber', shortBadge: '−50', tone: 'social' },
-  { kind: 'grinch_swap', icon: '👹', title: 'Der Grinch!', shortBadge: '⇄', tone: 'grinch' },
-  { kind: 'roulette_duel', icon: '🎰', title: 'Wichtel-Roulette', shortBadge: '50/50', tone: 'social' },
-  { kind: 'shield_angel', icon: '🛡️', title: 'Schutz-Engel', shortBadge: '×2', tone: 'good' },
+  { kind: 'steal_25', icon: '🥷', title: '−25 Punkte', shortBadge: '−25', tone: 'social' },
+  { kind: 'steal_50', icon: '🌰', title: 'Verbrannte Mandeln', shortBadge: '−50', tone: 'social' },
+  { kind: 'grinch_swap', icon: '💚', title: 'Der Grinch', shortBadge: '⇄', tone: 'grinch' },
+  { kind: 'roulette_duel', icon: '🎰', title: '50/50', shortBadge: '50/50', tone: 'social' },
+  { kind: 'shield_angel', icon: '🛡️', title: '2× Schutzschild', shortBadge: '×2', tone: 'good' },
   // 6x Flüche & Bestrafungen
-  { kind: 'curse_wrong_hand', icon: '🧦', title: 'Knecht Ruprecht', shortBadge: 'FALSCHE HAND', tone: 'curse' },
-  { kind: 'curse_two_darts', icon: '❄️', title: 'Schneesturm', shortBadge: 'NUR 2 DARTS', tone: 'curse' },
-  { kind: 'curse_one_dart', icon: '🎯', title: 'Einarmiger Bandit', shortBadge: 'NUR 1 DART!', tone: 'curse' },
-  { kind: 'curse_sitting', icon: '🪑', title: 'Opa Hoppenstedt', shortBadge: 'IM SITZEN!', tone: 'curse' },
-  { kind: 'curse_skip_round', icon: '⛄', title: 'In der Schneewehe', shortBadge: 'AUSSETZEN!', tone: 'curse' },
-  { kind: 'curse_spin_360', icon: '🌪️', title: 'Glühwein-Drehwurm', shortBadge: '360° DREHUNG', tone: 'curse' },
+  { kind: 'curse_wrong_hand', icon: '🧙', title: 'Falsche Hand', shortBadge: 'Falsche Hand', tone: 'curse' },
+  { kind: 'curse_two_darts', icon: '❄️', title: 'Schneesturm', shortBadge: '2 Darts', tone: 'curse' },
+  { kind: 'curse_one_dart', icon: '🎯', title: 'Nur 1 Dart', shortBadge: '1 Dart', tone: 'curse' },
+  { kind: 'curse_sitting', icon: '🪑', title: 'Im Sitzen', shortBadge: 'Sitzen', tone: 'curse' },
+  { kind: 'curse_skip_round', icon: '⛄', title: 'Aussetzen', shortBadge: 'Pause', tone: 'curse' },
+  { kind: 'curse_spin_360', icon: '🌀', title: '360° Drehung', shortBadge: '360°', tone: 'curse' },
   // 3x Fallen & Nieten
-  { kind: 'grinch_trap_30', icon: '😈', title: 'Kleine Grinch-Falle', shortBadge: '-30 PKT', tone: 'grinch' },
-  { kind: 'grinch_trap_50', icon: '🥶', title: 'Eiszapfen-Schock', shortBadge: '-50 PKT', tone: 'grinch' },
-  { kind: 'niete_0', icon: '🔥', title: 'Verbrannte Plätzchen', shortBadge: '0 PKT NIETE', tone: 'niete' },
+  { kind: 'grinch_trap_30', icon: '🪤', title: '−30 Punkte', shortBadge: '−30', tone: 'grinch' },
+  { kind: 'grinch_trap_50', icon: '🧊', title: '−50 Punkte', shortBadge: '−50', tone: 'grinch' },
+  { kind: 'niete_0', icon: '🍪', title: 'Niete', shortBadge: 'Niete', tone: 'niete' },
 ];
 
 const SOLO_REWARD_POOL: AdventsDoorReward[] = [
   // 10x Punkte & Boni
-  { kind: 'points_25', icon: '🍫', title: 'Schoko-Nikolaus', shortBadge: '+25', tone: 'good' },
-  { kind: 'points_35', icon: '🍪', title: 'Zimtstern-Teller', shortBadge: '+35', tone: 'good' },
-  { kind: 'points_40', icon: '🥐', title: 'Vanillekipferl', shortBadge: '+40', tone: 'good' },
-  { kind: 'points_50', icon: '🎁', title: 'Weihnachtsgeschenk', shortBadge: '+50', tone: 'good' },
-  { kind: 'points_55', icon: '🧸', title: 'Wichtel-Überraschung', shortBadge: '+55', tone: 'good' },
-  { kind: 'points_65', icon: '🍷', title: 'Heißer Glühwein', shortBadge: '+65', tone: 'jackpot' },
-  { kind: 'points_75', icon: '🛷', title: 'Rentier-Schlitten', shortBadge: '+75', tone: 'jackpot' },
-  { kind: 'bell_bless_30', icon: '🔔', title: 'Glöckchen-Segen I', shortBadge: '+30 · HEILT', tone: 'good' },
-  { kind: 'bell_bless_45', icon: '🔔', title: 'Glöckchen-Segen II', shortBadge: '+45 · HEILT', tone: 'good' },
-  { kind: 'double_star', icon: '🌟', title: 'Weihnachtsstern', shortBadge: '×2 PUNKTE', tone: 'jackpot' },
+  { kind: 'points_25', icon: '🍫', title: '+25 Punkte', shortBadge: '+25', tone: 'good' },
+  { kind: 'points_35', icon: '⭐', title: '+35 Punkte', shortBadge: '+35', tone: 'good' },
+  { kind: 'points_40', icon: '🥐', title: '+40 Punkte', shortBadge: '+40', tone: 'good' },
+  { kind: 'points_50', icon: '🎁', title: '+50 Punkte', shortBadge: '+50', tone: 'good' },
+  { kind: 'points_55', icon: '🧝', title: '+55 Punkte', shortBadge: '+55', tone: 'good' },
+  { kind: 'points_65', icon: '🍷', title: '+65 Punkte', shortBadge: '+65', tone: 'jackpot' },
+  { kind: 'points_75', icon: '🦌', title: '+75 Punkte', shortBadge: '+75', tone: 'jackpot' },
+  { kind: 'bell_bless_30', icon: '🔔', title: '+30 & Heilung', shortBadge: '+30', tone: 'good' },
+  { kind: 'bell_bless_45', icon: '🔔', title: '+45 & Heilung', shortBadge: '+45', tone: 'good' },
+  { kind: 'double_star', icon: '🌟', title: '×2 Punkte', shortBadge: '×2', tone: 'jackpot' },
   // 5x Solo-Boni / Gamble
-  { kind: 'solo_bonus_45', icon: '🎅', title: 'Nikolaus-Stiefel', shortBadge: '+45 PKT', tone: 'good' },
-  { kind: 'points_50', icon: '🧳', title: 'Goldener Sack', shortBadge: '+50 PKT', tone: 'good' },
-  { kind: 'solo_gamble', icon: '🎲', title: 'Grinch-Roulette', shortBadge: '½ ODER +80', tone: 'grinch' },
-  { kind: 'points_65', icon: '🎄', title: 'Lions Tannenbaum', shortBadge: '+65 PKT', tone: 'jackpot' },
-  { kind: 'shield_angel', icon: '🛡️', title: 'Schutz-Engel', shortBadge: '2× SCHILD', tone: 'good' },
+  { kind: 'solo_bonus_45', icon: '🎅', title: '+45 Punkte', shortBadge: '+45', tone: 'good' },
+  { kind: 'points_50', icon: '🧳', title: '+50 Punkte', shortBadge: '+50', tone: 'good' },
+  { kind: 'solo_gamble', icon: '🎲', title: '50/50', shortBadge: '50/50', tone: 'grinch' },
+  { kind: 'points_65', icon: '🎄', title: '+65 Punkte', shortBadge: '+65', tone: 'jackpot' },
+  { kind: 'shield_angel', icon: '🛡️', title: '2× Schutzschild', shortBadge: '×2', tone: 'good' },
   // 6x Flüche & Bestrafungen
-  { kind: 'curse_wrong_hand', icon: '🧦', title: 'Knecht Ruprecht', shortBadge: 'FALSCHE HAND', tone: 'curse' },
-  { kind: 'curse_two_darts', icon: '❄️', title: 'Schneesturm', shortBadge: 'NUR 2 DARTS', tone: 'curse' },
-  { kind: 'curse_one_dart', icon: '🎯', title: 'Einarmiger Bandit', shortBadge: 'NUR 1 DART!', tone: 'curse' },
-  { kind: 'curse_sitting', icon: '🪑', title: 'Opa Hoppenstedt', shortBadge: 'IM SITZEN!', tone: 'curse' },
-  { kind: 'curse_skip_round', icon: '⛄', title: 'In der Schneewehe', shortBadge: 'AUSSETZEN!', tone: 'curse' },
-  { kind: 'curse_spin_360', icon: '🌪️', title: 'Glühwein-Drehwurm', shortBadge: '360° DREHUNG', tone: 'curse' },
+  { kind: 'curse_wrong_hand', icon: '🧙', title: 'Falsche Hand', shortBadge: 'Falsche Hand', tone: 'curse' },
+  { kind: 'curse_two_darts', icon: '❄️', title: 'Schneesturm', shortBadge: '2 Darts', tone: 'curse' },
+  { kind: 'curse_one_dart', icon: '🎯', title: 'Nur 1 Dart', shortBadge: '1 Dart', tone: 'curse' },
+  { kind: 'curse_sitting', icon: '🪑', title: 'Im Sitzen', shortBadge: 'Sitzen', tone: 'curse' },
+  { kind: 'curse_skip_round', icon: '⛄', title: 'Aussetzen', shortBadge: 'Pause', tone: 'curse' },
+  { kind: 'curse_spin_360', icon: '🌀', title: '360° Drehung', shortBadge: '360°', tone: 'curse' },
   // 3x Fallen & Nieten
-  { kind: 'grinch_trap_30', icon: '😈', title: 'Kleine Grinch-Falle', shortBadge: '-30 PKT', tone: 'grinch' },
-  { kind: 'grinch_trap_50', icon: '🥶', title: 'Eiszapfen-Schock', shortBadge: '-50 PKT', tone: 'grinch' },
-  { kind: 'niete_0', icon: '🔥', title: 'Verbrannte Plätzchen', shortBadge: '0 PKT NIETE', tone: 'niete' },
+  { kind: 'grinch_trap_30', icon: '🪤', title: '−30 Punkte', shortBadge: '−30', tone: 'grinch' },
+  { kind: 'grinch_trap_50', icon: '🧊', title: '−50 Punkte', shortBadge: '−50', tone: 'grinch' },
+  { kind: 'niete_0', icon: '🍪', title: 'Niete', shortBadge: 'Niete', tone: 'niete' },
 ];
 
 /**
- * Gibt das Dart-Ziel für das jeweilige Türchen 1..24 zurück.
- * Tür 6 und Tür 24 sind spezielle Kombi-/Doppeltüren nach BBDV-/Lions-Standard:
+ * Gibt das Dart-Ziel für das jeweilige Türchen 1..24 zurück:
  * - Tür 6 (Nikolaus): Benötigt 6 UND Single Bull oder Bullseye (25/50).
- * - Tür 24 (Heiligabend): Benötigt 20, 4 UND Single Bull oder Bullseye (25/50).
+ * - Tür 21: Triple 20
+ * - Tür 22: Triple 19
+ * - Tür 23: Triple 18
+ * - Tür 24: Doppel 12
  */
 export function getDoorTargetLabel(doorNum: AdventsDoorNumber): {
   label: string;
@@ -185,17 +187,9 @@ export function getDoorTargetLabel(doorNum: AdventsDoorNumber): {
   if (doorNum === 6) {
     return {
       label: '6 + BULL',
-      subLabel: '6 & Bull 25/50',
+      subLabel: '6 & Single/Full Bull',
       isSpecial: true,
-      requiredTargets: ['6', 'bull'],
-    };
-  }
-  if (doorNum === 24) {
-    return {
-      label: '20 + 4 + BULL',
-      subLabel: '20, 4 & Bull 25/50',
-      isSpecial: true,
-      requiredTargets: ['20', '4', 'bull'],
+      requiredTargets: ['6', 'BULL'],
     };
   }
   if (doorNum <= 20) {
@@ -207,21 +201,28 @@ export function getDoorTargetLabel(doorNum: AdventsDoorNumber): {
   }
   if (doorNum === 21) {
     return {
-      label: 'DOPPEL',
-      subLabel: 'Beliebiges D',
+      label: 'TRIPLE 20',
+      subLabel: 'Triple 20',
       isSpecial: true,
     };
   }
   if (doorNum === 22) {
     return {
-      label: 'TRIPLE',
-      subLabel: 'Beliebiges T',
+      label: 'TRIPLE 19',
+      subLabel: 'Triple 19',
+      isSpecial: true,
+    };
+  }
+  if (doorNum === 23) {
+    return {
+      label: 'TRIPLE 18',
+      subLabel: 'Triple 18',
       isSpecial: true,
     };
   }
   return {
-    label: 'BULL 25',
-    subLabel: 'Single Bull',
+    label: 'DOPPEL 12',
+    subLabel: 'Doppel 12',
     isSpecial: true,
   };
 }

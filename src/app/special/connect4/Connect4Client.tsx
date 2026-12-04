@@ -11,6 +11,7 @@ import {
   isPlayerSlug,
   isValidBoardId,
 } from '@/lib/playerSlugs';
+import SpecialGameHeader from '@/components/SpecialGameHeader';
 import './connect4.css';
 
 export type Connect4PlayerId = 1 | 2;
@@ -307,6 +308,17 @@ export default function Connect4Client({ players: dbPlayers, currentUser }: Conn
   const [boardId, setBoardId] = useState<string>(
     () => sessionBoardNum || validUserSlug || '1'
   );
+
+  const handleSelectBoard = (nextBoard: string) => {
+    setBoardId(nextBoard);
+    try {
+      localStorage.setItem('lions_tablet_board', nextBoard);
+      localStorage.setItem('lions_active_board', nextBoard);
+      const url = new URL(window.location.href);
+      url.searchParams.set('board', nextBoard);
+      window.history.replaceState({}, '', url.toString());
+    } catch {}
+  };
   const [soundEnabled, setSoundEnabled] = useState<boolean>(true);
 
   const [board, setBoard] = useState<Connect4Cell[][]>(() => createEmptyBoard());
@@ -644,23 +656,31 @@ export default function Connect4Client({ players: dbPlayers, currentUser }: Conn
   return (
     <div className="connect4-scope">
       <div className="app">
-        <nav className="view-switcher" aria-label="Connect 4 Navigation">
-          <Link href="/special" className="back-pill">
-            <ArrowLeft className="w-3.5 h-3.5" />
-            <span>Arena</span>
-          </Link>
-          {gamePhase === 'playing' && (
-            <button
-              type="button"
-              className="compact-btn"
-              onClick={returnToSetup}
-              title="Zurück zur Spielpaarung / Neues Spiel"
-            >
-              <Settings2 className="w-4 h-4" />
-              <span>Setup / Neu</span>
-            </button>
-          )}
-        </nav>
+        <div className="max-w-5xl mx-auto px-2 sm:px-0 mb-4">
+          <SpecialGameHeader
+            title="Darts Connect 4"
+            activeBoard={boardId}
+            onSelectBoard={
+              !sessionBoardNum || currentUser?.role === 'admin' ? handleSelectBoard : undefined
+            }
+            currentUser={currentUser}
+            backHref={`/special?board=${boardId}`}
+            statusChips={[gamePhase === 'playing' ? `Aufnahme ${turns + 1}` : 'Bereit']}
+            rightExtra={
+              gamePhase === 'playing' ? (
+                <button
+                  type="button"
+                  className="sgh-action-btn"
+                  onClick={returnToSetup}
+                  title="Zurück zur Spielpaarung / Neues Spiel"
+                >
+                  <Settings2 className="w-3.5 h-3.5" />
+                  <span>Setup / Neu</span>
+                </button>
+              ) : undefined
+            }
+          />
+        </div>
 
         {gamePhase === 'setup' ? (
           <section className="max-w-2xl mx-auto px-2 sm:px-4 py-4 sm:py-8 space-y-5">

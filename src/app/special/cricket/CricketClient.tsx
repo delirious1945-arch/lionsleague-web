@@ -11,6 +11,7 @@ import {
   isPlayerSlug,
   isValidBoardId,
 } from '@/lib/playerSlugs';
+import SpecialGameHeader from '@/components/SpecialGameHeader';
 import './cricket.css';
 
 export type CricketSegment = '20' | '19' | '18' | '17' | '16' | '15' | 'bull';
@@ -243,6 +244,17 @@ export default function CricketClient({ players: dbPlayers, currentUser }: Crick
   const [boardId, setBoardId] = useState<string>(
     () => sessionBoardNum || validUserSlug || '1'
   );
+
+  const handleSelectBoard = (nextBoard: string) => {
+    setBoardId(nextBoard);
+    try {
+      localStorage.setItem('lions_tablet_board', nextBoard);
+      localStorage.setItem('lions_active_board', nextBoard);
+      const url = new URL(window.location.href);
+      url.searchParams.set('board', nextBoard);
+      window.history.replaceState({}, '', url.toString());
+    } catch {}
+  };
   const [players, setPlayers] = useState<[CricketPlayerState, CricketPlayerState]>(() => [
     createFreshPlayer(defaultP1),
     createFreshPlayer(defaultP2),
@@ -598,39 +610,30 @@ export default function CricketClient({ players: dbPlayers, currentUser }: Crick
   return (
     <div className="cricket-scope">
       <main className="app">
-        <nav className="view-switcher" aria-label="Matchroom Navigation">
-          <div className="brand-group">
-            <Link href="/special" className="arena-back-link">
-              <ArrowLeft className="w-3.5 h-3.5" />
-              <span>Arena</span>
-            </Link>
-            <div className="brand">
-              <span className="brand-target">
-                <span />
-              </span>
-              <div>
-                <strong>OCHE</strong>
-                <small>Cricket Matchroom</small>
-              </div>
-            </div>
-          </div>
-
-          <div className="nav-right">
-            {gamePhase === 'playing' && (
-              <button
-                type="button"
-                className="setup-trigger"
-                onClick={returnToSetup}
-              >
-                <Settings2 className="w-3.5 h-3.5" />
-                <span>Setup / Neu</span>
-              </button>
-            )}
-            <div className="live-status">
-              <span /> {boardDisplayName} · {gamePhase === 'playing' ? 'Live' : 'Bereit'}
-            </div>
-          </div>
-        </nav>
+        <div className="max-w-5xl mx-auto px-3 sm:px-5 pt-3 sm:pt-4">
+          <SpecialGameHeader
+            title="Darts Cricket"
+            activeBoard={boardId}
+            onSelectBoard={
+              !sessionBoardNum || currentUser?.role === 'admin' ? handleSelectBoard : undefined
+            }
+            currentUser={currentUser}
+            backHref={`/special?board=${boardId}`}
+            statusChips={[gamePhase === 'playing' ? `Runde ${round}` : 'Bereit']}
+            rightExtra={
+              gamePhase === 'playing' ? (
+                <button
+                  type="button"
+                  className="sgh-action-btn"
+                  onClick={returnToSetup}
+                >
+                  <Settings2 className="w-3.5 h-3.5" />
+                  <span>Setup / Neu</span>
+                </button>
+              ) : undefined
+            }
+          />
+        </div>
 
         {gamePhase === 'setup' ? (
           <section className="max-w-2xl mx-auto px-4 py-6 sm:py-10 space-y-5">

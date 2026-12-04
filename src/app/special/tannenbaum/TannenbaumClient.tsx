@@ -4,6 +4,7 @@ import React, { useState, useRef, useEffect, useCallback } from 'react';
 import Link from 'next/link';
 import { Player } from '@/lib/data';
 import { generateSessionId } from '@/lib/liveSession';
+import SpecialGameHeader from '@/components/SpecialGameHeader';
 import {
   TANNENBAUM_ROWS,
   TannenbaumBallNumber,
@@ -1062,26 +1063,14 @@ export default function TannenbaumClient({
 
     return (
       <div className="max-w-4xl mx-auto px-3 sm:px-6 space-y-5 animate-fadeIn">
-        {/* Top Navigation */}
-        <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 rounded-2xl bg-white/[0.03] backdrop-blur-xl border border-white/10">
-          <Link
-            href={`/special?board=${activeBoard}`}
-            data-ui-id="TANNENBAUM.SETUP.BACK_BTN"
-            className="flex items-center gap-2 px-3.5 py-2 min-h-[44px] rounded-xl bg-white/5 hover:bg-white/10 text-slate-300 hover:text-white border border-white/10 text-xs font-bold transition-all"
-          >
-            <ArrowLeft className="w-4 h-4" />
-            <span>Zurück zur Event-Arena</span>
-          </Link>
-
-          <Link
-            href={`/board/${activeBoard}`}
-            target="_blank"
-            className="flex items-center gap-2 px-3.5 py-2 min-h-[44px] rounded-xl bg-cyan-500/15 hover:bg-cyan-500/25 text-cyan-200 border border-cyan-400/40 text-xs font-bold transition-all"
-          >
-            <Tv className="w-4 h-4 text-cyan-400" />
-            <span>TV-Monitor Board {activeBoard}</span>
-          </Link>
-        </div>
+        {/* Einheitliche Funspiel-Kopfzeile */}
+        <SpecialGameHeader
+          title="Lions Tannenbaum"
+          activeBoard={activeBoard}
+          onSelectBoard={handleSelectBoard}
+          currentUser={currentUser}
+          backHref={`/special?board=${activeBoard}`}
+        />
 
         {/* Crash- & Wisch-Schutz: Unterbrochenes Spiel gefunden */}
         {cachedSessionToResume && (() => {
@@ -1153,24 +1142,6 @@ export default function TannenbaumClient({
                   Exklusiv-Besitz am Tannenbaum · 9 Kugeln (12–20) + Stamm (Doppel) + Stern ({starTarget})
                 </p>
               </div>
-            </div>
-
-            {/* Board Auswahl */}
-            <div className="flex items-center gap-1.5">
-              {['1', '2', '3', '4', '5'].map((b) => (
-                <button
-                  key={b}
-                  type="button"
-                  onClick={() => handleSelectBoard(b)}
-                  className={`min-w-[52px] min-h-[52px] rounded-xl font-mono text-xs font-black transition-all cursor-pointer ${
-                    activeBoard === b
-                      ? 'bg-emerald-500 text-slate-950 shadow-lg'
-                      : 'bg-slate-950/70 hover:bg-slate-800 text-slate-300 border border-white/10'
-                  }`}
-                >
-                  B{b}
-                </button>
-              ))}
             </div>
           </div>
 
@@ -1453,54 +1424,45 @@ export default function TannenbaumClient({
 
   return (
     <div className="max-w-5xl mx-auto px-2.5 sm:px-5 space-y-3.5 animate-fadeIn">
-      {/* Top Bar */}
-      <div className="flex flex-wrap items-center justify-between gap-2 px-3.5 py-2.5 rounded-2xl bg-slate-900/80 border border-white/10">
-        <div className="flex flex-wrap items-center gap-2">
-          <button
-            type="button"
-            onClick={handleAbortToSetup}
-            className="min-h-[52px] px-3.5 rounded-xl bg-white/5 hover:bg-white/10 text-slate-300 text-xs font-bold flex items-center gap-1.5 cursor-pointer border border-white/10"
-          >
-            <ArrowLeft className="w-3.5 h-3.5" />
-            <span>Event-Arena / Abbruch</span>
-          </button>
+      {/* Einheitliche Funspiel-Kopfzeile */}
+      <SpecialGameHeader
+        title="Lions Tannenbaum"
+        activeBoard={activeBoard}
+        onSelectBoard={handleSelectBoard}
+        currentUser={currentUser}
+        onBack={handleAbortToSetup}
+        backLabel="Event-Arena / Abbruch"
+        statusChips={[
+          `Runde ${roundNumber}`,
+          `Ziel: ${is1vs1 && winCondition === 'majority_6' ? '6/11' : '11/11'}`,
+          ...(restoredFromCache ? ['✓ Wiederhergestellt'] : []),
+        ]}
+        rightExtra={
+          <>
+            <button
+              type="button"
+              onClick={() => setSoundEnabled((v) => !v)}
+              className="sgh-icon-btn"
+              title={soundEnabled ? 'Ton ausschalten' : 'Ton einschalten'}
+            >
+              {soundEnabled ? (
+                <Volume2 className="w-4 h-4 text-emerald-400" />
+              ) : (
+                <VolumeX className="w-4 h-4 text-slate-400" />
+              )}
+            </button>
 
-          <span className="px-2.5 py-1 rounded-lg bg-cyan-500/15 border border-cyan-400/35 text-cyan-300 font-mono text-xs font-black">
-            BOARD {activeBoard}
-          </span>
-          <span className="px-2.5 py-1 rounded-lg bg-amber-500/15 border border-amber-400/35 text-amber-200 font-mono text-xs font-black">
-            RUNDE {roundNumber}
-          </span>
-          <span className="px-2.5 py-1 rounded-lg bg-emerald-500/15 border border-emerald-400/35 text-emerald-200 font-mono text-xs font-black">
-            ZIEL: {is1vs1 && winCondition === 'majority_6' ? '6/11' : '11/11'}
-          </span>
-          {restoredFromCache && (
-            <span className="hidden sm:inline px-2 py-0.5 rounded-md bg-emerald-500/15 text-emerald-300 text-[10px] font-bold">
-              ✓ Wiederhergestellt
-            </span>
-          )}
-        </div>
-
-        <div className="flex items-center gap-2">
-          <button
-            type="button"
-            onClick={() => setSoundEnabled((v) => !v)}
-            className="min-h-[52px] min-w-[52px] rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 flex items-center justify-center text-slate-200 cursor-pointer"
-            title={soundEnabled ? 'Ton ausschalten' : 'Ton einschalten'}
-          >
-            {soundEnabled ? <Volume2 className="w-4 h-4 text-emerald-400" /> : <VolumeX className="w-4 h-4 text-slate-400" />}
-          </button>
-
-          <button
-            type="button"
-            onClick={() => setShowHelp((v) => !v)}
-            className="min-h-[52px] min-w-[52px] rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 flex items-center justify-center text-slate-200 cursor-pointer"
-            title="Regeln anzeigen"
-          >
-            <HelpCircle className="w-4 h-4 text-amber-300" />
-          </button>
-        </div>
-      </div>
+            <button
+              type="button"
+              onClick={() => setShowHelp((v) => !v)}
+              className="sgh-icon-btn"
+              title="Regeln anzeigen"
+            >
+              <HelpCircle className="w-4 h-4 text-amber-300" />
+            </button>
+          </>
+        }
+      />
 
       {/* Regel-Hilfe Box */}
       {showHelp && (

@@ -60,8 +60,8 @@
    SETUP & LOBBY SHELL
    ========================================================================= */
 .dart-golf-scope .setup-shell {
-  min-height: 100vh;
-  padding: 78px 16px 36px;
+  min-height: calc(100vh - 84px);
+  padding: 18px 16px 36px;
   display: flex;
   align-items: flex-start;
   justify-content: center;
@@ -428,8 +428,8 @@
    TABLET SHELL
    ========================================================================= */
 .dart-golf-scope .tablet-shell {
-  min-height: 100vh;
-  padding: 72px 16px 28px;
+  min-height: calc(100vh - 84px);
+  padding: 18px 16px 28px;
   background: radial-gradient(circle at 50% 0%, rgba(40, 91, 58, 0.22), transparent 40%), #0a1711;
 }
 

@@ -11,6 +11,7 @@ import {
   countOpenDoors,
   getDoorTargetLabel,
 } from '@/app/special/adventskalender/types';
+import AdventsItemIcon from '@/app/special/adventskalender/AdventsItemIcon';
 import './HolographicAdventskalenderCockpit.css';
 
 export interface HolographicAdventskalenderProps {
@@ -40,41 +41,41 @@ const CURSE_META: Record<
 > = {
   one_dart: {
     icon: '🎯',
-    title: 'Einarmiger Bandit',
+    title: 'Nur 1 Dart',
     short: 'Nur 1 Dart',
-    text: 'Nur ein Dart – danach endet die Aufnahme.',
+    text: 'Nur ein Dart in dieser Aufnahme – Dart 2 & 3 sind gesperrt.',
   },
   two_darts: {
     icon: '❄️',
     title: 'Schneesturm',
     short: 'Nur 2 Darts',
-    text: 'Nur zwei Darts – Dart 3 ist eingefroren.',
+    text: 'Nur zwei Darts, der dritte Dart ist eingefroren.',
     isIce: true,
   },
   sitting: {
     icon: '🪑',
-    title: 'Opa Hoppenstedt',
+    title: 'Im Sitzen',
     short: 'Im Sitzen',
-    text: 'Diese Aufnahme wird im Sitzen geworfen.',
+    text: 'Diese Aufnahme muss im Sitzen geworfen werden.',
   },
   skip_round: {
     icon: '⛄',
-    title: 'Eingeschneit',
+    title: 'Aussetzen',
     short: 'Aussetzen',
     text: 'Diese Aufnahme muss vollständig ausgesetzt werden.',
     isIce: true,
   },
   spin_360: {
-    icon: '🌪️',
-    title: 'Glühwein-Drehwurm',
+    icon: '🌀',
+    title: '360° Drehung',
     short: '360° Drehung',
     text: 'Vor jedem Dart einmal um 360° drehen.',
   },
   wrong_hand: {
-    icon: '🧦',
+    icon: '🧙',
     title: 'Falsche Hand',
     short: 'Falsche Hand',
-    text: 'Wirf diese Aufnahme mit deiner schwachen Hand.',
+    text: 'Diese Aufnahme muss mit der falschen Hand geworfen werden.',
   },
 };
 
@@ -195,13 +196,6 @@ export default function HolographicAdventskalenderCockpit({
   const safeP2 = p2 || p1;
   const openCount = countOpenDoors(doors);
   const totalDoors = doors.length || 24;
-  const missing24 = [4, 6, 20].filter(
-    (n) => !doors.find((d) => d.number === n)?.isOpen
-  );
-
-  const activeState = is1vs1 && activePlayer === 2 ? safeP2 : p1;
-  const activePlayerCurses = !winnerPlayer ? activeState.activeCurses || [] : [];
-  const leadCurse = activePlayerCurses[0] ? CURSE_META[activePlayerCurses[0]] : null;
 
   const renderPlayerCard = (
     playerNum: 1 | 2,
@@ -268,9 +262,21 @@ export default function HolographicAdventskalenderCockpit({
                 return (
                   <div
                     key={`act-${curse}`}
-                    className={`mini-curse ${meta.isIce ? 'is-ice' : ''}`}
+                    className={`active-curse-card ${meta.isIce ? 'is-ice' : ''}`}
                   >
-                    {meta.icon} Aktiv: {meta.title}
+                    <div className="active-curse-head">
+                      <span className="active-curse-icon">
+                        <AdventsItemIcon
+                          curse={curse}
+                          fallbackIcon={meta.icon}
+                          size={32}
+                        />
+                      </span>
+                      <strong>Aktiv: {meta.title}</strong>
+                    </div>
+                    <p className="active-curse-desc">
+                      {meta.title} trifft <b>{name}</b> in dieser Aufnahme. {meta.text}
+                    </p>
                   </div>
                 );
               })}
@@ -318,7 +324,9 @@ export default function HolographicAdventskalenderCockpit({
 
         <div className="game-title">
           <small>Board {boardId}</small>
-          <strong>Der verflixte Adventskalender</strong>
+          <strong className="header-main-title">
+            Der verflixte <em>Adventskalender</em>
+          </strong>
         </div>
 
         <div className="header-actions">
@@ -352,36 +360,13 @@ export default function HolographicAdventskalenderCockpit({
         {renderPlayerCard(1, is1vs1 ? p1Name : activeName || p1Name, p1)}
 
         <section className="tv-calendar" aria-label="Adventskalender-Brett">
-          <div className="tv-title">
-            <small>
-              {isSuddenDeath
-                ? 'Sudden Death'
-                : maxRounds
-                ? `Runde ${roundNumber} von ${maxRounds}`
-                : `Runde ${roundNumber}`}
-            </small>
-            <h1>
-              Der verflixte
-              <br />
-              <em>Adventskalender</em>
-            </h1>
-          </div>
-
-          {leadCurse && (
-            <div className={`tv-curse ${leadCurse.isIce ? 'is-ice' : ''}`}>
-              <span>{leadCurse.icon}</span>
-              <b>{leadCurse.title}</b>
-              <small>{leadCurse.text}</small>
-            </div>
-          )}
-
           <div className="tv-cabinet">
             <div className="door-grid">
               {doors.map((door) => {
                 const target = getDoorTargetLabel(door.number);
                 const isHighlighted = lastAction?.doorNumber === door.number;
-                const isLockedDoor =
-                  door.number === 24 && !door.isOpen && missing24.length > 0;
+                const isDoor6 = door.number === 6;
+                const partialHits = Array.isArray(door.partialHits) ? door.partialHits : [];
                 const ownerClass =
                   door.isOpen && is1vs1 && door.openedBy
                     ? `p${door.openedBy}`
@@ -395,20 +380,24 @@ export default function HolographicAdventskalenderCockpit({
                     className={`game-door tv-door ${
                       door.isOpen ? `opened tone-${door.reward.tone} ${ownerClass}` : ''
                     } ${target.isSpecial ? 'is-special' : ''} ${
-                      isLockedDoor ? 'locked-door' : ''
-                    } ${isHighlighted ? 'is-highlighted' : ''}`}
+                      isHighlighted ? 'is-highlighted' : ''
+                    }`}
                     aria-label={
                       door.isOpen
-                        ? `Tür ${door.number}: ${door.reward.title}`
-                        : isLockedDoor
-                        ? `Tür ${door.number} gesperrt bis Tür ${missing24.join(', ')} offen`
+                        ? `Tür ${door.number}: ${door.reward.shortBadge}`
                         : `Tür ${door.number}, Ziel ${target.label}`
                     }
                   >
                     <span className="door-content">
                       {door.isOpen ? (
                         <>
-                          <i>{door.reward.icon}</i>
+                          <i>
+                            <AdventsItemIcon
+                              kind={door.reward.kind}
+                              fallbackIcon={door.reward.icon}
+                              size={44}
+                            />
+                          </i>
                           <b>{door.reward.shortBadge}</b>
                           {is1vs1 && door.openedBy && <small>P{door.openedBy}</small>}
                           <span className="door-num-tag">#{door.number}</span>
@@ -423,48 +412,35 @@ export default function HolographicAdventskalenderCockpit({
 
                     <span className="wood-door">
                       <b>{door.number}</b>
-                      <small>{target.isSpecial ? target.label : target.subLabel}</small>
+                      {!isDoor6 && (
+                        <small>{target.isSpecial ? target.label : target.subLabel}</small>
+                      )}
                       <i />
-                      {isLockedDoor ? (
-                        <span className="lock-pill">🔒 Erst {missing24.join('·')}</span>
-                      ) : (
-                        Array.isArray(door.partialHits) &&
-                        door.partialHits.length > 0 && (
-                          <span className="combo-dots">
-                            {(door.number === 6 ? ['6', 'BULL'] : ['20', '4', 'BULL']).map(
-                              (key) => (
-                                <em
-                                  key={key}
-                                  className={door.partialHits?.includes(key) ? 'done' : ''}
-                                />
-                              )
-                            )}
-                          </span>
-                        )
+                      {isDoor6 && (
+                        <span className="combo-pills" aria-label="Fortschritt Tür 6">
+                          {[
+                            { key: '6', badge: '6' },
+                            { key: 'BULL', badge: 'Bull' },
+                          ].map((part) => {
+                            const isHit = partialHits.some(
+                              (h) => h.toUpperCase() === part.key
+                            );
+                            return (
+                              <span
+                                key={part.key}
+                                className={`combo-pill ${isHit ? 'is-done' : 'is-open'}`}
+                              >
+                                {isHit ? `✓ ${part.badge}` : part.badge}
+                              </span>
+                            );
+                          })}
+                        </span>
                       )}
                     </span>
                   </div>
                 );
               })}
             </div>
-          </div>
-
-          <div className={`tv-throws ${lastAction ? `tone-${lastAction.tone}` : ''}`}>
-            {lastAction ? (
-              <>
-                <span>{lastAction.icon}</span>
-                {lastAction.doorNumber && (
-                  <span className="tv-door-badge">Tür #{lastAction.doorNumber}</span>
-                )}
-                <strong>{lastAction.headline}</strong>
-                <span>· {lastAction.subline}</span>
-              </>
-            ) : (
-              <span>
-                🚪 24-Türchen Kalender bereit — Wirf 1–20, Doppel (21), Triple (22) oder
-                Bull (23/24)
-              </span>
-            )}
           </div>
         </section>
 

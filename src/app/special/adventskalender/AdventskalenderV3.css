@@ -194,20 +194,20 @@
 }
 
 .ak-v3-shell .tablet-cockpit {
-  width: min(1180px, calc(100% - 28px));
+  width: min(1400px, calc(100% - 20px));
   margin: 0 auto;
-  padding: 22px 0 116px;
+  padding: 10px 0 98px;
 }
 
 .ak-v3-shell .tablet-scoreboard {
   display: grid;
-  grid-template-columns: 1fr 92px 1fr;
-  gap: 14px;
+  grid-template-columns: 1fr 84px 1fr;
+  gap: 12px;
   align-items: center;
 }
 
 .ak-v3-shell .tablet-scoreboard.solo {
-  grid-template-columns: 1fr 92px;
+  grid-template-columns: 1fr 84px;
 }
 
 .ak-v3-shell .score-card {
@@ -234,10 +234,10 @@
 
 .ak-v3-shell .score-card.compact {
   min-height: 0;
-  padding: 17px 20px;
+  padding: 12px 16px;
   display: grid;
   grid-template-columns: 1fr auto;
-  gap: 5px 20px;
+  gap: 4px 16px;
 }
 
 .ak-v3-shell .score-card.compact .score-card-top,
@@ -247,16 +247,16 @@
 }
 
 .ak-v3-shell .score-card.compact h2 {
-  margin: 6px 0 0;
+  margin: 4px 0 0;
   align-self: end;
-  font-size: clamp(23px, 3vw, 37px);
+  font-size: clamp(22px, 2.6vw, 32px);
 }
 
 .ak-v3-shell .score-card.compact .big-score {
   grid-column: 2;
   grid-row: 2;
   margin: 0;
-  font-size: clamp(46px, 5vw, 68px);
+  font-size: clamp(40px, 4.4vw, 58px);
 }
 
 .ak-v3-shell .score-card-top {
@@ -310,6 +310,55 @@
   color: #fecaca;
   background: rgba(127, 29, 29, .22);
   font-size: 10px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.ak-v3-shell .mini-curse.is-active-big {
+  margin-top: 12px;
+  padding: 13px 14px;
+  border-width: 2px;
+  border-radius: 7px;
+  border-color: rgba(248, 113, 113, .65);
+  background: rgba(127, 29, 29, .45);
+  align-items: flex-start;
+}
+
+.ak-v3-shell .mini-curse.is-active-big.is-ice {
+  border-color: rgba(56, 189, 248, .75);
+  background: rgba(7, 89, 133, .5);
+  color: #e0f2fe;
+}
+
+.ak-v3-shell .mini-curse-icon {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.ak-v3-shell .mini-curse-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.ak-v3-shell .mini-curse-copy strong {
+  font-size: 13px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: .05em;
+  color: #ffffff;
+}
+
+.ak-v3-shell .mini-curse-copy p {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.4;
+  color: #e0f2fe;
+  font-weight: 600;
 }
 
 .ak-v3-shell .player-stats .multiplier {
@@ -438,15 +487,15 @@
 }
 
 .ak-v3-shell .turn-tracker {
-  margin-top: 14px;
-  padding: 14px 16px;
+  margin-top: 10px;
+  padding: 10px 14px;
   border: 1px solid rgba(220, 195, 144, .18);
   background: rgba(6, 11, 8, .88);
   backdrop-filter: blur(16px);
 }
 
 .ak-v3-shell .turn-heading {
-  margin-bottom: 10px;
+  margin-bottom: 8px;
   display: flex;
   align-items: flex-end;
   justify-content: space-between;
@@ -465,7 +514,7 @@
   display: block;
   margin-top: 2px;
   color: #ede2cb;
-  font: 600 20px 'Cormorant Garamond', serif;
+  font: 600 18px 'Cormorant Garamond', serif;
 }
 
 .ak-v3-shell .turn-heading > span {
@@ -476,12 +525,12 @@
 .ak-v3-shell .dart-slots {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  gap: 9px;
+  gap: 8px;
 }
 
 .ak-v3-shell .dart-slot {
-  min-height: 66px;
-  padding: 9px 12px;
+  min-height: 54px;
+  padding: 7px 11px;
   border: 1px solid rgba(220, 195, 144, .14);
   color: #8c8475;
   background: #080d0a;
@@ -539,15 +588,15 @@
 }
 
 .ak-v3-shell .tablet-calendar {
-  margin-top: 14px;
-  padding: clamp(12px, 2vw, 22px);
-  border: 1px solid rgba(211, 166, 91, .32);
+  margin-top: 10px;
+  padding: clamp(14px, 1.8vw, 22px);
+  border: 1px solid rgba(211, 166, 91, .34);
   background: linear-gradient(145deg, rgba(55, 34, 17, .94), rgba(18, 13, 8, .96));
   box-shadow: inset 0 0 60px #080503, 0 24px 55px rgba(0, 0, 0, .3);
 }
 
 .ak-v3-shell .section-heading {
-  margin-bottom: 15px;
+  margin-bottom: 12px;
   display: flex;
   align-items: flex-end;
   justify-content: space-between;
@@ -559,33 +608,41 @@
   color: #99835f;
   text-transform: uppercase;
   letter-spacing: .15em;
-  font-size: 8px;
+  font-size: 9px;
 }
 
 .ak-v3-shell .section-heading h1 {
-  margin-top: 3px;
+  margin-top: 2px;
   color: #f8edd7;
-  font: 600 clamp(22px, 3vw, 31px) 'Cormorant Garamond', serif;
+  font: 600 clamp(22px, 2.8vw, 30px) 'Cormorant Garamond', serif;
 }
 
 .ak-v3-shell .section-heading p {
   color: #a99b82;
-  font-size: 10px;
+  font-size: 11px;
 }
 
 .ak-v3-shell .door-grid {
   display: grid;
   grid-template-columns: repeat(6, 1fr);
-  gap: 8px;
+  gap: 10px;
+}
+
+.ak-v3-shell .door-grid.tablet-grid {
+  gap: 11px;
 }
 
 .ak-v3-shell .game-door {
   position: relative;
-  min-height: 76px;
+  min-height: 92px;
   border: 1px solid #795020;
   background: #100a06;
   overflow: hidden;
   perspective: 600px;
+}
+
+.ak-v3-shell .tablet-grid .game-door {
+  min-height: clamp(102px, 13.8vh, 142px);
 }
 
 .ak-v3-shell .game-door:focus-visible {
@@ -610,22 +667,25 @@
 
 .ak-v3-shell .door-content i {
   font-style: normal;
-  font-size: 24px;
+  font-size: 32px;
   line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
 }
 
 .ak-v3-shell .door-content b {
-  margin-top: 3px;
+  margin-top: 5px;
   color: #fff2c4;
-  font: 700 11px 'Manrope', sans-serif;
+  font: 800 14px 'Manrope', sans-serif;
 }
 
 .ak-v3-shell .door-content small {
   position: absolute;
-  top: 5px;
-  left: 6px;
+  top: 6px;
+  left: 7px;
   color: #fff;
-  font-size: 8px;
+  font-size: 10px;
   font-weight: 700;
 }
 
@@ -649,15 +709,15 @@
 }
 
 .ak-v3-shell .wood-door b {
-  font: 600 clamp(22px, 2.8vw, 34px)/1 'Cormorant Garamond', serif;
+  font: 600 clamp(30px, 3.6vw, 46px)/1 'Cormorant Garamond', serif;
 }
 
 .ak-v3-shell .wood-door small {
-  margin-top: 2px;
-  color: #aa884e;
+  margin-top: 4px;
+  color: #c29e5e;
   text-transform: uppercase;
   letter-spacing: .06em;
-  font-size: clamp(7px, .65vw, 9px);
+  font-size: clamp(9px, .9vw, 12px);
   font-weight: 700;
 }
 
@@ -738,6 +798,39 @@
   box-shadow: inset 0 0 16px rgba(224, 172, 67, .12);
 }
 
+.ak-v3-shell .combo-pills {
+  margin-top: 6px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  flex-wrap: wrap;
+  padding: 0 6px;
+  position: relative;
+  z-index: 2;
+}
+
+.ak-v3-shell .combo-pill {
+  padding: 3px 8px;
+  border-radius: 5px;
+  font-size: clamp(9px, 0.9vw, 12px);
+  font-weight: 800;
+  letter-spacing: .04em;
+  text-transform: uppercase;
+  line-height: 1.1;
+  border: 1px solid rgba(213, 165, 68, .45);
+  background: rgba(10, 18, 14, .82);
+  color: #e6cb92;
+  transition: 0.2s ease;
+}
+
+.ak-v3-shell .combo-pill.is-done {
+  border-color: #34d399;
+  background: rgba(16, 185, 129, .28);
+  color: #a7f3d0;
+  box-shadow: 0 0 12px rgba(16, 185, 129, .35);
+}
+
 .ak-v3-shell .combo-dots {
   position: absolute;
   right: 7px;
@@ -799,8 +892,8 @@
   right: 0;
   bottom: 0;
   left: 0;
-  min-height: 82px;
-  padding: 12px max(18px, calc((100vw - 1180px)/2));
+  min-height: 78px;
+  padding: 10px max(18px, calc((100vw - 1400px)/2));
   display: grid;
   grid-template-columns: .65fr 1fr 1.15fr 1.1fr;
   gap: 10px;
@@ -866,22 +959,24 @@
 }
 
 .ak-v3-shell .tv-stage {
-  width: min(1500px, calc(100% - 46px));
-  min-height: calc(100vh - 134px);
+  width: min(1760px, calc(100% - 28px));
+  min-height: calc(100vh - 108px);
   margin: 0 auto;
-  padding: 28px 0 28px;
+  padding: 8px 0 18px;
   display: grid;
-  grid-template-columns: minmax(220px, 1fr) minmax(580px, 2.25fr) minmax(220px, 1fr);
-  gap: clamp(20px, 3vw, 48px);
-  align-items: center;
+  grid-template-columns: minmax(250px, .92fr) minmax(680px, 2.8fr) minmax(250px, .92fr);
+  gap: clamp(14px, 1.8vw, 28px);
+  align-items: stretch;
 }
 
 .ak-v3-shell .tv-calendar {
-  align-self: center;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
 }
 
 .ak-v3-shell .tv-title {
-  margin-bottom: 18px;
+  margin-bottom: 10px;
   text-align: center;
   text-shadow: 0 3px 18px #000;
 }
@@ -894,9 +989,9 @@
 }
 
 .ak-v3-shell .tv-title h1 {
-  margin-top: 7px;
+  margin-top: 0;
   color: #fff8e9;
-  font: 600 clamp(35px, 4.5vw, 57px)/.84 'Cormorant Garamond', serif;
+  font: 600 clamp(28px, 3vw, 44px)/1 'Cormorant Garamond', serif;
 }
 
 .ak-v3-shell .tv-title em {
@@ -906,14 +1001,24 @@
 }
 
 .ak-v3-shell .tv-cabinet {
-  padding: 15px;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  padding: 16px;
   border: 1px solid rgba(224, 188, 116, .38);
   background: linear-gradient(145deg, rgba(68, 40, 20, .93), rgba(19, 13, 8, .96));
   box-shadow: inset 0 0 0 5px #100a06, inset 0 0 60px #080503, 0 30px 70px rgba(0, 0, 0, .48);
 }
 
+.ak-v3-shell .tv-cabinet .door-grid {
+  flex: 1;
+  grid-template-rows: repeat(4, minmax(110px, 1fr));
+  gap: 10px;
+}
+
 .ak-v3-shell .tv-door {
-  aspect-ratio: 1.15;
+  height: 100%;
+  min-height: 110px;
 }
 
 .ak-v3-shell .tv-throws {

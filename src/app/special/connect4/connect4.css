@@ -31,7 +31,7 @@
   background:
     radial-gradient(circle at 50% -10%, rgba(23, 87, 109, 0.4), transparent 40%),
     linear-gradient(135deg, #091018, #020507 70%);
-  padding: 76px 20px 32px;
+  padding: 18px 20px 32px;
 }
 
 .connect4-scope .view-switcher {
@@ -994,7 +994,7 @@
 
 @media (max-width: 720px) {
   .connect4-scope .app {
-    padding: 70px 0 0;
+    padding: 12px 0 16px;
   }
   .connect4-scope .view-switcher {
     width: calc(100% - 20px);

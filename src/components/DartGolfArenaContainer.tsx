@@ -24,6 +24,7 @@ import {
   isPlayerSlug,
   isValidBoardId,
 } from '@/lib/playerSlugs';
+import SpecialGameHeader from '@/components/SpecialGameHeader';
 import './dart-golf-monitor.css';
 
 const CACHE_KEY = 'lions_active_dartsgolf_v4';
@@ -221,6 +222,18 @@ export default function DartGolfArenaContainer({
     }
     return validUserSlug || '1';
   });
+
+  const handleSelectBoard = useCallback((nextBoard: string) => {
+    setActiveBoard(nextBoard);
+    try {
+      localStorage.setItem('lions_tablet_board', nextBoard);
+      localStorage.setItem('lions_active_board', nextBoard);
+      localStorage.setItem('lions_active_board_dartsgolf', nextBoard);
+      const url = new URL(window.location.href);
+      url.searchParams.set('board', nextBoard);
+      window.history.replaceState({}, '', url.toString());
+    } catch {}
+  }, []);
 
   // Strikte User-Arretierung im 1vsComputer-Modus (AGENTS.md §12.5)
   useEffect(() => {
@@ -779,27 +792,32 @@ export default function DartGolfArenaContainer({
 
   return (
     <div className="dart-golf-scope min-h-screen relative">
-      {/* Navigation Bar */}
-      <nav className="view-switcher" aria-label="Arena Navigation">
-        <Link
-          href="/special"
-          className="flex items-center gap-1.5 px-3 py-1.5 rounded-full text-slate-400 hover:text-white text-xs font-bold"
-        >
-          <ArrowLeft className="w-3.5 h-3.5" />
-          <span>Arena</span>
-        </Link>
-        {isGameStarted && (
-          <button
-            type="button"
-            onClick={returnToSetup}
-            className="text-amber-400 hover:text-amber-300 ml-1 px-2.5 py-1 text-xs font-bold flex items-center gap-1.5"
-            title="Zurück zur Spielerauswahl / Neues Spiel"
-          >
-            <RotateCcw className="w-3.5 h-3.5" />
-            <span>Setup</span>
-          </button>
-        )}
-      </nav>
+      {/* Einheitliche Funspiel-Kopfzeile */}
+      <div className="max-w-5xl mx-auto px-3 sm:px-4 pt-3 sm:pt-4">
+        <SpecialGameHeader
+          title="Darts-Golf"
+          activeBoard={activeBoard}
+          onSelectBoard={
+            !sessionBoardNum || currentUser?.role === 'admin' ? handleSelectBoard : undefined
+          }
+          currentUser={currentUser}
+          backHref={`/special?board=${activeBoard}`}
+          statusChips={isGameStarted ? [`Loch ${currentHoleIndex + 1}/${holes.length}`] : undefined}
+          rightExtra={
+            isGameStarted ? (
+              <button
+                type="button"
+                onClick={returnToSetup}
+                className="sgh-action-btn"
+                title="Zurück zur Spielerauswahl / Neues Spiel"
+              >
+                <RotateCcw className="w-3.5 h-3.5" />
+                <span>Setup</span>
+              </button>
+            ) : undefined
+          }
+        />
+      </div>
 
       {/* =========================================================================
           ANSICHT 0: SPIELMODUS & SPIELERAUSWAHL (LOBBY)

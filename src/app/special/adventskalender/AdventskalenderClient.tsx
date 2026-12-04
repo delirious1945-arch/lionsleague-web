@@ -5,6 +5,8 @@ import Link from 'next/link';
 import { ArrowLeft, Volume2, VolumeX } from 'lucide-react';
 import { Player } from '@/lib/data';
 import { generateSessionId } from '@/lib/liveSession';
+import SpecialGameHeader from '@/components/SpecialGameHeader';
+import AdventsItemIcon from './AdventsItemIcon';
 import {
   AdventsCurseType,
   AdventsDartEvent,
@@ -86,8 +88,6 @@ interface V3Session {
   sessionId?: string;
 }
 
-const DOOR_24_PREREQS: AdventsDoorNumber[] = [4, 6, 20];
-
 const HIGH_IMPACT_KINDS: AdventsRewardKind[] = [
   'points_75',
   'points_65',
@@ -110,60 +110,71 @@ function getMaxDartsForCurse(curse?: Curse): number {
 }
 
 const curseLabels: Record<Curse, { icon: string; title: string; instruction: string }> = {
-  wrong_hand: { icon: '🧙', title: 'Knecht Ruprecht', instruction: 'Mit der falschen Hand werfen!' },
-  two_darts: { icon: '❄️', title: 'Schneesturm', instruction: 'Nur 2 Darts für diesen Versuch!' },
-  one_dart: { icon: '🎰', title: 'Einarmiger Bandit', instruction: 'Nur 1 Dart für diesen Versuch!' },
-  sitting: { icon: '🪑', title: 'Opa Hoppenstedt', instruction: 'Im Sitzen werfen!' },
-  skip_round: { icon: '⛄', title: 'In der Schneewehe', instruction: 'Diese Aufnahme komplett aussetzen!' },
-  spin_360: { icon: '🌀', title: 'Glühwein-Drehwurm', instruction: 'Vor jedem Dart einmal um 360° drehen!' },
+  wrong_hand: { icon: '🧙', title: 'Falsche Hand', instruction: 'Mit der falschen Hand werfen.' },
+  two_darts: {
+    icon: '❄️',
+    title: 'Schneesturm',
+    instruction: 'Nur zwei Darts, der dritte Dart ist eingefroren.',
+  },
+  one_dart: {
+    icon: '🎯',
+    title: 'Nur 1 Dart',
+    instruction: 'Nur ein Dart in dieser Aufnahme – Dart 2 & 3 sind gesperrt.',
+  },
+  sitting: { icon: '🪑', title: 'Im Sitzen', instruction: 'Diese Aufnahme im Sitzen werfen.' },
+  skip_round: {
+    icon: '⛄',
+    title: 'Aussetzen',
+    instruction: 'Diese Aufnahme komplett aussetzen.',
+  },
+  spin_360: {
+    icon: '🌀',
+    title: '360° Drehung',
+    instruction: 'Vor jedem Dart einmal um 360° drehen.',
+  },
 };
 
 const rewards: V3Reward[] = [
-  { kind: 'points_25', icon: '🍫', name: 'Schoko-Nikolaus', short: '+25', description: '+25 Punkte', tone: 'good', points: 25 },
-  { kind: 'points_35', icon: '⭐', name: 'Zimtstern-Teller', short: '+35', description: '+35 Punkte', tone: 'good', points: 35 },
-  { kind: 'points_40', icon: '🥐', name: 'Vanillekipferl', short: '+40', description: '+40 Punkte', tone: 'good', points: 40 },
-  { kind: 'points_50', icon: '🎁', name: 'Weihnachtspaket', short: '+50', description: '+50 Punkte', tone: 'good', points: 50 },
-  { kind: 'points_55', icon: '🧝', name: 'Wichtel-Überraschung', short: '+55', description: '+55 Punkte', tone: 'good', points: 55 },
-  { kind: 'points_65', icon: '🍷', name: 'Heißer Glühwein', short: '+65', description: '+65 Punkte', tone: 'jackpot', points: 65 },
-  { kind: 'points_75', icon: '🦌', name: 'Rentier-Schlitten', short: '+75', description: '+75 Punkte', tone: 'jackpot', points: 75 },
-  { kind: 'bell_bless_30', icon: '🔔', name: 'Glöckchen-Segen I', short: '+30', description: '+30 Punkte und alle Flüche geheilt', tone: 'good', points: 30, action: 'heal' },
-  { kind: 'bell_bless_45', icon: '🔔', name: 'Glöckchen-Segen II', short: '+45', description: '+45 Punkte und alle Flüche geheilt', tone: 'good', points: 45, action: 'heal' },
-  { kind: 'double_star', icon: '🌟', name: 'Weihnachtsstern', short: '×2', description: 'Die nächste erfolgreiche Punkte-Tür zählt doppelt', tone: 'jackpot', action: 'double' },
-  { kind: 'steal_25', icon: '🥷', name: 'Wichtel-Dieb', short: '−25', description: '25 Punkte vom Gegner gestohlen', tone: 'social', action: 'steal25' },
-  { kind: 'steal_50', icon: '🏴‍☠️', name: 'Großer Geschenke-Räuber', short: '−50', description: '50 Punkte vom Gegner gestohlen', tone: 'social', action: 'steal50' },
-  { kind: 'grinch_swap', icon: '👹', name: 'Der Grinch!', short: '⇄', description: 'Die Punktestände werden bei Rückstand getauscht', tone: 'grinch', action: 'swap' },
-  { kind: 'roulette_duel', icon: '🎰', name: 'Wichtel-Roulette', short: '50/50', description: 'Zufällig +60 oder −30 Punkte', tone: 'social', action: 'roulette' },
-  { kind: 'shield_angel', icon: '🛡️', name: 'Schutz-Engel', short: '×2', description: 'Zwei Schutzschilde erhalten', tone: 'good', action: 'shield' },
-  { kind: 'curse_wrong_hand', icon: '🧙', name: 'Knecht Ruprecht', short: 'Fluch', description: 'Der Gegner wirft seine nächste Aufnahme mit der falschen Hand', tone: 'curse', curse: 'wrong_hand' },
-  { kind: 'curse_two_darts', icon: '❄️', name: 'Schneesturm', short: '2 Darts', description: 'Der Gegner hat in seiner nächsten Aufnahme nur zwei Darts', tone: 'curse', curse: 'two_darts' },
-  { kind: 'curse_one_dart', icon: '🎰', name: 'Einarmiger Bandit', short: '1 Dart', description: 'Der Gegner hat in seiner nächsten Aufnahme nur einen Dart', tone: 'curse', curse: 'one_dart' },
-  { kind: 'curse_sitting', icon: '🪑', name: 'Opa Hoppenstedt', short: 'Sitzen', description: 'Der Gegner muss seine nächste Aufnahme im Sitzen werfen', tone: 'curse', curse: 'sitting' },
-  { kind: 'curse_skip_round', icon: '⛄', name: 'In der Schneewehe', short: 'Pause', description: 'Der Gegner muss seine nächste Aufnahme aussetzen', tone: 'curse', curse: 'skip_round' },
-  { kind: 'curse_spin_360', icon: '🌀', name: 'Glühwein-Drehwurm', short: '360°', description: 'Der Gegner muss sich vor jedem Dart einmal drehen', tone: 'curse', curse: 'spin_360' },
-  { kind: 'grinch_trap_30', icon: '🪤', name: 'Kleine Grinch-Falle', short: '−30', description: '30 Punkte Sofortabzug', tone: 'grinch', points: -30 },
-  { kind: 'grinch_trap_50', icon: '🧊', name: 'Eiszapfen-Schock', short: '−50', description: '50 Punkte Sofortabzug', tone: 'grinch', points: -50 },
-  { kind: 'niete_0', icon: '🍪', name: 'Verbrannte Plätzchen', short: 'Niete', description: 'Keine Punkte – trockene Niete', tone: 'niete' },
+  { kind: 'points_25', icon: '🍫', name: '+25 Punkte', short: '+25', description: '+25 Punkte', tone: 'good', points: 25 },
+  { kind: 'points_35', icon: '⭐', name: '+35 Punkte', short: '+35', description: '+35 Punkte', tone: 'good', points: 35 },
+  { kind: 'points_40', icon: '🥐', name: '+40 Punkte', short: '+40', description: '+40 Punkte', tone: 'good', points: 40 },
+  { kind: 'points_50', icon: '🎁', name: '+50 Punkte', short: '+50', description: '+50 Punkte', tone: 'good', points: 50 },
+  { kind: 'points_55', icon: '🧝', name: '+55 Punkte', short: '+55', description: '+55 Punkte', tone: 'good', points: 55 },
+  { kind: 'points_65', icon: '🍷', name: '+65 Punkte', short: '+65', description: '+65 Punkte', tone: 'jackpot', points: 65 },
+  { kind: 'points_75', icon: '🦌', name: '+75 Punkte', short: '+75', description: '+75 Punkte', tone: 'jackpot', points: 75 },
+  { kind: 'bell_bless_30', icon: '🔔', name: '+30 & Heilung', short: '+30', description: '+30 Punkte & Heilung', tone: 'good', points: 30, action: 'heal' },
+  { kind: 'bell_bless_45', icon: '🔔', name: '+45 & Heilung', short: '+45', description: '+45 Punkte & Heilung', tone: 'good', points: 45, action: 'heal' },
+  { kind: 'double_star', icon: '🌟', name: '×2 Punkte', short: '×2', description: '×2 nächste Punkte-Tür', tone: 'jackpot', action: 'double' },
+  { kind: 'steal_25', icon: '🥷', name: '−25 Punkte', short: '−25', description: '25 Punkte gestohlen', tone: 'social', action: 'steal25' },
+  { kind: 'steal_50', icon: '🌰', name: 'Verbrannte Mandeln', short: '−50', description: '50 Punkte gestohlen', tone: 'social', action: 'steal50' },
+  { kind: 'grinch_swap', icon: '💚', name: 'Der Grinch', short: '⇄', description: 'Punktestände getauscht', tone: 'grinch', action: 'swap' },
+  { kind: 'roulette_duel', icon: '🎰', name: '50/50', short: '50/50', description: '+60 oder −30 Punkte', tone: 'social', action: 'roulette' },
+  { kind: 'shield_angel', icon: '🛡️', name: '2× Schutzschild', short: '×2', description: 'Zwei Schutzschilde', tone: 'good', action: 'shield' },
+  { kind: 'curse_wrong_hand', icon: '🧙', name: 'Falsche Hand', short: 'Falsche Hand', description: 'Mit der falschen Hand werfen', tone: 'curse', curse: 'wrong_hand' },
+  { kind: 'curse_two_darts', icon: '❄️', name: 'Schneesturm', short: '2 Darts', description: 'Nur zwei Darts, der dritte Dart ist eingefroren', tone: 'curse', curse: 'two_darts' },
+  { kind: 'curse_one_dart', icon: '🎯', name: 'Nur 1 Dart', short: '1 Dart', description: 'Nur ein Dart in dieser Aufnahme', tone: 'curse', curse: 'one_dart' },
+  { kind: 'curse_sitting', icon: '🪑', name: 'Im Sitzen', short: 'Sitzen', description: 'Im Sitzen werfen', tone: 'curse', curse: 'sitting' },
+  { kind: 'curse_skip_round', icon: '⛄', name: 'Aussetzen', short: 'Pause', description: 'Diese Aufnahme aussetzen', tone: 'curse', curse: 'skip_round' },
+  { kind: 'curse_spin_360', icon: '🌀', name: '360° Drehung', short: '360°', description: 'Vor jedem Dart um 360° drehen', tone: 'curse', curse: 'spin_360' },
+  { kind: 'grinch_trap_30', icon: '🪤', name: '−30 Punkte', short: '−30', description: '−30 Punkte', tone: 'grinch', points: -30 },
+  { kind: 'grinch_trap_50', icon: '🧊', name: '−50 Punkte', short: '−50', description: '−50 Punkte', tone: 'grinch', points: -50 },
+  { kind: 'niete_0', icon: '🍪', name: 'Niete', short: 'Niete', description: '0 Punkte', tone: 'niete' },
 ];
 
 const targets: string[] = Array.from({ length: 24 }, (_, index) => {
   const number = index + 1;
   if (number === 6) return '6 + Bull';
   if (number <= 20) return `${number}`;
-  if (number === 21) return 'Doppel';
-  if (number === 22) return 'Triple';
-  if (number === 23) return 'Bull 25';
-  return '20 + 4 + Bull';
+  if (number === 21) return 'Triple 20';
+  if (number === 22) return 'Triple 19';
+  if (number === 23) return 'Triple 18';
+  return 'Doppel 12';
 });
 
-const comboParts: Record<number, { key: string; label: string }[]> = {
+const comboParts: Record<number, { key: string; label: string; badge: string }[]> = {
   6: [
-    { key: '6', label: 'Feld 6' },
-    { key: 'BULL', label: 'Bull 25 / 50' },
-  ],
-  24: [
-    { key: '20', label: 'Feld 20' },
-    { key: '4', label: 'Feld 4' },
-    { key: 'BULL', label: 'Bull 25 / 50' },
+    { key: '6', label: 'Feld 6', badge: '6' },
+    { key: 'BULL', label: 'Single Bull / Bullseye', badge: 'Bull' },
   ],
 };
 
@@ -237,7 +248,7 @@ function createV3Session(
     starter: mode === 'solo' ? 0 : starter,
     round: 1,
     turnDarts: [],
-    comboProgress: { 6: [], 24: [] },
+    comboProgress: { 6: [] },
     status: 'playing',
     lastBanner: null,
     sessionId,
@@ -261,6 +272,10 @@ function readSavedV3(): V3Session | null {
     ) {
       return {
         ...parsed,
+        doors: parsed.doors.map((door, idx) => ({
+          ...door,
+          target: targets[idx] || door.target,
+        })),
         turnDarts: Array.isArray(parsed.turnDarts) ? parsed.turnDarts : [],
       };
     }
@@ -404,11 +419,39 @@ function PlayerScore({
         )}
       </div>
       {(item.activeCurse || item.curseQueue.length > 0) && (
-        <div className="mini-curse">
-          {item.activeCurse ? curseLabels[item.activeCurse].icon : '⏳'}{' '}
-          {item.activeCurse
-            ? `${curseLabels[item.activeCurse].title} aktiv`
-            : `${item.curseQueue.length} Fluch${item.curseQueue.length > 1 ? 'e' : ''} in Warteschlange`}
+        <div
+          className={`mini-curse ${
+            item.activeCurse
+              ? item.activeCurse === 'two_darts' || item.activeCurse === 'skip_round'
+                ? 'is-active-big is-ice'
+                : 'is-active-big'
+              : ''
+          }`}
+        >
+          {item.activeCurse ? (
+            <>
+              <span className="mini-curse-icon">
+                <AdventsItemIcon
+                  curse={item.activeCurse}
+                  fallbackIcon={curseLabels[item.activeCurse].icon}
+                  size={compact ? 22 : 28}
+                />
+              </span>
+              <div className="mini-curse-copy">
+                <strong>Aktiv: {curseLabels[item.activeCurse].title}</strong>
+                {!compact && (
+                  <p>
+                    {curseLabels[item.activeCurse].title} trifft {item.name} in dieser Aufnahme:{' '}
+                    {curseLabels[item.activeCurse].instruction}
+                  </p>
+                )}
+              </div>
+            </>
+          ) : (
+            <span>
+              ⏳ {item.curseQueue.length} Fluch{item.curseQueue.length > 1 ? 'e' : ''} in Warteschlange
+            </span>
+          )}
         </div>
       )}
     </article>
@@ -418,7 +461,6 @@ function PlayerScore({
 function DoorButton({
   door,
   progress,
-  inspect,
   onOpen,
   disabled,
   tv = false,
@@ -426,7 +468,6 @@ function DoorButton({
 }: {
   door: V3Door;
   progress: string[];
-  inspect: boolean;
   onOpen: () => void;
   disabled: boolean;
   tv?: boolean;
@@ -439,36 +480,49 @@ function DoorButton({
     <button
       type="button"
       className={`game-door ${opened ? `opened p${door.openedBy! + 1} tone-${door.reward.tone}` : ''} ${
-        inspect && !opened && !isLocked ? 'inspected' : ''
-      } ${isCombo ? 'combo-door' : ''} ${isLocked ? 'locked-door' : ''} ${tv ? 'tv-door' : ''}`}
+        isCombo ? 'combo-door' : ''
+      } ${isLocked ? 'locked-door' : ''} ${tv ? 'tv-door' : ''}`}
       onClick={onOpen}
       disabled={disabled || opened || isLocked}
       aria-label={
         opened
-          ? `Tür ${door.number}: ${door.reward.name}`
+          ? `Tür ${door.number}: ${door.reward.short}`
           : isLocked
           ? `Tür ${door.number} gesperrt: ${lockLabel}`
           : `Tür ${door.number}, Ziel ${door.target}`
       }
     >
       <span className="door-content">
-        <i>{door.reward.icon}</i>
+        <i>
+          <AdventsItemIcon
+            kind={door.reward.kind}
+            fallbackIcon={door.reward.icon}
+            size={tv ? 40 : 36}
+          />
+        </i>
         <b>{door.reward.short}</b>
-        <small>{opened ? `P${door.openedBy! + 1}` : inspect ? door.reward.name : ''}</small>
+        <small>{opened ? `P${door.openedBy! + 1}` : ''}</small>
       </span>
       <span className="wood-door">
         <b>{door.number}</b>
-        <small>{door.target}</small>
+        {!isCombo && <small>{door.target}</small>}
         <i />
         {isLocked ? (
           <span className="lock-pill">🔒 {lockLabel}</span>
         ) : (
-          isCombo &&
-          progress.length > 0 && (
-            <span className="combo-dots">
-              {comboParts[door.number].map((part) => (
-                <em className={progress.includes(part.key) ? 'done' : ''} key={part.key} />
-              ))}
+          isCombo && (
+            <span className="combo-pills" aria-label="Fortschritt Kombi-Tür">
+              {comboParts[door.number].map((part) => {
+                const isHit = progress.some((p) => p.toUpperCase() === part.key.toUpperCase());
+                return (
+                  <span
+                    key={part.key}
+                    className={`combo-pill ${isHit ? 'is-done' : 'is-open'}`}
+                  >
+                    {isHit ? `✓ ${part.badge}` : part.badge}
+                  </span>
+                );
+              })}
             </span>
           )
         )}
@@ -520,11 +574,9 @@ export default function AdventskalenderClient({
     );
   });
 
-  const [view, setView] = useState<'tablet' | 'tv'>('tablet');
   const [soundEnabled, setSoundEnabled] = useState<boolean>(true);
   const [savedGame, setSavedGame] = useState<V3Session | null>(null);
   const [setupOpen, setSetupOpen] = useState<boolean>(true);
-  const [inspect, setInspect] = useState<boolean>(false);
   const [comboDoor, setComboDoor] = useState<number | null>(null);
   const [history, setHistory] = useState<V3Session[]>([]);
 
@@ -753,13 +805,6 @@ export default function AdventskalenderClient({
   const active = session.players[session.activePlayer];
   const activeMaxDarts = getMaxDartsForCurse(active.activeCurse);
   const remainingDarts = Math.max(0, activeMaxDarts - session.turnDarts.length);
-  const missingDoor24Prereqs = DOOR_24_PREREQS.filter(
-    (num) => session.doors[num - 1]?.openedBy === undefined
-  );
-  const isDoor24Locked = missingDoor24Prereqs.length > 0;
-  const door24LockLabel = isDoor24Locked
-    ? `Erst ${missingDoor24Prereqs.join(' · ')}`
-    : undefined;
   const openedCount = session.doors.filter((door) => door.openedBy !== undefined).length;
   const boardLabel = activeBoard === 'personal' ? 'Persönlicher TV' : `Board ${activeBoard}`;
 
@@ -938,29 +983,29 @@ export default function AdventskalenderClient({
         tone: selected.reward.tone,
       },
     ];
-    next.lastReveal = {
-      door: number,
-      reward: selected.reward,
-      player: next.activePlayer,
-      resolvedText: applied.text,
-    };
+    next.lastReveal = undefined;
     next.lastBanner = {
       id: Date.now(),
       doorNumber: number,
       tone: selected.reward.tone,
       icon: selected.reward.icon,
-      headline: `Tür ${number}: ${selected.reward.name}`,
+      headline: `Tür ${number}: ${selected.reward.short}`,
       subline: applied.text,
       actorPlayer: (next.activePlayer + 1) as 1 | 2,
     };
 
     playSound(selected.reward.tone);
-    setSession(finalizeIfComplete(next));
+    const finalized = finalizeIfComplete(next);
+    const maxDarts = getMaxDartsForCurse(finalized.players[finalized.activePlayer].activeCurse);
+    setSession(
+      finalized.status === 'playing' && finalized.turnDarts.length >= maxDarts
+        ? advanceTurn(finalized)
+        : finalized
+    );
   };
 
   const openDoor = (number: AdventsDoorNumber) => {
-    if (session.status !== 'playing' || session.lastReveal || remainingDarts <= 0) return;
-    if (number === 24 && isDoor24Locked) return;
+    if (session.status !== 'playing' || remainingDarts <= 0) return;
     if (comboParts[number]) {
       setComboDoor(number);
       return;
@@ -1092,19 +1137,6 @@ export default function AdventskalenderClient({
     );
   };
 
-  const closeReveal = () => {
-    setSession((current) => {
-      if (current.status !== 'playing') {
-        return { ...current, lastReveal: undefined };
-      }
-      const maxDarts = getMaxDartsForCurse(current.players[current.activePlayer].activeCurse);
-      if (current.turnDarts.length >= maxDarts) {
-        return advanceTurn({ ...current, lastReveal: undefined });
-      }
-      return { ...current, lastReveal: undefined };
-    });
-  };
-
   const undo = () => {
     const previous = history.at(-1);
     if (!previous) return;
@@ -1132,7 +1164,6 @@ export default function AdventskalenderClient({
     } catch {}
     setSession(createV3Session(setupMode, starter, [resolvedP1, resolvedP2], newSessionId));
     setHistory([]);
-    setInspect(false);
     setComboDoor(null);
     setSetupOpen(false);
     setSavedGame(null);
@@ -1176,73 +1207,37 @@ export default function AdventskalenderClient({
 
   return (
     <main
-      className={`ak-v3-shell view-${view}`}
+      className="ak-v3-shell view-tablet"
       style={{ '--hall-image': "url('/images/adventskalender-hall.png')" } as React.CSSProperties}
     >
-      <header className="app-header">
-        <div className="event-brand">
-          <Link href="/special" className="ak-back-link">
-            <ArrowLeft className="w-3.5 h-3.5" />
-            Zurück
-          </Link>
-          <span>DFA</span>
-          <b>Darts Fun Arena</b>
-        </div>
-
-        <div className="game-title">
-          <small>{boardLabel}</small>
-          <strong>Der verflixte Adventskalender</strong>
-        </div>
-
-        <div className="header-actions">
-          <label className="monitor-select">
-            Monitor
-            <select
-              value={activeBoard}
-              onChange={(event) => handleSelectBoard(event.target.value)}
-            >
-              {[1, 2, 3, 4, 5].map((num) => (
-                <option key={num} value={String(num)}>
-                  Board {num}
-                </option>
-              ))}
-              <option value="personal">Persönlicher TV</option>
-            </select>
-          </label>
-
-          <div className="view-switch">
+      <div className="max-w-[1440px] mx-auto px-3 sm:px-6 pt-3 sm:pt-4 relative z-20">
+        <SpecialGameHeader
+          title="Der verflixte Adventskalender"
+          activeBoard={activeBoard}
+          onSelectBoard={handleSelectBoard}
+          allowPersonalOption
+          currentUser={currentUser}
+          backHref={`/special?board=${activeBoard}`}
+          statusChips={[`${openedCount}/24 offen`]}
+          rightExtra={
             <button
               type="button"
-              className={view === 'tablet' ? 'selected' : ''}
-              onClick={() => setView('tablet')}
+              className="sgh-icon-btn"
+              onClick={() => setSoundEnabled((v) => !v)}
+              aria-label={soundEnabled ? 'Ton ausschalten' : 'Ton einschalten'}
+              title={soundEnabled ? 'Ton an' : 'Ton aus'}
             >
-              Tablet
+              {soundEnabled ? (
+                <Volume2 className="w-4 h-4 text-emerald-400" />
+              ) : (
+                <VolumeX className="w-4 h-4 text-slate-400" />
+              )}
             </button>
-            <button
-              type="button"
-              className={view === 'tv' ? 'selected' : ''}
-              onClick={() => setView('tv')}
-            >
-              TV
-            </button>
-          </div>
+          }
+        />
+      </div>
 
-          <button
-            type="button"
-            className={`ak-sound-btn ${soundEnabled ? '' : 'muted'}`}
-            onClick={() => setSoundEnabled((v) => !v)}
-            aria-label={soundEnabled ? 'Ton ausschalten' : 'Ton einschalten'}
-            title={soundEnabled ? 'Ton an' : 'Ton aus'}
-          >
-            {soundEnabled ? <Volume2 className="w-4 h-4" /> : <VolumeX className="w-4 h-4" />}
-          </button>
-
-          <span>{openedCount} / 24 offen</span>
-        </div>
-      </header>
-
-      {view === 'tablet' ? (
-        <div className="tablet-cockpit">
+      <div className="tablet-cockpit">
           <section className={`tablet-scoreboard ${session.mode === 'solo' ? 'solo' : ''}`}>
             <PlayerScore
               player={session.players[0]}
@@ -1266,41 +1261,24 @@ export default function AdventskalenderClient({
 
           {active.activeCurse && (
             <section className={`penalty-takeover curse-${active.activeCurse}`}>
-              <span>{curseLabels[active.activeCurse].icon}</span>
+              <span>
+                <AdventsItemIcon
+                  curse={active.activeCurse}
+                  fallbackIcon={curseLabels[active.activeCurse].icon}
+                  size={48}
+                />
+              </span>
               <div>
-                <small>Aktive Strafe für {active.name}</small>
-                <strong>{curseLabels[active.activeCurse].title}</strong>
-                <p>{curseLabels[active.activeCurse].instruction}</p>
+                <small>Aktiv für {active.name}</small>
+                <strong>Aktiv: {curseLabels[active.activeCurse].title}</strong>
+                <p>
+                  {curseLabels[active.activeCurse].title} trifft {active.name} in dieser Aufnahme:{' '}
+                  {curseLabels[active.activeCurse].instruction}
+                </p>
               </div>
               <b>!</b>
             </section>
           )}
-
-          <section className="turn-objective">
-            <div>
-              <small>Aktiver Werfer</small>
-              <strong>{active.name}</strong>
-            </div>
-            <div>
-              <small>Aufgabe</small>
-              <strong>
-                {active.activeCurse === 'skip_round'
-                  ? '0 Darts · Aussetzen'
-                  : `Dart ${Math.min(session.turnDarts.length + 1, activeMaxDarts)} von ${activeMaxDarts}`}
-              </strong>
-            </div>
-            <div>
-              <small>Ziel</small>
-              <strong>Bis zu {activeMaxDarts} Türen treffen</strong>
-            </div>
-            <button
-              type="button"
-              className={inspect ? 'active' : ''}
-              onClick={() => setInspect((value) => !value)}
-            >
-              👁 {inspect ? 'Inhalte verbergen' : 'Alle Inhalte aufdecken'}
-            </button>
-          </section>
 
           {active.activeCurse !== 'skip_round' && (
             <section className="turn-tracker" aria-label="Aktuelle 3-Dart-Aufnahme">
@@ -1363,7 +1341,7 @@ export default function AdventskalenderClient({
                   <h1>Welches Tür-Ziel wurde getroffen?</h1>
                 </div>
                 <p>
-                  Pro Aufnahme 3 Darts (bis zu 3 Türen). Tür 24 öffnet sich erst nach Tür 4, 6 &amp; 20.
+                  Tür 6: 6 + Bull · Tür 21: T20 · Tür 22: T19 · Tür 23: T18 · Tür 24: D12
                 </p>
               </div>
               <div className="door-grid tablet-grid">
@@ -1372,10 +1350,8 @@ export default function AdventskalenderClient({
                     key={door.number}
                     door={door}
                     progress={session.comboProgress[door.number] || []}
-                    inspect={inspect}
                     onOpen={() => openDoor(door.number)}
                     disabled={session.status !== 'playing' || remainingDarts <= 0}
-                    lockLabel={door.number === 24 ? door24LockLabel : undefined}
                   />
                 ))}
               </div>
@@ -1410,96 +1386,7 @@ export default function AdventskalenderClient({
               ⏭ Aufnahme beenden
             </button>
           </nav>
-        </div>
-      ) : (
-        <div className={`tv-stage ${session.mode === 'solo' ? 'solo' : ''}`}>
-          <PlayerScore
-            player={session.players[0]}
-            index={0}
-            active={session.activePlayer === 0}
-          />
-          <section className="tv-calendar">
-            <div className="tv-title">
-              <small>
-                Runde {session.round} · {openedCount} von 24 geöffnet
-              </small>
-              <h1>
-                Der verflixte
-                <br />
-                <em>Adventskalender</em>
-              </h1>
-            </div>
-            {active.activeCurse && (
-              <div className="tv-curse">
-                <span>{curseLabels[active.activeCurse].icon}</span>
-                <b>
-                  {active.name}: {curseLabels[active.activeCurse].instruction}
-                </b>
-              </div>
-            )}
-            <div className="tv-cabinet">
-              <div className="door-grid">
-                {session.doors.map((door) => (
-                  <DoorButton
-                    key={door.number}
-                    door={door}
-                    progress={session.comboProgress[door.number] || []}
-                    inspect={false}
-                    onOpen={() => {}}
-                    disabled
-                    tv
-                    lockLabel={door.number === 24 ? door24LockLabel : undefined}
-                  />
-                ))}
-              </div>
-            </div>
-            <div className="tv-throws">
-              <span>{active.name} ist am Wurf</span>
-              {session.turnDarts.length > 0 ? (
-                <span>
-                  Aufnahme:{' '}
-                  {session.turnDarts
-                    .map((d, i) => `D${i + 1}: ${d.label}`)
-                    .join(' · ')}
-                  {remainingDarts > 0 ? ` · Noch ${remainingDarts} Dart(s)` : ''}
-                </span>
-              ) : (
-                <span>
-                  {session.message ||
-                    `Bis zu ${activeMaxDarts} Darts (bis zu ${activeMaxDarts} Türen)`}
-                </span>
-              )}
-            </div>
-          </section>
-          {session.mode === 'duel' && (
-            <PlayerScore
-              player={session.players[1]}
-              index={1}
-              active={session.activePlayer === 1}
-            />
-          )}
-        </div>
-      )}
-
-      {session.lastReveal && (
-        <div className={`reveal-overlay tone-${session.lastReveal.reward.tone}`} role="dialog" aria-modal="true">
-          <div className="reveal-card">
-            <span className="reveal-kicker">
-              Türchen {session.lastReveal.door} · {session.players[session.lastReveal.player].name}
-            </span>
-            <div className="reward-icon">{session.lastReveal.reward.icon}</div>
-            <h2>{session.lastReveal.reward.name}</h2>
-            <p>{session.lastReveal.resolvedText}</p>
-            <button type="button" onClick={closeReveal}>
-              {session.status !== 'playing'
-                ? 'Ergebnis ansehen'
-                : remainingDarts > 0
-                ? `Weiter · Noch ${remainingDarts} ${remainingDarts === 1 ? 'Dart' : 'Darts'}`
-                : 'An nächsten Spieler übergeben'}
-            </button>
-          </div>
-        </div>
-      )}
+      </div>
 
       {comboDoor && (
         <div className="combo-overlay" role="dialog" aria-modal="true">
