@@ -32,23 +32,21 @@ const SCOPES: { id: string; label: string; isGlobal?: boolean }[] = [
 
 const BUILTIN_PRESETS = [
   {
+    url: '/herbstmeister-monitor.webp',
+    name: 'Herbstmeister-Grafik',
+    desc: 'Vollbild-Vereinsgrafik (BBDV 2. Kreisklasse 7) für den Wartebildschirm.',
+  },
+  {
     url: '/images/arena-stage-emerald-gold.jpg',
-    name: 'Standard-Arena (Emerald Gold)',
-    desc: 'Das gewohnte Standard-Hintergrundbild der Lions Arena.',
+    name: 'Lions Arena (Emerald Gold)',
+    desc: 'Stimmungsvoller Arena-Hintergrund für den Standby-Modus.',
   },
   {
     url: '/images/training-arena-stage.webp',
     name: 'Training Arena Stage',
-    desc: 'Alternativer dunkler Arena-Hintergrund für das Standard-Cockpit.',
-  },
-  {
-    url: '/herbstmeister-monitor.webp',
-    name: 'Herbstmeister-Grafik',
-    desc: 'Vollbild-Vereinsgrafik (BBDV 2. Kreisklasse 7).',
+    desc: 'Dunkler Arena-Hintergrund für den Wartebildschirm.',
   },
 ];
-
-const DEFAULT_STAGE_PREVIEW = '/images/arena-stage-emerald-gold.jpg';
 
 /**
  * Skaliert ein hochgeladenes Bild im Browser auf maximal 1920x1080 (Full-HD)
@@ -298,9 +296,9 @@ export default function LiveMonitorAdminClient({
             <span className="text-slate-600">·</span>
             <span className="r3-pill r3-pill-gold">ADMIN · LIVE-MONITOR</span>
           </div>
-          <h1>Live-Monitor Hintergründe</h1>
+          <h1>Live-Monitor Wartebildschirm</h1>
           <p>
-            Steuere das Hintergrundbild des Standard-Board-Cockpits &amp; Standby-Screens global für alle TV-Monitore oder individuell pro Board (1–5). Änderungen greifen automatisch innerhalb weniger Sekunden auf den Fire TV Sticks.
+            Steuere das Hintergrundbild für den <strong>„Warte auf Spielbeginn“</strong>-Bildschirm (Standby) global für alle TV-Monitore oder individuell pro Board (1–5). Alle Spiel-Hintergründe bleiben unverändert fest verankert.
           </p>
         </div>
 
@@ -382,7 +380,7 @@ export default function LiveMonitorAdminClient({
                 2. Aktive Vorschau · {selectedScope === 'global' ? 'Global' : `Board ${selectedScope}`}
               </h2>
               <p className="text-xs text-slate-400 mt-0.5">
-                Status: <strong className="text-emerald-300">{activeInfo.badge}</strong> · Gilt für Standard-Cockpits &amp; Standby
+                Status: <strong className="text-emerald-300">{activeInfo.badge}</strong> · Gilt ausschließlich für „Warte auf Spielbeginn“ (Standby)
               </p>
             </div>
 
@@ -420,21 +418,36 @@ export default function LiveMonitorAdminClient({
           </div>
 
           <div className="relative aspect-video w-full rounded-2xl overflow-hidden border border-white/15 bg-[#040711] shadow-inner">
-            <img
-              src={activeInfo.url || DEFAULT_STAGE_PREVIEW}
-              alt="Aktives Monitor-Hintergrundbild"
-              className="w-full h-full object-cover"
-            />
+            {activeInfo.url ? (
+              <img
+                src={activeInfo.url}
+                alt="Aktives Standby-Hintergrundbild"
+                className="w-full h-full object-cover"
+              />
+            ) : (
+              <div className="w-full h-full flex flex-col items-center justify-center p-6 text-center bg-[radial-gradient(ellipse_at_center,rgba(6,182,212,0.16),#040711_70%)]">
+                <img
+                  src="/logo.png"
+                  alt="Lions Weyhausen Standard-Wartescreen"
+                  className="h-28 sm:h-36 object-contain drop-shadow-[0_0_30px_rgba(6,182,212,0.55)]"
+                />
+                <div className="mt-3 text-xs sm:text-sm font-mono font-black tracking-widest text-cyan-300">
+                  {selectedScope === 'global'
+                    ? 'Warte auf Spielbeginn am Board...'
+                    : `Warte auf Spielbeginn am Board ${selectedScope}...`}
+                </div>
+              </div>
+            )}
             <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-black/35 pointer-events-none" />
             <div className="absolute top-3 left-3 px-3 py-1 rounded-full bg-black/70 border border-emerald-400/50 text-xs font-mono font-bold text-emerald-300">
-              {selectedScope === 'global' ? 'ALLE BOARDS (16:9)' : `BOARD ${selectedScope} (16:9)`}
+              {selectedScope === 'global' ? 'ALLE BOARDS · STANDBY' : `BOARD ${selectedScope} · STANDBY`}
             </div>
             <div className="absolute bottom-3 left-3 right-3 flex items-center justify-between text-xs text-slate-200">
               <span className="font-semibold drop-shadow">
-                {activeInfo.url ? 'Benutzerdefiniertes Bild aktiv' : 'Standard Lions-Design aktiv'}
+                {activeInfo.url ? 'Eigenes Standby-Bild aktiv' : 'Standard Lions-Wartebildschirm aktiv'}
               </span>
               <span className="font-mono text-[11px] text-slate-300">
-                Trainingsspiele (Fußball, Scoring-Leiter, …) bleiben unverändert
+                Alle Spiel-Hintergründe bleiben unverändert
               </span>
             </div>
           </div>

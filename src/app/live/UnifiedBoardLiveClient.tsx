@@ -551,7 +551,6 @@ export default function UnifiedBoardLiveClient({ initialBoardId = '1' }: Unified
         currentTime={currentTime}
         isFullscreen={isFullscreen}
         onToggleFullscreen={toggleFullscreen}
-        stageImageSrc={customBackgroundUrl || undefined}
       />
     );
   }
@@ -580,7 +579,6 @@ export default function UnifiedBoardLiveClient({ initialBoardId = '1' }: Unified
         currentTime={currentTime}
         isFullscreen={isFullscreen}
         onToggleFullscreen={toggleFullscreen}
-        stageImageSrc={customBackgroundUrl || undefined}
       />
     );
   }
@@ -646,7 +644,6 @@ export default function UnifiedBoardLiveClient({ initialBoardId = '1' }: Unified
         currentTime={currentTime}
         isFullscreen={isFullscreen}
         onToggleFullscreen={toggleFullscreen}
-        stageImageSrc={customBackgroundUrl || undefined}
       />
     );
   }
@@ -722,7 +719,6 @@ export default function UnifiedBoardLiveClient({ initialBoardId = '1' }: Unified
         currentTime={currentTime}
         isFullscreen={isFullscreen}
         onToggleFullscreen={toggleFullscreen}
-        stageImageSrc={customBackgroundUrl || undefined}
       />
     );
   }
