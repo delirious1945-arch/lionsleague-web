@@ -213,108 +213,62 @@ export default function AnalyticsClient({
   }, [players, matrixTeamFilter, getPlayerAnalytics]);
 
   return (
-    <div className="space-y-6 animate-fadeIn py-2 max-w-7xl mx-auto">
-      {/* Top Breadcrumb & Version 2.0 Badge */}
-      <div className="flex items-center justify-between text-xs pb-1">
-        <div className="flex items-center gap-2">
-          <Link
-            href="/?mode=ranking"
-            className="inline-flex items-center gap-1.5 text-slate-300 hover:text-cyan-400 bg-slate-900/80 hover:bg-slate-800 border border-white/10 px-3 py-1.5 rounded-xl transition-all font-bold text-xs shadow-sm"
-          >
-            <span>←</span> Zurück zum Dashboard
-          </Link>
-          <Link
-            href="/"
-            className="inline-flex items-center gap-1 text-slate-400 hover:text-slate-200 text-xs font-semibold px-2 py-1 transition-colors"
-          >
-            <span>🔄</span> Hauptmenü
-          </Link>
-        </div>
-        <span className="text-[10px] font-black bg-cyan-500/15 text-cyan-300 border border-cyan-400/30 px-2 py-0.5 rounded font-mono">
-          VERSION 2.0
-        </span>
-      </div>
-
-      {/* Header Banner */}
-      <div className="relative overflow-hidden bg-gradient-to-r from-[#071329] via-[#091b38] to-[#050e1f] border border-cyan-500/40 rounded-2xl p-6 shadow-xl shadow-cyan-500/10 flex flex-col md:flex-row md:items-center justify-between gap-4">
+    <div className="space-y-6 animate-fadeIn">
+      {/* Page Title (Ranking System 3.0) */}
+      <section className="r3-page-title !mb-2">
         <div>
-          <div className="flex items-center gap-2 mb-1">
-            <span className="text-2xl">🎯</span>
-            <h1 className="text-2xl md:text-3xl font-black text-white tracking-tight">
-              DART ANALYTICS ENGINE (DAE)
-            </h1>
-          </div>
-          <p className="text-cyan-400 text-xs md:text-sm font-semibold">
-            Deterministische Steel-Dart Leistungsdiagnostik • Einzelanalyse & Head-to-Head Duell
+          <span className="r3-pill r3-pill-cyan">DAE 3.0 · LEISTUNGSDIAGNOSTIK</span>
+          <h1>Dart Analytics Engine</h1>
+          <p>
+            Deterministische Steel-Dart Leistungsdiagnostik · Einzelanalyse, Head-to-Head, Matrix &amp; What-If-Prognose.
           </p>
         </div>
 
-        <div className="flex items-center gap-3">
-          <span className="bg-cyan-500/15 border border-cyan-400 text-cyan-300 font-extrabold text-xs px-3.5 py-1.5 rounded-lg shadow-sm shadow-cyan-400/20">
-            🟢 ENGINE V2.0
-          </span>
-
-          <form method="GET" action="/analytics">
-            <select
-              name="season"
-              defaultValue={selectedSeason}
-              onChange={(e) => e.target.form?.submit()}
-              className="bg-slate-900 border border-white/15 text-white text-xs font-bold rounded-lg px-3 py-1.5 focus:outline-none focus:border-cyan-400"
-            >
-              {availableSeasons.map((s) => (
-                <option key={s} value={s}>
-                  {s}
-                </option>
-              ))}
-            </select>
-          </form>
+        <div className="r3-live-status">
+          <span className="r3-live-dot" />
+          <div>
+            <small className="block text-[9px] font-bold tracking-[1.1px] uppercase text-[#6e7e94] r3-font-display">
+              ANALYSE-ENGINE
+            </small>
+            <strong className="block text-xs font-bold text-[#e6eef6] mt-0.5">
+              DAE V3.0 · Saison {selectedSeason}
+            </strong>
+          </div>
         </div>
-      </div>
+      </section>
 
       {/* Haupt-Tabs */}
-      <div className="flex border-b border-white/10 gap-2 pb-1 overflow-x-auto">
+      <div className="r3-tabs">
         <button
+          type="button"
           onClick={() => setActiveTab('single')}
-          className={`flex items-center gap-2 px-5 py-2.5 rounded-xl font-extrabold text-sm transition-all whitespace-nowrap ${
-            activeTab === 'single'
-              ? 'bg-cyan-500/20 text-cyan-300 border border-cyan-400/50 shadow-lg shadow-cyan-500/10'
-              : 'text-slate-400 hover:text-white hover:bg-white/5'
-          }`}
+          className={`r3-tab-btn ${activeTab === 'single' ? 'active' : ''}`}
         >
-          <span>👤</span> Einzelspieler-Analyse
+          <span>Einzelanalyse</span>
         </button>
 
         <button
+          type="button"
           onClick={() => setActiveTab('h2h')}
-          className={`flex items-center gap-2 px-5 py-2.5 rounded-xl font-extrabold text-sm transition-all whitespace-nowrap ${
-            activeTab === 'h2h'
-              ? 'bg-amber-500/20 text-amber-300 border border-amber-400/50 shadow-lg shadow-amber-500/10'
-              : 'text-slate-400 hover:text-white hover:bg-white/5'
-          }`}
+          className={`r3-tab-btn ${activeTab === 'h2h' ? 'active-gold' : ''}`}
         >
-          <span>⚔️</span> Spieler-Vergleich (Head-to-Head)
+          <span>H2H Vergleich</span>
         </button>
 
         <button
+          type="button"
           onClick={() => setActiveTab('matrix')}
-          className={`flex items-center gap-2 px-5 py-2.5 rounded-xl font-extrabold text-sm transition-all whitespace-nowrap ${
-            activeTab === 'matrix'
-              ? 'bg-purple-500/20 text-purple-300 border border-purple-400/50 shadow-lg shadow-purple-500/10'
-              : 'text-slate-400 hover:text-white hover:bg-white/5'
-          }`}
+          className={`r3-tab-btn ${activeTab === 'matrix' ? 'active' : ''}`}
         >
-          <span>📊</span> DAE-Matrix (Alle Spieler)
+          <span>DAE-Matrix</span>
         </button>
 
         <button
+          type="button"
           onClick={() => setActiveTab('whatif')}
-          className={`flex items-center gap-2 px-5 py-2.5 rounded-xl font-extrabold text-sm transition-all whitespace-nowrap ${
-            activeTab === 'whatif'
-              ? 'bg-gradient-to-r from-purple-500/30 to-pink-500/30 text-purple-200 border border-purple-400/60 shadow-lg shadow-purple-500/20'
-              : 'text-slate-400 hover:text-white hover:bg-white/5'
-          }`}
+          className={`r3-tab-btn ${activeTab === 'whatif' ? 'active' : ''}`}
         >
-          <span>🔮</span> What-if-Prognose
+          <span>What-If</span>
         </button>
       </div>
 
@@ -324,7 +278,7 @@ export default function AnalyticsClient({
       {activeTab === 'single' && (
         <div className="space-y-6">
           {/* Spieler-Auswahl Leiste */}
-          <div className="bg-[#0b162c] border border-cyan-500/30 rounded-2xl p-4 flex flex-col md:flex-row items-center justify-between gap-4 shadow-lg">
+          <div className="r3-card p-5 flex flex-col md:flex-row items-center justify-between gap-4">
             <div className="flex items-center gap-4 w-full md:w-auto">
               {currentPlayer && (
                 <PlayerAvatar
@@ -403,7 +357,7 @@ export default function AnalyticsClient({
           {/* COCKPIT 2: KERN-VISUALISIERUNG (Skill-Radar + Chronologischer Leg-Trend) */}
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
             {/* LINKS: Radar Chart (Herzstück!) */}
-            <div className="lg:col-span-5 bg-gradient-to-b from-[#091630] to-[#050c1e] border border-cyan-500/30 rounded-2xl p-6 shadow-xl flex flex-col items-center justify-between">
+            <div className="lg:col-span-5 r3-card p-6 flex flex-col items-center justify-between">
               <div className="w-full flex items-center justify-between border-b border-white/10 pb-3 mb-2">
                 <div>
                   <h3 className="text-base font-black text-white flex items-center gap-2">
@@ -471,14 +425,14 @@ export default function AnalyticsClient({
             <button
               type="button"
               onClick={toggleAllDeepDives}
-              className="px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 border border-cyan-500/35 text-cyan-300 text-xs font-extrabold transition-all self-start sm:self-auto"
+              className="r3-btn-secondary self-start sm:self-auto"
             >
               {allDeepDivesOpen ? '▲ Alle Deep-Dives einklappen' : '▼ Alle Deep-Dives ausklappen'}
             </button>
           </div>
 
           {/* DEEP-DIVE 1: EMPIRISCHE DOPPEL-DNA & 4 TRAININGSMODULE */}
-          <div className="bg-[#071022] border border-amber-400/30 rounded-2xl overflow-hidden shadow-lg">
+          <div className="r3-card">
             <button
               type="button"
               onClick={() => toggleDeepDive('doubles')}
@@ -795,7 +749,7 @@ export default function AnalyticsClient({
           </div>
 
           {/* DEEP-DIVE 2: VISIT-DIAGNOSTIK (KPIs, START, PHASEN, DARTS-TO-WIN & ANATOMIE) */}
-          <div className="bg-[#071022] border border-cyan-500/25 rounded-2xl overflow-hidden shadow-lg">
+          <div className="r3-card">
             <button
               type="button"
               onClick={() => toggleDeepDive('visits')}
@@ -981,7 +935,7 @@ export default function AnalyticsClient({
 
           {/* DEEP-DIVE 3: DAE 2.0 PSYCHOLOGIE & SCOUTING PROFIL (Exklusiv für Admin/Captains) */}
           {isAdmin && (
-            <div className="bg-[#071022] border border-cyan-500/35 rounded-2xl overflow-hidden shadow-lg">
+            <div className="r3-card">
               <button
                 type="button"
                 onClick={() => toggleDeepDive('mental')}
@@ -993,7 +947,7 @@ export default function AnalyticsClient({
                   </span>
                   <div>
                     <div className="text-sm font-black text-white flex flex-wrap items-center gap-2">
-                      <span>🧠 DAE 2.0 Kapitäns- &amp; Mental-Analyse (Noten-Zeugnis &amp; Aufstellung)</span>
+                      <span>🧠 DAE 3.0 Kapitäns- &amp; Mental-Analyse (Noten-Zeugnis &amp; Aufstellung)</span>
                       <span className="text-[10px] font-black bg-rose-500/20 text-rose-300 border border-rose-500/40 px-2 py-0.5 rounded font-mono">
                         🔒 ADMIN
                       </span>
@@ -1482,7 +1436,7 @@ export default function AnalyticsClient({
           {/* Spieler-Auswahl Head-to-Head */}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             {/* Spieler 1 */}
-            <div className="bg-[#0b162c] border border-cyan-400/40 rounded-2xl p-4 flex items-center gap-4">
+            <div className="r3-card p-4 flex items-center gap-4">
               <PlayerAvatar
                 name={h2hAna1.playerName}
                 size={54}
@@ -1507,7 +1461,7 @@ export default function AnalyticsClient({
             </div>
 
             {/* Spieler 2 */}
-            <div className="bg-[#0b162c] border border-amber-400/40 rounded-2xl p-4 flex items-center gap-4">
+            <div className="r3-card p-4 flex items-center gap-4">
               <PlayerAvatar
                 name={h2hAna2.playerName}
                 size={54}
@@ -1535,7 +1489,7 @@ export default function AnalyticsClient({
           {/* Doppel-Radar Chart & Kennzahlen-Vergleich */}
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
             {/* Doppel-Radar */}
-            <div className="lg:col-span-6 bg-gradient-to-b from-[#091630] to-[#050c1e] border border-white/10 rounded-2xl p-6 shadow-xl flex flex-col items-center justify-between">
+            <div className="lg:col-span-6 r3-card p-6 flex flex-col items-center justify-between">
               <div className="w-full border-b border-white/10 pb-3 mb-2 text-center">
                 <h3 className="text-base font-black text-white flex items-center justify-center gap-2">
                   <span>⚔️</span> Head-to-Head Skill-Radar
@@ -1713,7 +1667,7 @@ export default function AnalyticsClient({
       {activeTab === 'matrix' && (
         <div className="space-y-4">
           {/* Team Filter */}
-          <div className="flex items-center justify-between bg-[#0b162c] border border-purple-500/30 rounded-2xl p-4">
+          <div className="r3-card p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div>
               <h3 className="text-sm font-extrabold text-white flex items-center gap-2">
                 <span>📊</span> DAE Gesamtrangliste & Leistungsmatrix
@@ -1741,8 +1695,8 @@ export default function AnalyticsClient({
           </div>
 
           {/* Matrix Tabelle */}
-          <div className="overflow-x-auto rounded-2xl border border-white/10 bg-[#070e20] shadow-xl">
-            <table className="w-full text-left border-collapse text-xs">
+          <div className="r3-card p-5 r3-table-wrap">
+            <table className="r3-table min-w-[780px]">
               <thead>
                 <tr className="bg-slate-900/80 text-slate-400 uppercase text-[10px] font-black border-b border-white/10">
                   <th className="py-3 px-4">#</th>

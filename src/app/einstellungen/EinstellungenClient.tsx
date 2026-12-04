@@ -118,33 +118,22 @@ export default function EinstellungenClient({ isAdmin = false }: EinstellungenCl
   };
 
   return (
-    <div className="max-w-2xl mx-auto py-6 sm:py-12 px-3 sm:px-6 space-y-8 animate-fadeIn select-none">
-      {/* Oben nur die Möglichkeit, zurück zur Startseite zu gehen */}
-      <div>
-        <Link
-          href="/"
-          data-ui-id="SETTINGS.NAV.BACK_BTN"
-          className="inline-flex items-center gap-2 px-4 py-2.5 rounded-2xl bg-slate-900/90 hover:bg-slate-800 text-slate-300 hover:text-white border border-white/10 text-sm font-bold transition-all shadow-md cursor-pointer"
-        >
-          <ArrowLeft className="w-4 h-4 text-cyan-400" />
-          <span>Zurück zur Startseite</span>
-        </Link>
-      </div>
-
-      {/* Titel */}
-      <div className="space-y-1" data-ui-id="SETTINGS.HEADER.TITLE">
-        <h1 className="text-3xl sm:text-4xl font-black text-white tracking-tight">
-          Einstellungen
-        </h1>
-        <p className="text-sm text-slate-400">
-          Persönliche Anzeigeoptionen für dieses Gerät
-        </p>
-      </div>
+    <div className="max-w-4xl space-y-6 animate-fadeIn select-none">
+      {/* Page Title (Ranking System 3.0) */}
+      <section className="r3-page-title !mb-2" data-ui-id="SETTINGS.HEADER.TITLE">
+        <div>
+          <span className="r3-pill r3-pill-cyan">SYSTEM · GERÄTE &amp; DARSTELLUNG</span>
+          <h1>Einstellungen</h1>
+          <p>
+            Darstellung für den Trainingsbereich, Geräte-Links für Fire TV &amp; Tablets sowie Admin-Steuerung.
+          </p>
+        </div>
+      </section>
 
       {/* Klarschriftspalte mit Schieberegler für Hellmodus / Dunkelmodus */}
       <div
         data-ui-id="SETTINGS.THEME.CARD"
-        className="bg-slate-900/90 border border-white/10 rounded-3xl p-6 sm:p-8 shadow-2xl backdrop-blur-xl space-y-6"
+        className="r3-card p-6 sm:p-7 space-y-5"
       >
         <div className="flex items-center justify-between gap-4">
           <div className="space-y-1 pr-2">
@@ -160,8 +149,8 @@ export default function EinstellungenClient({ isAdmin = false }: EinstellungenCl
             </div>
             <p className="text-xs sm:text-sm text-slate-400 leading-relaxed">
               {mounted && isLightMode
-                ? 'Hellmodus ist aktiv (heller Bildschirmhintergrund).'
-                : 'Dunkelmodus ist aktiv (standardmäßiger dunkler Bildschirmhintergrund).'}
+                ? 'Hellmodus für den Trainingsbereich ist aktiv (Ranking-System 3.0 bleibt im Dark Glassmorphism).'
+                : 'Dunkelmodus ist aktiv (standardmäßiges dunkles Erscheinungsbild).'}
             </p>
           </div>
 
@@ -208,7 +197,7 @@ export default function EinstellungenClient({ isAdmin = false }: EinstellungenCl
       {/* 2. Geräte-Links für Fire TV Sticks & Vereinsheim-Tablets */}
       <div
         data-ui-id="SETTINGS.DEVICE_LINKS.CARD"
-        className="bg-slate-900/90 border border-cyan-500/30 rounded-3xl p-6 sm:p-8 shadow-2xl backdrop-blur-xl space-y-6"
+        className="r3-card p-6 sm:p-7 space-y-5"
       >
         <div className="flex items-center justify-between gap-4 flex-wrap">
           <div className="space-y-1">

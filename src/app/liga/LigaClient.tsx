@@ -1,161 +1,138 @@
 'use client';
 
 import React, { useState } from 'react';
-import Link from 'next/link';
+import { ExternalLink, Trophy, BarChart3, Star } from 'lucide-react';
 
 export default function LigaClient() {
   const [activeTab, setActiveTab] = useState<'A-Team' | 'B-Team'>('A-Team');
 
+  const isATeam = activeTab === 'A-Team';
+  const eventId = isATeam ? '1343' : '1347';
+  const staffel = isATeam ? '2. Kreisklasse Staffel 07' : '2. Kreisklasse Staffel 11';
+  const teamLabel = isATeam ? 'Lions Weyhausen A' : 'Lions Weyhausen B';
+
   return (
     <div className="space-y-6 animate-fadeIn">
-      {/* Top Breadcrumb & Version 2.0 Badge */}
-      <div className="flex items-center justify-between text-xs pb-1">
-        <div className="flex items-center gap-2">
-          <Link
-            href="/?mode=ranking"
-            className="inline-flex items-center gap-1.5 text-slate-300 hover:text-cyan-400 bg-slate-900/80 hover:bg-slate-800 border border-white/10 px-3 py-1.5 rounded-xl transition-all font-bold text-xs shadow-sm"
-          >
-            <span>←</span> Zurück zum Dashboard
-          </Link>
-          <Link
-            href="/"
-            className="inline-flex items-center gap-1 text-slate-400 hover:text-slate-200 text-xs font-semibold px-2 py-1 transition-colors"
-          >
-            <span>🔄</span> Hauptmenü
-          </Link>
+      {/* Page Title */}
+      <section className="r3-page-title !mb-2">
+        <div>
+          <span className="r3-pill r3-pill-cyan">BBDV · 3K DARTS PORTAL</span>
+          <h1>Liga-Tabellen &amp; Staffeln</h1>
+          <p>
+            Offizielle Tabellen, Statistiken und Bestleistungen der 2. Kreisklasse Staffel 07 (A-Team) und Staffel 11 (B-Team).
+          </p>
         </div>
-        <span className="text-[10px] font-black bg-cyan-500/15 text-cyan-300 border border-cyan-400/30 px-2 py-0.5 rounded font-mono">
-          VERSION 2.0
-        </span>
-      </div>
+      </section>
 
-      {/* Title */}
-      <div className="pb-4 border-b border-white/10">
-
-        <h1 className="text-3xl font-extrabold text-white flex items-center gap-3">
-          <span>🏆</span> Liga-Tabellen & Staffeln
-        </h1>
-        <p className="text-slate-400 text-sm mt-1">
-          Offizielle Tabellen der 2. Kreisklasse Staffel 07 (A-Team) und Staffel 11 (B-Team).
-        </p>
-      </div>
-
-      {/* Tabs */}
-      <div className="flex gap-3 border-b border-white/10 pb-4">
+      {/* Team Tabs */}
+      <div className="r3-tabs">
         <button
+          type="button"
           onClick={() => setActiveTab('A-Team')}
-          className={`px-5 py-2.5 rounded-xl font-bold text-sm transition-all flex items-center gap-2 ${
-            activeTab === 'A-Team'
-              ? 'bg-cyan-500/20 text-cyan-300 border border-cyan-400/50 shadow-lg shadow-cyan-500/20'
-              : 'bg-white/5 text-slate-400 hover:text-white hover:bg-white/10 border border-transparent'
-          }`}
+          className={`r3-tab-btn ${activeTab === 'A-Team' ? 'active' : ''}`}
         >
           <span>🦁</span> A-Team (Staffel 07)
         </button>
 
         <button
+          type="button"
           onClick={() => setActiveTab('B-Team')}
-          className={`px-5 py-2.5 rounded-xl font-bold text-sm transition-all flex items-center gap-2 ${
-            activeTab === 'B-Team'
-              ? 'bg-blue-500/20 text-blue-300 border border-blue-400/50 shadow-lg shadow-blue-500/20'
-              : 'bg-white/5 text-slate-400 hover:text-white hover:bg-white/10 border border-transparent'
-          }`}
+          className={`r3-tab-btn ${activeTab === 'B-Team' ? 'active-gold' : ''}`}
         >
           <span>🐯</span> B-Team (Staffel 11)
         </button>
       </div>
 
-      {activeTab === 'A-Team' && (
-        <div className="bg-gradient-to-b from-[#0a1836] to-[#060e20] border-2 border-cyan-500/50 rounded-2xl p-8 text-center space-y-6 shadow-2xl shadow-cyan-500/10">
+      {/* Main Portal Card */}
+      <section className="r3-card p-6 sm:p-8 space-y-6">
+        <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4 border-b border-[rgba(164,187,215,0.12)] pb-5">
           <div>
-            <span className="inline-block px-3 py-1 rounded-full text-xs font-bold bg-cyan-500/20 text-cyan-300 border border-cyan-500/40 mb-3">
-              2. Kreisklasse Staffel 07
+            <span className={`r3-pill ${isATeam ? 'r3-pill-cyan' : 'r3-pill-gold'}`}>
+              {staffel}
             </span>
-            <h2 className="text-2xl md:text-3xl font-extrabold text-white">
-              🦁 Lions Weyhausen A (Staffel 07)
+            <h2 className="r3-font-display text-2xl sm:text-3xl font-extrabold text-white mt-3">
+              {isATeam ? '🦁' : '🐯'} {teamLabel}
             </h2>
-            <p className="text-slate-400 text-sm mt-2 max-w-xl mx-auto">
-              Offizielle Tabellen, Statistiken und Bestleistungen aus dem <strong>3K Darts Portal</strong>.
-              Wähle die gewünschte Ansicht im Verbandsportal:
+            <p className="text-sm text-[#8794a7] mt-1.5 max-w-2xl">
+              Offizielle Tabellen, Spielpläne, Averages und Bestleistungen direkt im{' '}
+              <strong className="text-[#eef4fa]">3K Darts Verbandsportal</strong>.
             </p>
           </div>
-
-          <div className="flex flex-wrap justify-center gap-4 pt-4">
-            <a
-              href="https://portal.3k-darts.com/frontend/events/10/event/1343/table"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 bg-gradient-to-r from-cyan-400 to-cyan-600 hover:from-cyan-300 hover:to-cyan-500 text-slate-950 font-black px-6 py-3.5 rounded-xl text-sm transition-all shadow-lg shadow-cyan-500/30 hover:scale-[1.02]"
-            >
-              <span>📊</span> Tabelle öffnen
-            </a>
-
-            <a
-              href="https://portal.3k-darts.com/frontend/events/10/event/1343/statistics/statistics"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 bg-cyan-500/15 hover:bg-cyan-500/25 border border-cyan-400/60 text-cyan-300 font-bold px-6 py-3.5 rounded-xl text-sm transition-all hover:scale-[1.02]"
-            >
-              <span>🎯</span> Rangliste & Averages
-            </a>
-
-            <a
-              href="https://portal.3k-darts.com/frontend/events/10/event/1343/performances"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 bg-amber-500/15 hover:bg-amber-500/25 border border-amber-400/60 text-amber-300 font-bold px-6 py-3.5 rounded-xl text-sm transition-all hover:scale-[1.02]"
-            >
-              <span>⭐</span> Bestleistungen & Specials
-            </a>
-          </div>
+          <span className="r3-pill r3-pill-green self-start">OFFIZIELLES PORTAL</span>
         </div>
-      )}
 
-      {activeTab === 'B-Team' && (
-        <div className="bg-gradient-to-b from-[#091734] to-[#050d1e] border-2 border-blue-500/50 rounded-2xl p-8 text-center space-y-6 shadow-2xl shadow-blue-500/10">
-          <div>
-            <span className="inline-block px-3 py-1 rounded-full text-xs font-bold bg-blue-500/20 text-blue-300 border border-blue-500/40 mb-3">
-              2. Kreisklasse Staffel 11
-            </span>
-            <h2 className="text-2xl md:text-3xl font-extrabold text-white">
-              🐯 Lions Weyhausen B (Staffel 11)
-            </h2>
-            <p className="text-slate-400 text-sm mt-2 max-w-xl mx-auto">
-              Offizielle Tabellen, Statistiken und Bestleistungen aus dem <strong>3K Darts Portal</strong>.
-              Wähle die gewünschte Ansicht im Verbandsportal:
-            </p>
-          </div>
+        {/* 3 Direkt-Karten zum 3K Portal */}
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <a
+            href={`https://portal.3k-darts.com/frontend/events/10/event/${eventId}/table`}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="r3-metric-card r3-metric-accent flex flex-col justify-between gap-4 group no-underline"
+          >
+            <div className="flex items-start justify-between gap-3">
+              <div className="r3-metric-icon">
+                <Trophy className="w-4 h-4" />
+              </div>
+              <ExternalLink className="w-4 h-4 text-[#47d2f3] opacity-70 group-hover:opacity-100 transition-opacity" />
+            </div>
+            <div>
+              <span className="r3-eyebrow">VERBANDSTABELLE</span>
+              <strong className="block r3-font-display text-lg font-extrabold text-white mt-1 group-hover:text-[#47d2f3] transition-colors">
+                Tabelle öffnen
+              </strong>
+              <small className="block text-xs text-[#8794a7] mt-1">
+                Aktuelle Platzierungen, Punkte &amp; Leg-Differenz
+              </small>
+            </div>
+          </a>
 
-          <div className="flex flex-wrap justify-center gap-4 pt-4">
-            <a
-              href="https://portal.3k-darts.com/frontend/events/10/event/1347/table"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 bg-gradient-to-r from-blue-500 to-indigo-600 hover:from-blue-400 hover:to-indigo-500 text-white font-black px-6 py-3.5 rounded-xl text-sm transition-all shadow-lg shadow-blue-500/30 hover:scale-[1.02]"
-            >
-              <span>📊</span> Tabelle öffnen
-            </a>
+          <a
+            href={`https://portal.3k-darts.com/frontend/events/10/event/${eventId}/statistics/statistics`}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="r3-metric-card flex flex-col justify-between gap-4 group no-underline"
+          >
+            <div className="flex items-start justify-between gap-3">
+              <div className="r3-metric-icon">
+                <BarChart3 className="w-4 h-4" />
+              </div>
+              <ExternalLink className="w-4 h-4 text-[#8794a7] group-hover:text-[#47d2f3] transition-colors" />
+            </div>
+            <div>
+              <span className="r3-eyebrow">STAFFEL-STATISTIKEN</span>
+              <strong className="block r3-font-display text-lg font-extrabold text-white mt-1 group-hover:text-[#47d2f3] transition-colors">
+                Rangliste &amp; Averages
+              </strong>
+              <small className="block text-xs text-[#8794a7] mt-1">
+                Spieler-Rankings und 3-Dart-Schnitt der Staffel
+              </small>
+            </div>
+          </a>
 
-            <a
-              href="https://portal.3k-darts.com/frontend/events/10/event/1347/statistics/statistics"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 bg-blue-500/15 hover:bg-blue-500/25 border border-blue-400/60 text-blue-300 font-bold px-6 py-3.5 rounded-xl text-sm transition-all hover:scale-[1.02]"
-            >
-              <span>🎯</span> Rangliste & Averages
-            </a>
-
-            <a
-              href="https://portal.3k-darts.com/frontend/events/10/event/1347/performances"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 bg-amber-500/15 hover:bg-amber-500/25 border border-amber-400/60 text-amber-300 font-bold px-6 py-3.5 rounded-xl text-sm transition-all hover:scale-[1.02]"
-            >
-              <span>⭐</span> Bestleistungen & Specials
-            </a>
-          </div>
+          <a
+            href={`https://portal.3k-darts.com/frontend/events/10/event/${eventId}/performances`}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="r3-metric-card flex flex-col justify-between gap-4 group no-underline"
+          >
+            <div className="flex items-start justify-between gap-3">
+              <div className="r3-metric-icon gold">
+                <Star className="w-4 h-4" />
+              </div>
+              <ExternalLink className="w-4 h-4 text-[#8794a7] group-hover:text-[#f5b74f] transition-colors" />
+            </div>
+            <div>
+              <span className="r3-eyebrow">HIGHLIGHTS</span>
+              <strong className="block r3-font-display text-lg font-extrabold text-white mt-1 group-hover:text-[#f5b74f] transition-colors">
+                Bestleistungen &amp; Specials
+              </strong>
+              <small className="block text-xs text-[#8794a7] mt-1">
+                180er, High Finishes und Short Games im Überblick
+              </small>
+            </div>
+          </a>
         </div>
-      )}
+      </section>
     </div>
   );
 }

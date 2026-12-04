@@ -1,10 +1,10 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import { Geist, Geist_Mono, DM_Sans, Manrope } from "next/font/google";
 import { cookies } from "next/headers";
 import { Suspense } from "react";
 import "./globals.css";
-import Header from "@/components/Header";
-import Footer from "@/components/Footer";
+import "./ranking-v3.css";
+import RankingShell from "@/components/RankingShell";
 import LandingPage from "@/components/LandingPage";
 import { getAvailableSeasons } from "@/lib/data";
 import { UserSession, parseUserSession } from "@/lib/session";
@@ -17,6 +17,18 @@ const geistSans = Geist({
 const geistMono = Geist_Mono({
   variable: "--font-geist-mono",
   subsets: ["latin"],
+});
+
+const dmSans = DM_Sans({
+  variable: "--font-dm-sans",
+  subsets: ["latin"],
+  weight: ["400", "500", "600", "700"],
+});
+
+const manrope = Manrope({
+  variable: "--font-manrope",
+  subsets: ["latin"],
+  weight: ["500", "600", "700", "800"],
 });
 
 export const metadata: Metadata = {
@@ -56,7 +68,7 @@ export default async function RootLayout({
   return (
     <html
       lang="de"
-      className={`${geistSans.variable} ${geistMono.variable} h-full antialiased ${isLight ? "theme-light" : ""}`}
+      className={`${geistSans.variable} ${geistMono.variable} ${dmSans.variable} ${manrope.variable} h-full antialiased ${isLight ? "theme-light" : ""}`}
       data-theme={isLight ? "light" : "dark"}
     >
       <head>
@@ -85,15 +97,11 @@ export default async function RootLayout({
         {!isAuthenticated ? (
           <LandingPage />
         ) : (
-          <div className="min-h-screen flex flex-col w-full max-w-[100vw] overflow-x-hidden">
-            <Suspense fallback={<div className="h-16 bg-slate-950/80" />}>
-              <Header user={user} seasons={seasons} />
-            </Suspense>
-            <main className="flex-1 max-w-[1600px] w-full mx-auto px-2 sm:px-6 py-3 sm:py-4 overflow-x-hidden">
+          <Suspense fallback={<div className="min-h-screen bg-[#080c14]" />}>
+            <RankingShell user={user} seasons={seasons}>
               {children}
-            </main>
-            <Footer />
-          </div>
+            </RankingShell>
+          </Suspense>
         )}
       </body>
     </html>

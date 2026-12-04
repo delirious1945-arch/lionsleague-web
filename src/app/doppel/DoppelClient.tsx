@@ -326,84 +326,47 @@ export default function DoppelClient({
 
   return (
     <div className="space-y-6 animate-fadeIn">
-      {/* Top Breadcrumb & Version 2.0 Badge */}
-      <div className="flex items-center justify-between text-xs pb-1">
-        <div className="flex items-center gap-2">
-          <Link
-            href="/?mode=ranking"
-            className="inline-flex items-center gap-1.5 text-slate-300 hover:text-cyan-400 bg-slate-900/80 hover:bg-slate-800 border border-white/10 px-3 py-1.5 rounded-xl transition-all font-bold text-xs shadow-sm"
-          >
-            <span>←</span> Zurück zum Dashboard
-          </Link>
-          <Link
-            href="/"
-            className="inline-flex items-center gap-1 text-slate-400 hover:text-slate-200 text-xs font-semibold px-2 py-1 transition-colors"
-          >
-            <span>🔄</span> Hauptmenü
-          </Link>
-        </div>
-        <span className="text-[10px] font-black bg-cyan-500/15 text-cyan-300 border border-cyan-400/30 px-2 py-0.5 rounded font-mono">
-          VERSION 2.0
-        </span>
-      </div>
-
-      {/* Page Header & Season Filter */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-4 border-b border-white/10">
+      {/* Page Title */}
+      <section className="r3-page-title !mb-2">
         <div>
-          <h1 className="text-3xl font-extrabold text-white flex items-center gap-3">
-            <span>🤝</span> Doppel-Analyse & Spielwertung
-          </h1>
-          <p className="text-slate-400 text-sm mt-1">
-            Einzelspiel-Wertung, Paar-Synergie und 100%-Einzelwerfer-Tracking für alle Lions-Doppelpartien.
+          <span className="r3-pill r3-pill-cyan">
+            TEAMWORK · SAISON {selectedSeason}
+          </span>
+          <h1>Doppel-Analyse</h1>
+          <p>
+            Paarungen, Synergien und individuelle 100%-Wurfleistung aller Lions-Doppelpartien.
           </p>
         </div>
-
-        <form method="GET" action="/doppel">
-          <label className="text-xs text-slate-400 block mb-1">📅 Saison</label>
-          <select
-            name="season"
-            defaultValue={selectedSeason}
-            onChange={(e) => e.target.form?.submit()}
-            className="bg-slate-900 border border-white/15 text-white text-sm rounded-lg px-3 py-2 focus:outline-none focus:border-cyan-400"
-          >
-            {availableSeasons.map((s) => (
-              <option key={s} value={s}>
-                {s}
-              </option>
-            ))}
-          </select>
-        </form>
-      </div>
+      </section>
 
       {/* Filter Bar */}
-      <div className="bg-[#0b1428] border border-white/10 rounded-2xl p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-        <div className="flex flex-wrap items-center gap-2">
-          <span className="text-xs font-bold text-slate-400 mr-1 uppercase tracking-wider">
-            Team:
-          </span>
-          {(['all', 'A-Team', 'B-Team'] as const).map((t) => (
-            <button
-              key={t}
-              onClick={() => setTeamFilter(t)}
-              className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
-                teamFilter === t
-                  ? 'bg-cyan-500/20 text-cyan-300 border border-cyan-400/50'
-                  : 'bg-white/5 text-slate-400 hover:text-white'
-              }`}
-            >
-              {t === 'all' ? 'Alle Teams' : t}
-            </button>
-          ))}
+      <div className="r3-card p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+        <div className="flex flex-wrap items-center gap-2.5">
+          <div className="r3-tabs">
+            {(['all', 'A-Team', 'B-Team'] as const).map((t) => (
+              <button
+                key={t}
+                type="button"
+                onClick={() => setTeamFilter(t)}
+                className={`r3-tab-btn !py-1.5 !px-3 ${
+                  teamFilter === t ? 'active' : ''
+                }`}
+              >
+                {t === 'all' ? 'Alle Teams' : t}
+              </button>
+            ))}
+          </div>
 
           {loggedInPlayerName && (
             <button
+              type="button"
               onClick={() =>
                 setPlayerFilter(isMyFilterActive ? 'all' : loggedInPlayerName)
               }
-              className={`ml-1 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer border ${
+              className={`h-[34px] inline-flex items-center gap-1.5 px-3 rounded-lg text-xs font-bold transition-all cursor-pointer border ${
                 isMyFilterActive
-                  ? 'bg-emerald-500/20 text-emerald-300 border-emerald-400/50'
-                  : 'bg-white/5 text-slate-300 hover:text-white border-white/10'
+                  ? 'bg-emerald-500/20 text-[#4fd39a] border-emerald-400/50'
+                  : 'bg-white/5 text-[#b5c2d1] hover:text-white border-[rgba(164,187,215,0.14)]'
               }`}
             >
               <UserCheck className="w-3.5 h-3.5" />
@@ -414,156 +377,137 @@ export default function DoppelClient({
 
         <div className="flex flex-wrap items-center gap-3">
           <button
+            type="button"
             onClick={() => setOnlyTracked((v) => !v)}
-            className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold border transition-all cursor-pointer ${
+            className={`h-[34px] inline-flex items-center gap-1.5 px-3 rounded-lg text-xs font-bold border transition-all cursor-pointer ${
               onlyTracked
-                ? 'bg-emerald-500/20 text-emerald-300 border-emerald-400/50'
-                : 'bg-white/5 text-slate-400 hover:text-white border-white/10'
+                ? 'bg-emerald-500/20 text-[#4fd39a] border-emerald-400/50'
+                : 'bg-white/5 text-[#8794a7] hover:text-white border-[rgba(164,187,215,0.14)]'
             }`}
           >
             <CheckCircle2 className="w-3.5 h-3.5" />
             <span>Nur 100%-Einzelwerfer</span>
           </button>
 
-          <div className="flex items-center gap-2">
-            <label
-              htmlFor="doppel-player-filter"
-              className="text-xs font-bold text-slate-400 whitespace-nowrap"
-            >
-              Spieler:
-            </label>
-            <select
-              id="doppel-player-filter"
-              value={playerFilter}
-              onChange={(e) => setPlayerFilter(e.target.value)}
-              className="bg-slate-900 border border-cyan-500/40 text-cyan-300 font-bold text-xs sm:text-sm rounded-xl px-3 py-1.5 focus:outline-none focus:ring-2 focus:ring-cyan-400/50 min-w-[180px]"
-            >
-              <option value="all" className="bg-slate-900 text-white">
-                Alle Spieler ({players.length})
+          <select
+            id="doppel-player-filter"
+            aria-label="Spieler filtern"
+            value={playerFilter}
+            onChange={(e) => setPlayerFilter(e.target.value)}
+            className="h-[34px] bg-[#0e1420] border border-[rgba(112,211,240,0.28)] text-[#eef6fc] font-bold text-xs rounded-lg px-3 focus:outline-none focus:border-[#47d2f3] min-w-[180px] cursor-pointer"
+          >
+            <option value="all" className="bg-[#0e1420] text-white">
+              Alle Spieler ({players.length})
+            </option>
+            {players.map((p) => (
+              <option key={p.id} value={p.name} className="bg-[#0e1420] text-white">
+                {p.name} ({p.team})
               </option>
-              {players.map((p) => (
-                <option key={p.id} value={p.name} className="bg-slate-900 text-white">
-                  {p.name} ({p.team})
-                </option>
-              ))}
-            </select>
-          </div>
+            ))}
+          </select>
         </div>
       </div>
 
       {/* 4 Hero KPI Cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      <section className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3.5">
         {/* KPI 1: Doppel-Bilanz */}
-        <div className="bg-[#0b1428] border border-cyan-500/30 rounded-2xl p-4 space-y-1">
-          <div className="flex items-center justify-between text-xs font-bold text-slate-400 uppercase tracking-wider">
-            <span>Doppel-Bilanz</span>
-            <Handshake className="w-4 h-4 text-cyan-400" />
+        <div className="r3-metric-card r3-metric-accent">
+          <div className="r3-metric-icon absolute right-3.5 top-3.5">
+            <Handshake className="w-4 h-4" />
           </div>
-          <div className="text-2xl font-black text-white">
-            {kpiStats.wins} / {kpiStats.total}{' '}
-            <span className="text-sm font-bold text-emerald-400">
-              ({kpiStats.winRatePct}%)
-            </span>
-          </div>
-          <div className="text-xs text-slate-400">
-            Legs: <strong className="text-slate-200">{kpiStats.legsWon}:{kpiStats.legsLost}</strong>
-          </div>
+          <span className="r3-eyebrow pr-10">DOPPEL-BILANZ</span>
+          <strong className="block r3-font-display text-2xl font-extrabold text-[#47d2f3] mt-3 mb-1 leading-none">
+            {kpiStats.wins} : {Math.max(0, kpiStats.total - kpiStats.wins)}
+          </strong>
+          <small className="block text-xs text-[#8794a7]">
+            {kpiStats.winRatePct} % Siegquote · Legs {kpiStats.legsWon}:{kpiStats.legsLost}
+          </small>
         </div>
 
         {/* KPI 2: Stärkstes Lions-Duo */}
-        <div className="bg-[#0b1428] border border-white/10 rounded-2xl p-4 space-y-1">
-          <div className="flex items-center justify-between text-xs font-bold text-slate-400 uppercase tracking-wider">
-            <span>Top-Duo (Wertung)</span>
-            <Users className="w-4 h-4 text-amber-400" />
+        <div className="r3-metric-card">
+          <div className="r3-metric-icon gold absolute right-3.5 top-3.5">
+            <Users className="w-4 h-4" />
           </div>
+          <span className="r3-eyebrow pr-10">STÄRKSTES DUO</span>
           {kpiStats.topPair ? (
             <>
-              <div className="text-base font-black text-amber-300 truncate">
-                {kpiStats.topPair.playerAName.split(' ')[0]} &{' '}
+              <strong className="block r3-font-display text-lg font-extrabold text-[#f5b74f] mt-3 mb-1 truncate leading-tight">
+                {kpiStats.topPair.playerAName.split(' ')[0]} &amp;{' '}
                 {kpiStats.topPair.playerBName.split(' ')[0]}
-              </div>
-              <div className="text-xs text-slate-300">
-                Ø Note <strong className="text-white">{kpiStats.topPair.avgPairRating.toFixed(2)}</strong> ·{' '}
-                {kpiStats.topPair.wins}/{kpiStats.topPair.games} Siege · Avg{' '}
+              </strong>
+              <small className="block text-xs text-[#8794a7] truncate">
+                Note <b className="text-white">{kpiStats.topPair.avgPairRating.toFixed(2)}</b> ·{' '}
+                {kpiStats.topPair.wins}/{kpiStats.topPair.games} S · Avg{' '}
                 {kpiStats.topPair.avgTotal.toFixed(1)}
-              </div>
+              </small>
             </>
           ) : (
-            <div className="text-sm text-slate-500 pt-1">Keine Paarung</div>
+            <small className="block text-xs text-[#66768c] mt-4">Keine Paarung</small>
           )}
         </div>
 
         {/* KPI 3: Stärkster Einzelwerfer (100%) */}
-        <div className="bg-[#0b1428] border border-white/10 rounded-2xl p-4 space-y-1">
-          <div className="flex items-center justify-between text-xs font-bold text-slate-400 uppercase tracking-wider">
-            <span>Top-Werfer (100%)</span>
-            <Award className="w-4 h-4 text-emerald-400" />
+        <div className="r3-metric-card">
+          <div className="r3-metric-icon green absolute right-3.5 top-3.5">
+            <Award className="w-4 h-4" />
           </div>
+          <span className="r3-eyebrow pr-10">TOP-EINZELWERFER (100%)</span>
           {kpiStats.topThrower ? (
             <>
-              <div className="text-base font-black text-emerald-300 truncate">
-                {kpiStats.topThrower.playerName}
-              </div>
-              <div className="text-xs text-slate-300">
-                Doppel-Avg{' '}
-                <strong className="text-white">
-                  {kpiStats.topThrower.trackedAvg?.toFixed(2)}
-                </strong>{' '}
-                · First-9{' '}
-                <strong className="text-cyan-300">
-                  {kpiStats.topThrower.trackedFirst9Avg?.toFixed(1) ?? '-'}
-                </strong>{' '}
-                · {kpiStats.topThrower.totalCheckouts} Checkouts
-              </div>
+              <strong className="block r3-font-display text-2xl font-extrabold text-white mt-3 mb-1 leading-none">
+                {kpiStats.topThrower.trackedAvg?.toFixed(1) ?? '—'}
+              </strong>
+              <small className="block text-xs text-[#8794a7] truncate">
+                {kpiStats.topThrower.playerName} · {kpiStats.topThrower.totalCheckouts} Checkouts
+              </small>
             </>
           ) : (
-            <div className="text-xs text-slate-500 pt-1">
+            <small className="block text-xs text-[#66768c] mt-4">
               Noch keine 100%-Spiele im Filter
-            </div>
+            </small>
           )}
         </div>
 
         {/* KPI 4: 100%-Software-Tracking */}
-        <div className="bg-[#0b1428] border border-white/10 rounded-2xl p-4 space-y-1">
-          <div className="flex items-center justify-between text-xs font-bold text-slate-400 uppercase tracking-wider">
-            <span>100%-Einzelwerfer</span>
-            <Target className="w-4 h-4 text-cyan-400" />
+        <div className="r3-metric-card">
+          <div className="r3-metric-icon absolute right-3.5 top-3.5">
+            <Target className="w-4 h-4" />
           </div>
-          <div className="text-2xl font-black text-cyan-300">
-            {kpiStats.trackedCount} / {kpiStats.total}{' '}
-            <span className="text-sm font-bold text-slate-400">
-              ({kpiStats.trackedPct}%)
-            </span>
-          </div>
-          <div className="text-xs text-slate-400">
-            Spiele mit exakter Werfer-Zuordnung
-          </div>
+          <span className="r3-eyebrow pr-10">TRACKING-QUOTE</span>
+          <strong className="block r3-font-display text-2xl font-extrabold text-white mt-3 mb-1 leading-none">
+            {kpiStats.trackedPct}%
+          </strong>
+          <small className="block text-xs text-[#8794a7]">
+            {kpiStats.trackedCount} / {kpiStats.total} Spiele mit 100%-Zuordnung
+          </small>
         </div>
-      </div>
+      </section>
 
-      {/* Erklär- & Vorschlags-Banner: Lions Doppel-Wertungssystem */}
-      <div className="bg-gradient-to-r from-[#0d1b36] via-[#0b152b] to-[#081022] border border-cyan-500/30 rounded-2xl p-4">
+      {/* Erklär-Banner: Lions Doppel-Wertungssystem */}
+      <div className="r3-card p-4">
         <button
+          type="button"
           onClick={() => setShowScoringConcept((v) => !v)}
           className="w-full flex items-center justify-between gap-3 text-left cursor-pointer"
         >
-          <div className="flex items-center gap-2.5">
-            <span className="p-1.5 rounded-lg bg-cyan-500/20 text-cyan-300 border border-cyan-400/30">
+          <div className="flex items-center gap-3">
+            <div className="r3-metric-icon">
               <Sparkles className="w-4 h-4" />
-            </span>
+            </div>
             <div>
-              <h2 className="text-sm font-extrabold text-white flex flex-wrap items-center gap-2">
-                <span>Vorschlag: Lions Doppel-Wertungssystem (vom Einzel-Ranking getrennt)</span>
-                <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
-                  ✓ Kein Einfluss auf Einzel-Rangliste
+              <h2 className="r3-font-display text-sm font-extrabold text-white flex flex-wrap items-center gap-2">
+                <span>Lions Doppel-Wertungssystem (vom Einzel-Ranking getrennt)</span>
+                <span className="r3-pill r3-pill-green">
+                  Kein Einfluss auf Einzel-Rangliste
                 </span>
               </h2>
-              <p className="text-xs text-slate-400 mt-0.5">
+              <p className="text-xs text-[#8794a7] mt-0.5">
                 Faire Bewertung jedes Doppelspiels auf Paar-Ebene + individueller Werfer-Index bei 2K-Software-Spielen.
               </p>
             </div>
           </div>
-          <span className="text-slate-400 shrink-0">
+          <span className="text-[#8794a7] shrink-0">
             {showScoringConcept ? (
               <ChevronUp className="w-4 h-4" />
             ) : (
@@ -573,34 +517,34 @@ export default function DoppelClient({
         </button>
 
         {showScoringConcept && (
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-3 mt-4 pt-3 border-t border-white/10 text-xs text-slate-300">
-            <div className="rounded-xl bg-white/5 border border-white/10 p-3 space-y-1">
-              <div className="font-extrabold text-cyan-300 flex items-center gap-1.5">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-3 mt-4 pt-3.5 border-t border-[rgba(164,187,215,0.12)] text-xs text-[#cbd5e1]">
+            <div className="rounded-xl bg-black/20 border border-white/10 p-3.5 space-y-1">
+              <div className="font-extrabold text-[#47d2f3] flex items-center gap-1.5">
                 <BarChart3 className="w-3.5 h-3.5" /> 1. Paar-Match-Note (0–7+ Pkt)
               </div>
-              <p className="text-slate-400 leading-relaxed">
-                Nutzt exakt den Lions-Schlüssel (50% Sieg, 20% Paar-Avg, 15% First-9 & 18D, 15% Scores/Leg + 0,5 Pkt je Doppel-Special) – vergleichbar über Alt- und Neu-Software.
+              <p className="text-[#8794a7] leading-relaxed">
+                Nutzt exakt den Lions-Schlüssel (50% Sieg, 20% Paar-Avg, 15% First-9 &amp; 18D, 15% Scores/Leg + 0,5 Pkt je Doppel-Special) – vergleichbar über Alt- und Neu-Software.
               </p>
             </div>
-            <div className="rounded-xl bg-white/5 border border-white/10 p-3 space-y-1">
-              <div className="font-extrabold text-emerald-300 flex items-center gap-1.5">
+            <div className="rounded-xl bg-black/20 border border-white/10 p-3.5 space-y-1">
+              <div className="font-extrabold text-[#4fd39a] flex items-center gap-1.5">
                 <Target className="w-3.5 h-3.5" /> 2. Individueller Werfer-Index
               </div>
-              <p className="text-slate-400 leading-relaxed">
+              <p className="text-[#8794a7] leading-relaxed">
                 Bei 100%-Zuordnung zählen dein eigener 3-Dart-Avg, First-9, auf Doppel-Aufnahmen normierte High Scores und{' '}
-                <strong className="text-emerald-300">+0,15 Closer-Bonus</strong> pro eigenem Doppel-Checkout.
+                <strong className="text-[#4fd39a]">+0,15 Closer-Bonus</strong> pro eigenem Doppel-Checkout.
               </p>
             </div>
-            <div className="rounded-xl bg-white/5 border border-white/10 p-3 space-y-1">
-              <div className="font-extrabold text-amber-300 flex items-center gap-1.5">
-                <Info className="w-3.5 h-3.5" /> 3. Rollen & Paar-Synergie
+            <div className="rounded-xl bg-black/20 border border-white/10 p-3.5 space-y-1">
+              <div className="font-extrabold text-[#f5b74f] flex items-center gap-1.5">
+                <Info className="w-3.5 h-3.5" /> 3. Rollen &amp; Paar-Synergie
               </div>
-              <p className="text-slate-400 leading-relaxed">
+              <p className="text-[#8794a7] leading-relaxed">
                 Jedes 100%-Spiel erkennt automatisch{' '}
                 <strong className="text-white">⚡ Scoring-Leader</strong>,{' '}
-                <strong className="text-emerald-300">🎯 Closer</strong> sowie Duos ({' '}
+                <strong className="text-[#4fd39a]">🎯 Closer</strong> sowie Duos (
                 <em>High-Power Duo</em>, <em>Ausgeglichenes Duo</em>,{' '}
-                <em>Zugpferd & Partner</em>).
+                <em>Zugpferd &amp; Partner</em>).
               </p>
             </div>
           </div>
@@ -608,48 +552,36 @@ export default function DoppelClient({
       </div>
 
       {/* Main View Switcher Tabs */}
-      <div className="flex flex-wrap gap-2 border-b border-white/10 pb-3">
+      <div className="r3-tabs">
         <button
+          type="button"
           onClick={() => setActiveTab('matches')}
-          className={`px-4 py-2 rounded-xl text-xs sm:text-sm font-extrabold transition-all flex items-center gap-2 cursor-pointer ${
-            activeTab === 'matches'
-              ? 'bg-cyan-500/20 text-cyan-300 border border-cyan-400/50 shadow-lg shadow-cyan-500/15'
-              : 'bg-white/5 text-slate-400 hover:text-white border border-transparent'
-          }`}
+          className={`r3-tab-btn ${activeTab === 'matches' ? 'active' : ''}`}
         >
-          <span>🔍</span>
-          <span>Einzelspiel-Analyse & Wertung</span>
-          <span className="px-2 py-0.5 rounded-full text-[11px] bg-white/10 text-white">
+          <span>Matches</span>
+          <span className="r3-pill r3-pill-muted !py-0.5 !px-1.5">
             {filteredMatches.length}
           </span>
         </button>
 
         <button
+          type="button"
           onClick={() => setActiveTab('throwers')}
-          className={`px-4 py-2 rounded-xl text-xs sm:text-sm font-extrabold transition-all flex items-center gap-2 cursor-pointer ${
-            activeTab === 'throwers'
-              ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-400/50 shadow-lg shadow-emerald-500/15'
-              : 'bg-white/5 text-slate-400 hover:text-white border border-transparent'
-          }`}
+          className={`r3-tab-btn ${activeTab === 'throwers' ? 'active' : ''}`}
         >
-          <span>🏹</span>
-          <span>Einzelwerfer-Rangliste (100%)</span>
-          <span className="px-2 py-0.5 rounded-full text-[11px] bg-white/10 text-white">
+          <span>Einzelwerfer (100%)</span>
+          <span className="r3-pill r3-pill-muted !py-0.5 !px-1.5">
             {filteredThrowers.length}
           </span>
         </button>
 
         <button
+          type="button"
           onClick={() => setActiveTab('pairs')}
-          className={`px-4 py-2 rounded-xl text-xs sm:text-sm font-extrabold transition-all flex items-center gap-2 cursor-pointer ${
-            activeTab === 'pairs'
-              ? 'bg-amber-500/20 text-amber-300 border border-amber-400/50 shadow-lg shadow-amber-500/15'
-              : 'bg-white/5 text-slate-400 hover:text-white border border-transparent'
-          }`}
+          className={`r3-tab-btn ${activeTab === 'pairs' ? 'active-gold' : ''}`}
         >
-          <span>🤝</span>
-          <span>Paarungs-Synergie & Duo-Bilanz</span>
-          <span className="px-2 py-0.5 rounded-full text-[11px] bg-white/10 text-white">
+          <span>Paarungen</span>
+          <span className="r3-pill r3-pill-muted !py-0.5 !px-1.5">
             {filteredPairs.length}
           </span>
         </button>
@@ -659,7 +591,7 @@ export default function DoppelClient({
       {activeTab === 'matches' && (
         <div className="space-y-3">
           {filteredMatches.length === 0 ? (
-            <div className="bg-white/5 border border-white/10 rounded-2xl p-8 text-center text-slate-400">
+            <div className="r3-card p-8 text-center text-[#8794a7] text-sm">
               Keine Doppelpartien für die aktuelle Filterauswahl gefunden.
             </div>
           ) : (
@@ -668,11 +600,7 @@ export default function DoppelClient({
               return (
                 <div
                   key={m.id}
-                  className={`rounded-2xl border transition-all bg-[#081022] ${
-                    m.hasIndividualStats
-                      ? 'border-cyan-500/35 shadow-lg shadow-cyan-950/15'
-                      : 'border-white/10'
-                  }`}
+                  className="r3-card"
                 >
                   {/* Summary Row */}
                   <div className="p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
@@ -839,29 +767,30 @@ export default function DoppelClient({
           </div>
 
           {filteredThrowers.length === 0 ? (
-            <div className="bg-white/5 border border-white/10 rounded-2xl p-8 text-center text-slate-400">
+            <div className="r3-card p-8 text-center text-[#8794a7] text-sm">
               Keine Einzelwerfer-Daten für den gewählten Filter vorhanden.
             </div>
           ) : (
-            <div className="overflow-x-auto rounded-2xl border border-white/10 bg-[#081022]">
-              <table className="w-full text-left border-collapse text-sm">
-                <thead>
-                  <tr className="bg-white/5 border-b border-white/10 text-xs font-bold text-cyan-400">
-                    <th className="p-3">#</th>
-                    <th className="p-3">Spieler</th>
-                    <th className="p-3 text-center">Team</th>
-                    <th className="p-3 text-center">Doppel (100% / Ges.)</th>
-                    <th className="p-3 text-right">Darts (100%)</th>
-                    <th className="p-3 text-right">Doppel-Avg (100%)</th>
-                    <th className="p-3 text-right">Einzel-Avg</th>
-                    <th className="p-3 text-center">Δ Doppel vs. Einzel</th>
-                    <th className="p-3 text-right">First-9</th>
-                    <th className="p-3 text-center">Checkouts</th>
-                    <th className="p-3 text-center">Scores (100+/140+/180)</th>
-                    <th className="p-3 text-right">Ø Werfer-Index</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-white/5">
+            <div className="r3-card p-5">
+              <div className="r3-table-wrap">
+                <table className="r3-table min-w-[920px]">
+                  <thead>
+                    <tr>
+                      <th>#</th>
+                      <th>Spieler</th>
+                      <th className="text-center">Team</th>
+                      <th className="text-center">Doppel (100% / Ges.)</th>
+                      <th className="text-right">Darts (100%)</th>
+                      <th className="text-right">Doppel-Avg (100%)</th>
+                      <th className="text-right">Einzel-Avg</th>
+                      <th className="text-center">Δ Doppel vs. Einzel</th>
+                      <th className="text-right">First-9</th>
+                      <th className="text-center">Checkouts</th>
+                      <th className="text-center">Scores (100+/140+/180)</th>
+                      <th className="text-right">Ø Werfer-Index</th>
+                    </tr>
+                  </thead>
+                  <tbody>
                   {filteredThrowers.map((t, idx) => (
                     <tr key={t.playerName} className="hover:bg-white/5 transition-colors">
                       <td className="p-3 font-mono font-bold text-slate-400">
@@ -959,6 +888,7 @@ export default function DoppelClient({
                   ))}
                 </tbody>
               </table>
+              </div>
             </div>
           )}
         </div>
@@ -968,27 +898,28 @@ export default function DoppelClient({
       {activeTab === 'pairs' && (
         <div className="space-y-4">
           {filteredPairs.length === 0 ? (
-            <div className="bg-white/5 border border-white/10 rounded-2xl p-8 text-center text-slate-400">
+            <div className="r3-card p-8 text-center text-[#8794a7] text-sm">
               Keine Doppel-Paarungen für den gewählten Filter vorhanden.
             </div>
           ) : (
-            <div className="overflow-x-auto rounded-2xl border border-white/10 bg-[#081022]">
-              <table className="w-full text-left border-collapse text-sm">
-                <thead>
-                  <tr className="bg-white/5 border-b border-white/10 text-xs font-bold text-amber-400">
-                    <th className="p-3">#</th>
-                    <th className="p-3">Doppel-Paarung</th>
-                    <th className="p-3 text-center">Team</th>
-                    <th className="p-3 text-center">Bilanz</th>
-                    <th className="p-3 text-center">Legs</th>
-                    <th className="p-3 text-right">Ø Paar-Avg</th>
-                    <th className="p-3 text-right">Ø 9D / 18D</th>
-                    <th className="p-3 text-center">Specials</th>
-                    <th className="p-3 text-center">100%-Spiele</th>
-                    <th className="p-3 text-right">Ø Paar-Note</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-white/5">
+            <div className="r3-card p-5">
+              <div className="r3-table-wrap">
+                <table className="r3-table min-w-[820px]">
+                  <thead>
+                    <tr>
+                      <th>#</th>
+                      <th>Doppel-Paarung</th>
+                      <th className="text-center">Team</th>
+                      <th className="text-center">Bilanz</th>
+                      <th className="text-center">Legs</th>
+                      <th className="text-right">Ø Paar-Avg</th>
+                      <th className="text-right">Ø 9D / 18D</th>
+                      <th className="text-center">Specials</th>
+                      <th className="text-center">100%-Spiele</th>
+                      <th className="text-right">Ø Paar-Note</th>
+                    </tr>
+                  </thead>
+                  <tbody>
                   {filteredPairs.map((p, idx) => (
                     <tr key={p.pairKey} className="hover:bg-white/5 transition-colors">
                       <td className="p-3 font-mono font-bold text-slate-400">
@@ -1049,6 +980,7 @@ export default function DoppelClient({
                   ))}
                 </tbody>
               </table>
+              </div>
             </div>
           )}
         </div>

@@ -1531,7 +1531,7 @@
   background:
     linear-gradient(90deg, rgba(8, 9, 9, .94), transparent 28% 72%, rgba(8, 9, 9, .94)),
     linear-gradient(rgba(8, 9, 9, .2), rgba(8, 9, 9, .7)),
-    url('/images/darts-rally-monitor-concept.png') center/cover;
+    url('/images/darts-rally-monitor-concept.webp') center/cover;
 }
 
 .dr-rally-root .broadcast-header {

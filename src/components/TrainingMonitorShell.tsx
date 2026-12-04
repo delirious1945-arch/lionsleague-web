@@ -640,7 +640,7 @@ export default function TrainingMonitorShell({
     <main className="tmc-monitor">
       <img
         className="tmc-arena-img"
-        src="/images/training-arena-stage.png"
+        src="/images/training-arena-stage.webp"
         alt=""
       />
       <div className="tmc-arena-vignette" />

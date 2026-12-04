@@ -3,7 +3,7 @@ import Link from 'next/link';
 import PlayerAvatar from './PlayerAvatar';
 import { LeaderboardEntry } from '@/lib/data';
 import { getShortName } from '@/lib/scoring';
-import { Trophy } from 'lucide-react';
+import { ChevronRight } from 'lucide-react';
 
 interface PodiumProps {
   topMonth: LeaderboardEntry[];
@@ -15,108 +15,122 @@ export default function Podium({ topMonth }: PodiumProps) {
   const p3 = topMonth[2] || { player_name: 'Offen', final_rating: 0, team: '-' };
 
   return (
-    <div className="lions-card p-5 flex flex-col justify-between">
-      {/* Card Header */}
-      <div className="flex items-center justify-between border-b border-white/5 pb-3 mb-4">
-        <div className="flex items-center gap-2">
-          <Trophy className="w-4 h-4 text-amber-400" />
-          <span className="text-xs font-black tracking-wider uppercase text-white">
-            Top 3 • Monatswertung
-          </span>
+    <section className="r3-card p-5 flex flex-col justify-between">
+      {/* Header */}
+      <div className="flex items-start justify-between gap-2 mb-4">
+        <div>
+          <span className="r3-eyebrow">TOP PERFORMER · MONATSWERTUNG</span>
+          <h2 className="r3-font-display text-lg font-extrabold text-white tracking-tight mt-1">
+            Podium
+          </h2>
         </div>
-        <span className="text-[11px] font-bold text-slate-500 uppercase tracking-widest">
-          Podium
-        </span>
+        <Link
+          href="/spieler"
+          className="inline-flex items-center gap-1 text-[11px] font-bold text-[#78a6b8] hover:text-[#47d2f3] transition-colors"
+        >
+          <span>Alle ansehen</span>
+          <ChevronRight className="w-3.5 h-3.5" />
+        </Link>
       </div>
 
-      {/* Podium Stage */}
-      <div className="grid grid-cols-3 gap-2 sm:gap-3 items-end pt-3 pb-1">
-        {/* 2. Platz (Silber) */}
+      {/* 3-Stufen-Podest */}
+      <div className="grid grid-cols-3 gap-2.5 items-end pt-3 border-b border-[rgba(164,187,215,0.12)]">
+        {/* 2. Platz */}
         <Link
           href={`/spieler?player=${encodeURIComponent(p2.player_name)}`}
           className="flex flex-col items-center text-center group cursor-pointer"
         >
-          <PlayerAvatar
-            name={p2.player_name}
-            size={72}
-            borderColor="#CBD5E1"
-            className="group-hover:scale-105 transition-transform"
-          />
-          <div className="w-full mt-3 p-2.5 rounded-xl bg-slate-400/10 border border-slate-400/20 group-hover:border-slate-300/40 shadow-sm transition-all">
-            <div className="text-[11px] font-extrabold uppercase tracking-wider text-slate-400">
-              2. Platz
-            </div>
-            <div
-              className="text-xs font-bold text-white group-hover:text-cyan-300 truncate mt-0.5 transition-colors"
-              title={p2.player_name}
-            >
-              {getShortName(p2.player_name)}
-            </div>
-            <div className="text-xs font-black text-cyan-400 mt-1">
-              {Number(p2.final_rating).toFixed(2)} Pkt
-            </div>
+          <div className="relative mb-2">
+            <PlayerAvatar
+              name={p2.player_name}
+              size={58}
+              borderColor="#cbd5e1"
+              className="group-hover:scale-105 transition-transform"
+            />
+            <span className="absolute -bottom-1 -right-1 w-5 h-5 rounded-full grid place-items-center text-[10px] font-extrabold bg-[#1c2636] text-[#d6e0ec] border border-[#cbd5e1]/40 r3-font-display">
+              2
+            </span>
+          </div>
+          <strong
+            className="text-xs font-bold text-white group-hover:text-[#47d2f3] truncate w-full transition-colors"
+            title={p2.player_name}
+          >
+            {getShortName(p2.player_name)}
+          </strong>
+          <span className="text-[10px] font-semibold text-[#8794a7] mb-2.5">
+            {Number(p2.final_rating).toFixed(2)} PTS
+          </span>
+          <div className="w-full h-14 rounded-t-lg border border-b-0 border-[rgba(164,187,215,0.18)] bg-gradient-to-b from-[rgba(67,156,184,0.15)] to-[rgba(67,156,184,0.02)] flex items-center justify-center">
+            <span className="r3-font-display text-xs font-extrabold text-[#9cb0c5]">
+              02
+            </span>
           </div>
         </Link>
 
-        {/* 1. Platz (Gold) - Elevated */}
+        {/* 1. Platz */}
         <Link
           href={`/spieler?player=${encodeURIComponent(p1.player_name)}`}
-          className="flex flex-col items-center text-center -mt-3 group cursor-pointer"
+          className="flex flex-col items-center text-center group cursor-pointer"
         >
-          <div className="relative">
-            <div className="absolute -top-3.5 left-1/2 -translate-x-1/2 bg-amber-500 text-slate-950 font-black text-[10px] px-2 py-0.5 rounded-full shadow-lg">
-              👑 WINNER
-            </div>
+          <div className="r3-font-display text-[10px] font-extrabold tracking-[1.4px] text-[#47d2f3] mb-1.5">
+            👑 01
+          </div>
+          <div className="relative mb-2">
             <PlayerAvatar
               name={p1.player_name}
-              size={88}
-              borderColor="#F59E0B"
-              className="group-hover:scale-105 transition-transform shadow-amber-500/30"
+              size={70}
+              borderColor="#47d2f3"
+              className="group-hover:scale-105 transition-transform shadow-[0_0_24px_rgba(71,210,243,0.28)]"
             />
           </div>
-          <div className="w-full mt-3 p-3 rounded-xl bg-amber-500/15 border border-amber-500/40 group-hover:border-amber-400/60 shadow-md transition-all">
-            <div className="text-xs font-black uppercase tracking-wider text-amber-400">
-              1. Platz
-            </div>
-            <div
-              className="text-sm font-black text-white group-hover:text-amber-300 truncate mt-0.5 transition-colors"
-              title={p1.player_name}
-            >
-              {getShortName(p1.player_name)}
-            </div>
-            <div className="text-sm font-black text-cyan-300 mt-1">
-              {Number(p1.final_rating).toFixed(2)} Pkt
-            </div>
+          <strong
+            className="text-[13px] font-extrabold text-white group-hover:text-[#47d2f3] truncate w-full transition-colors"
+            title={p1.player_name}
+          >
+            {getShortName(p1.player_name)}
+          </strong>
+          <span className="text-[11px] font-bold text-[#47d2f3] mb-2.5">
+            {Number(p1.final_rating).toFixed(2)} PTS
+          </span>
+          <div className="w-full h-20 rounded-t-lg border border-b-0 border-[rgba(112,211,240,0.34)] bg-gradient-to-b from-[rgba(71,210,243,0.25)] to-[rgba(67,156,184,0.04)] flex items-center justify-center shadow-[inset_0_1px_0_rgba(255,255,255,0.15)]">
+            <span className="r3-font-display text-sm font-extrabold text-[#47d2f3]">
+              01
+            </span>
           </div>
         </Link>
 
-        {/* 3. Platz (Bronze) */}
+        {/* 3. Platz */}
         <Link
           href={`/spieler?player=${encodeURIComponent(p3.player_name)}`}
           className="flex flex-col items-center text-center group cursor-pointer"
         >
-          <PlayerAvatar
-            name={p3.player_name}
-            size={72}
-            borderColor="#D97706"
-            className="group-hover:scale-105 transition-transform"
-          />
-          <div className="w-full mt-3 p-2.5 rounded-xl bg-amber-700/10 border border-amber-700/25 group-hover:border-amber-500/40 shadow-sm transition-all">
-            <div className="text-[11px] font-extrabold uppercase tracking-wider text-amber-600">
-              3. Platz
-            </div>
-            <div
-              className="text-xs font-bold text-white group-hover:text-cyan-300 truncate mt-0.5 transition-colors"
-              title={p3.player_name}
-            >
-              {getShortName(p3.player_name)}
-            </div>
-            <div className="text-xs font-black text-cyan-400 mt-1">
-              {Number(p3.final_rating).toFixed(2)} Pkt
-            </div>
+          <div className="relative mb-2">
+            <PlayerAvatar
+              name={p3.player_name}
+              size={58}
+              borderColor="#f5b74f"
+              className="group-hover:scale-105 transition-transform"
+            />
+            <span className="absolute -bottom-1 -right-1 w-5 h-5 rounded-full grid place-items-center text-[10px] font-extrabold bg-[#2c2210] text-[#f5b74f] border border-[#f5b74f]/40 r3-font-display">
+              3
+            </span>
+          </div>
+          <strong
+            className="text-xs font-bold text-white group-hover:text-[#f5b74f] truncate w-full transition-colors"
+            title={p3.player_name}
+          >
+            {getShortName(p3.player_name)}
+          </strong>
+          <span className="text-[10px] font-semibold text-[#8794a7] mb-2.5">
+            {Number(p3.final_rating).toFixed(2)} PTS
+          </span>
+          <div className="w-full h-10 rounded-t-lg border border-b-0 border-[rgba(245,183,79,0.2)] bg-gradient-to-b from-[rgba(245,183,79,0.14)] to-transparent flex items-center justify-center">
+            <span className="r3-font-display text-xs font-extrabold text-[#f5b74f]">
+              03
+            </span>
           </div>
         </Link>
       </div>
-    </div>
+    </section>
   );
 }

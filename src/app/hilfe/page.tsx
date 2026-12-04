@@ -12,41 +12,20 @@ export default async function HilfePage() {
   }
 
   return (
-    <div className="space-y-6 animate-fadeIn py-2 max-w-5xl mx-auto">
-      {/* Top Breadcrumb & Version 2.0 Badge */}
-      <div className="flex items-center justify-between text-xs pb-1">
-        <div className="flex items-center gap-2">
-          <Link
-            href="/?mode=ranking"
-            className="inline-flex items-center gap-1.5 text-slate-300 hover:text-cyan-400 bg-slate-900/80 hover:bg-slate-800 border border-white/10 px-3 py-1.5 rounded-xl transition-all font-bold text-xs shadow-sm"
-          >
-            <span>←</span> Zurück zum Dashboard
-          </Link>
-          <Link
-            href="/"
-            className="inline-flex items-center gap-1 text-slate-400 hover:text-slate-200 text-xs font-semibold px-2 py-1 transition-colors"
-          >
-            <span>🔄</span> Hauptmenü
-          </Link>
+    <div className="space-y-6 animate-fadeIn max-w-5xl">
+      {/* Page Title (Ranking System 3.0) */}
+      <section className="r3-page-title !mb-2">
+        <div>
+          <span className="r3-pill r3-pill-cyan">GRUNDLAGE &amp; FORMEL</span>
+          <h1>Hilfe &amp; Regelwerk</h1>
+          <p>
+            So setzt sich das offizielle Lions-Ranking (Version 3.0) aus Punkten, Averages und Specials zusammen.
+          </p>
         </div>
-        <span className="text-[10px] font-black bg-cyan-500/15 text-cyan-300 border border-cyan-400/30 px-2 py-0.5 rounded font-mono">
-          VERSION 2.0
-        </span>
-      </div>
-
-      {/* Title */}
-      <div className="pb-4 border-b border-white/10">
-
-        <h1 className="text-3xl font-extrabold text-white flex items-center gap-3">
-          <span>❓</span> Hilfe & Erklärungen zum Ranking
-        </h1>
-        <p className="text-slate-400 text-sm mt-1">
-          Das Punkte- und Wertungssystem von Lions Weyhausen verständlich erklärt.
-        </p>
-      </div>
+      </section>
 
       {/* Card 1: Wie berechnen sich die Punkte */}
-      <div className="bg-[#0b1428] border border-cyan-500/30 rounded-2xl p-6 md:p-8 space-y-4 shadow-xl">
+      <div className="r3-card p-6 md:p-7 space-y-4">
         <h2 className="text-2xl font-bold text-cyan-400 flex items-center gap-2">
           <span>🎯</span> Wie berechnen sich die Punkte?
         </h2>
@@ -100,7 +79,7 @@ export default async function HilfePage() {
       {/* Grid: Average Table & High Score Table */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
         {/* Average Table */}
-        <div className="bg-[#0b1428] border border-white/10 rounded-2xl p-6 space-y-4">
+        <div className="r3-card p-6 space-y-4">
           <h3 className="text-xl font-bold text-cyan-400 flex items-center gap-2">
             <span>📊</span> Average-Punkte-Tabelle
           </h3>
@@ -127,7 +106,7 @@ export default async function HilfePage() {
         </div>
 
         {/* High Score Table */}
-        <div className="bg-[#0b1428] border border-white/10 rounded-2xl p-6 space-y-4">
+        <div className="r3-card p-6 space-y-4">
           <h3 className="text-xl font-bold text-cyan-400 flex items-center gap-2">
             <span>📈</span> High-Score-Punkte (Scores/Leg)
           </h3>

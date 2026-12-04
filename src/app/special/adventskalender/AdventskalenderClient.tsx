@@ -1208,7 +1208,7 @@ export default function AdventskalenderClient({
   return (
     <main
       className="ak-v3-shell view-tablet"
-      style={{ '--hall-image': "url('/images/adventskalender-hall.png')" } as React.CSSProperties}
+      style={{ '--hall-image': "url('/images/adventskalender-hall.webp')" } as React.CSSProperties}
     >
       <div className="max-w-[1440px] mx-auto px-3 sm:px-6 pt-3 sm:pt-4 relative z-20">
         <SpecialGameHeader

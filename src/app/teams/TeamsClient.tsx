@@ -2,7 +2,6 @@
 
 import React, { useState } from 'react';
 import Link from 'next/link';
-import { LeaderboardEntry } from '@/lib/data';
 import PlayerAvatar from '@/components/PlayerAvatar';
 
 interface PlayerCardInfo {
@@ -31,190 +30,141 @@ export default function TeamsClient({
   const [activeTab, setActiveTab] = useState<'A-Team' | 'B-Team'>('A-Team');
 
   const currentPlayers = activeTab === 'A-Team' ? aTeamPlayers : bTeamPlayers;
-  const accentColor = activeTab === 'A-Team' ? '#00D4FF' : '#3B82F6';
-  const badgeText =
-    activeTab === 'A-Team'
-      ? '2. Kreisklasse Staffel 07'
-      : '2. Kreisklasse Staffel 11';
+  const isATeam = activeTab === 'A-Team';
+  const accentColor = isATeam ? '#47d2f3' : '#f5b74f';
+  const badgeText = isATeam
+    ? '2. Kreisklasse Staffel 07'
+    : '2. Kreisklasse Staffel 11';
 
   return (
     <div className="space-y-6 animate-fadeIn">
-      {/* Top Breadcrumb & Version 2.0 Badge */}
-      <div className="flex items-center justify-between text-xs pb-1">
-        <div className="flex items-center gap-2">
-          <Link
-            href="/?mode=ranking"
-            className="inline-flex items-center gap-1.5 text-slate-300 hover:text-cyan-400 bg-slate-900/80 hover:bg-slate-800 border border-white/10 px-3 py-1.5 rounded-xl transition-all font-bold text-xs shadow-sm"
-          >
-            <span>←</span> Zurück zum Dashboard
-          </Link>
-          <Link
-            href="/"
-            className="inline-flex items-center gap-1 text-slate-400 hover:text-slate-200 text-xs font-semibold px-2 py-1 transition-colors"
-          >
-            <span>🔄</span> Hauptmenü
-          </Link>
-        </div>
-        <span className="text-[10px] font-black bg-cyan-500/15 text-cyan-300 border border-cyan-400/30 px-2 py-0.5 rounded font-mono">
-          VERSION 2.0
-        </span>
-      </div>
-
-      {/* Title & Header */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-4 border-b border-white/10">
-
+      {/* Page Title */}
+      <section className="r3-page-title !mb-2">
         <div>
-          <h1 className="text-3xl font-extrabold text-white flex items-center gap-3">
-            <span>🦁</span> Team-Kader & Mannschaftsübersicht
-          </h1>
-          <p className="text-slate-400 text-sm mt-1">
-            Unsere Mannschaftsaufstellung im SC Weyhausen von 1921 e.V.
+          <span className="r3-pill r3-pill-cyan">
+            MANNSCHAFTEN · SAISON {selectedSeason}
+          </span>
+          <h1>Team-Kader &amp; Übersicht</h1>
+          <p>
+            Unsere Mannschaftsaufstellung im SC Weyhausen von 1921 e.V. ({availableSeasons.length > 0 ? selectedSeason : ''})
           </p>
         </div>
 
-        <div className="flex items-center gap-3">
-          <form method="GET" action="/teams">
-            <label className="text-xs text-slate-400 block mb-1">📅 Saison</label>
-            <select
-              name="season"
-              defaultValue={selectedSeason}
-              onChange={(e) => e.target.form?.submit()}
-              className="bg-slate-900 border border-white/15 text-white text-sm rounded-lg px-3 py-2 focus:outline-none focus:border-cyan-400"
-            >
-              {availableSeasons.map((s) => (
-                <option key={s} value={s}>
-                  {s}
-                </option>
-              ))}
-            </select>
-          </form>
+        <div className="r3-tabs">
+          <button
+            type="button"
+            onClick={() => setActiveTab('A-Team')}
+            className={`r3-tab-btn ${activeTab === 'A-Team' ? 'active' : ''}`}
+          >
+            <span>🦁</span> A-Team ({aTeamPlayers.length})
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setActiveTab('B-Team')}
+            className={`r3-tab-btn ${activeTab === 'B-Team' ? 'active-gold' : ''}`}
+          >
+            <span>🐯</span> B-Team ({bTeamPlayers.length})
+          </button>
         </div>
-      </div>
-
-      {/* Tabs */}
-      <div className="flex gap-3 border-b border-white/10 pb-4">
-        <button
-          onClick={() => setActiveTab('A-Team')}
-          className={`px-5 py-2.5 rounded-xl font-bold text-sm transition-all flex items-center gap-2 ${
-            activeTab === 'A-Team'
-              ? 'bg-cyan-500/20 text-cyan-300 border border-cyan-400/50 shadow-lg shadow-cyan-500/20'
-              : 'bg-white/5 text-slate-400 hover:text-white hover:bg-white/10 border border-transparent'
-          }`}
-        >
-          <span>🦁</span> A-Team (Staffel 07)
-          <span className="ml-1 text-xs px-2 py-0.5 rounded-full bg-cyan-500/20 text-cyan-300">
-            {aTeamPlayers.length}
-          </span>
-        </button>
-
-        <button
-          onClick={() => setActiveTab('B-Team')}
-          className={`px-5 py-2.5 rounded-xl font-bold text-sm transition-all flex items-center gap-2 ${
-            activeTab === 'B-Team'
-              ? 'bg-blue-500/20 text-blue-300 border border-blue-400/50 shadow-lg shadow-blue-500/20'
-              : 'bg-white/5 text-slate-400 hover:text-white hover:bg-white/10 border border-transparent'
-          }`}
-        >
-          <span>🐯</span> B-Team (Staffel 11)
-          <span className="ml-1 text-xs px-2 py-0.5 rounded-full bg-blue-500/20 text-blue-300">
-            {bTeamPlayers.length}
-          </span>
-        </button>
-      </div>
+      </section>
 
       {/* Subheader */}
-      <div className="flex items-center justify-between">
-        <div>
-          <h2 className="text-xl font-bold text-white flex items-center gap-2">
-            <span>{activeTab === 'A-Team' ? '🦁' : '🐯'}</span> {activeTab}
-            <span
-              className="text-xs px-2.5 py-1 rounded-md font-semibold ml-2"
-              style={{
-                backgroundColor: `${accentColor}18`,
-                color: accentColor,
-                border: `1px solid ${accentColor}40`,
-              }}
-            >
-              {badgeText}
-            </span>
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <div className="flex items-center gap-3">
+          <h2 className="r3-font-display text-xl font-extrabold text-white">
+            {isATeam ? '🦁' : '🐯'} {activeTab}
           </h2>
-          <p className="text-xs text-slate-400 mt-0.5">
-            Alle aktiven Spieler und ihre aktuellen Saisonstatistiken
-          </p>
+          <span className={`r3-pill ${isATeam ? 'r3-pill-cyan' : 'r3-pill-gold'}`}>
+            {badgeText}
+          </span>
         </div>
+        <span className="text-xs text-[#8794a7]">
+          Klicke auf einen Spieler für den vollständigen Steckbrief
+        </span>
       </div>
 
       {/* Players Grid */}
       {currentPlayers.length === 0 ? (
-        <div className="text-center py-12 bg-white/5 rounded-2xl border border-white/10 text-slate-400">
+        <div className="r3-card p-12 text-center text-[#8794a7] text-sm">
           Noch keine Spieler für dieses Team zugewiesen.
         </div>
       ) : (
-        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-5">
-          {currentPlayers.map((player) => {
-            return (
-              <div
-                key={player.id}
-                className="group relative bg-gradient-to-b from-[#0e1a38]/90 to-[#070d1e]/95 border border-white/10 hover:border-cyan-400/50 rounded-2xl p-5 text-center transition-all duration-300 hover:shadow-xl hover:shadow-cyan-500/10 flex flex-col items-center"
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+          {currentPlayers.map((player) => (
+            <Link
+              key={player.id}
+              href={`/spieler?player=${encodeURIComponent(player.name)}&season=${encodeURIComponent(selectedSeason)}`}
+              className="r3-card p-5 text-center flex flex-col items-center group hover:-translate-y-0.5 transition-all no-underline"
+            >
+              <div className="mb-3.5">
+                <PlayerAvatar
+                  name={player.name}
+                  size={84}
+                  borderColor={accentColor}
+                  className="group-hover:scale-105 transition-transform duration-300"
+                />
+              </div>
+
+              <h3 className="r3-font-display text-base font-extrabold text-white group-hover:text-[#47d2f3] transition-colors">
+                {player.name}
+              </h3>
+              <span
+                className={`r3-pill mt-1.5 mb-4 ${
+                  isATeam ? 'r3-pill-cyan' : 'r3-pill-gold'
+                }`}
               >
-                {/* Avatar with fallback */}
-                <div className="mb-4">
-                  <PlayerAvatar
-                    name={player.name}
-                    size={96}
-                    borderColor={accentColor}
-                    className="group-hover:scale-105 transition-transform duration-300"
-                  />
-                </div>
+                {player.team}
+              </span>
 
-                {/* Name & Team */}
-                <h3 className="text-lg font-extrabold text-white group-hover:text-cyan-300 transition-colors">
-                  {player.name}
-                </h3>
-                <div
-                  className="text-xs font-bold mt-0.5 mb-4"
-                  style={{ color: accentColor }}
-                >
-                  {player.team}
-                </div>
-
-                <div className="w-full border-t border-white/10 my-1"></div>
-
-                {/* Stats 3 columns */}
-                <div className="w-full grid grid-cols-3 gap-2 pt-3 text-center">
-                  <div className="bg-white/5 rounded-xl p-2 border border-white/5">
-                    <div className="text-[11px] text-slate-400 font-medium">Spiele</div>
-                    <div className="text-base font-extrabold text-white mt-0.5">
-                      {player.matches}
-                    </div>
+              <div className="w-full grid grid-cols-3 gap-2 pt-3 border-t border-[rgba(164,187,215,0.1)] text-center">
+                <div className="bg-black/20 rounded-lg p-2 border border-white/5">
+                  <div className="text-[10px] text-[#7c8ca2] font-bold uppercase">
+                    Spiele
                   </div>
-
-                  <div className="bg-white/5 rounded-xl p-2 border border-white/5">
-                    <div className="text-[11px] text-slate-400 font-medium">Punkte</div>
-                    <div
-                      className="text-base font-black mt-0.5"
-                      style={{ color: accentColor }}
-                    >
-                      {player.rating > 0 ? player.rating.toFixed(2) : '0.00'}
-                    </div>
-                  </div>
-
-                  <div className="bg-white/5 rounded-xl p-2 border border-white/5">
-                    <div className="text-[11px] text-slate-400 font-medium">Avg.</div>
-                    <div className="text-base font-extrabold text-white mt-0.5">
-                      {player.avgTotal > 0 ? player.avgTotal.toFixed(1) : '-'}
-                    </div>
+                  <div className="r3-font-display text-sm font-extrabold text-white mt-0.5">
+                    {player.matches}
                   </div>
                 </div>
 
-                {/* Secondary Stats */}
-                <div className="w-full flex justify-between items-center text-xs text-slate-400 mt-3 pt-2 border-t border-white/5 px-1">
-                  <span>Siege: <strong className="text-emerald-400 font-bold">{player.wins}</strong></span>
-                  <span>Legs: <strong className="text-slate-200 font-semibold">{player.legsWon}:{player.legsLost}</strong></span>
+                <div className="bg-black/20 rounded-lg p-2 border border-white/5">
+                  <div className="text-[10px] text-[#7c8ca2] font-bold uppercase">
+                    Punkte
+                  </div>
+                  <div
+                    className="r3-font-display text-sm font-extrabold mt-0.5"
+                    style={{ color: accentColor }}
+                  >
+                    {player.rating > 0 ? player.rating.toFixed(2) : '0.00'}
+                  </div>
+                </div>
+
+                <div className="bg-black/20 rounded-lg p-2 border border-white/5">
+                  <div className="text-[10px] text-[#7c8ca2] font-bold uppercase">
+                    Avg.
+                  </div>
+                  <div className="r3-font-display text-sm font-extrabold text-white mt-0.5">
+                    {player.avgTotal > 0 ? player.avgTotal.toFixed(1) : '—'}
+                  </div>
                 </div>
               </div>
-            );
-          })}
+
+              <div className="w-full flex justify-between items-center text-xs text-[#8794a7] mt-3 pt-2.5 border-t border-[rgba(164,187,215,0.08)] px-1">
+                <span>
+                  Siege:{' '}
+                  <strong className="text-[#4fd39a] font-bold">
+                    {player.wins}
+                  </strong>
+                </span>
+                <span>
+                  Legs:{' '}
+                  <strong className="text-[#dce6f0] font-semibold">
+                    {player.legsWon}:{player.legsLost}
+                  </strong>
+                </span>
+              </div>
+            </Link>
+          ))}
         </div>
       )}
     </div>

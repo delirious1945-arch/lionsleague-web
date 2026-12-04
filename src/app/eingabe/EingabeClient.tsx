@@ -551,42 +551,19 @@ export default function EingabeClient({
   );
 
   return (
-    <div className="space-y-6 animate-fadeIn py-2 max-w-5xl mx-auto">
-      {/* Top Breadcrumb & Version 2.0 Badge */}
-      <div className="flex items-center justify-between text-xs pb-1">
-        <div className="flex items-center gap-2">
-          <Link
-            href="/?mode=ranking"
-            className="inline-flex items-center gap-1.5 text-slate-300 hover:text-cyan-400 bg-slate-900/80 hover:bg-slate-800 border border-white/10 px-3 py-1.5 rounded-xl transition-all font-bold text-xs shadow-sm"
-          >
-            <span>←</span> Zurück zum Dashboard
-          </Link>
-          <Link
-            href="/"
-            className="inline-flex items-center gap-1 text-slate-400 hover:text-slate-200 text-xs font-semibold px-2 py-1 transition-colors"
-          >
-            <span>🔄</span> Hauptmenü
-          </Link>
-        </div>
-        <span className="text-[10px] font-black bg-cyan-500/15 text-cyan-300 border border-cyan-400/30 px-2 py-0.5 rounded font-mono">
-          VERSION 2.0
-        </span>
-      </div>
-
-      {/* Title */}
-      <div className="pb-4 border-b border-white/10 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+    <div className="space-y-6 animate-fadeIn max-w-6xl">
+      {/* Page Title (Ranking System 3.0) */}
+      <section className="r3-page-title !mb-2">
         <div>
-          <h1 className="text-3xl font-extrabold text-white flex items-center gap-3">
-            <span>📝</span> Data Entry / Eingabemaske
-          </h1>
-          <p className="text-slate-400 text-sm mt-1">
-            CSV-Spieltagsimport aus dem Dart Match Image Analyzer & manuelle Spielberichte.
+          <span className="r3-pill r3-pill-gold">ADMIN · DATENIMPORT</span>
+          <h1>Spieltags-Eingabe &amp; Import</h1>
+          <p>
+            CSV-Spieltagsimport aus dem Dart Match Image Analyzer sowie manuelle Einzel-, Doppel- und Special-Berichte.
           </p>
         </div>
 
-        {/* Saison-Auswahl */}
-        <div className="bg-[#0b1428] border border-cyan-500/30 rounded-xl p-2.5 flex items-center gap-3 shrink-0">
-          <span className="text-xs font-bold text-slate-400">📅 Saison:</span>
+        <div className="r3-season-box">
+          <span className="r3-season-label">IMPORT-SAISON</span>
           <select
             value={season}
             onChange={(e) => {
@@ -594,7 +571,7 @@ export default function EingabeClient({
               setSeason(newS);
               handleScanDirectory(newS);
             }}
-            className="bg-slate-900 border border-white/20 rounded-lg px-2.5 py-1 text-xs font-bold text-cyan-300 focus:outline-none focus:border-cyan-400"
+            className="r3-season-select"
           >
             {availableSeasons.map((s) => (
               <option key={s} value={s}>
@@ -606,7 +583,7 @@ export default function EingabeClient({
             )}
           </select>
         </div>
-      </div>
+      </section>
 
       {/* Feedback Messages */}
       {message && (
@@ -622,49 +599,37 @@ export default function EingabeClient({
       )}
 
       {/* Tabs */}
-      <div className="flex border-b border-white/10 gap-2 overflow-x-auto pb-1">
+      <div className="r3-tabs">
         <button
+          type="button"
           onClick={() => setActiveTab('csv_import')}
-          className={`pb-3 px-4 font-bold text-sm transition-all border-b-2 whitespace-nowrap cursor-pointer flex items-center gap-2 ${
-            activeTab === 'csv_import'
-              ? 'border-cyan-400 text-cyan-400 bg-cyan-500/10 rounded-t-lg'
-              : 'border-transparent text-slate-400 hover:text-white'
-          }`}
+          className={`r3-tab-btn ${activeTab === 'csv_import' ? 'active' : ''}`}
         >
-          <span>📥</span> CSV-Import (DAE & Liga)
+          <span>CSV-Import (DAE &amp; Liga)</span>
         </button>
 
         <button
+          type="button"
           onClick={() => setActiveTab('single')}
-          className={`pb-3 px-4 font-bold text-sm transition-all border-b-2 whitespace-nowrap cursor-pointer flex items-center gap-2 ${
-            activeTab === 'single'
-              ? 'border-cyan-400 text-cyan-400 bg-cyan-500/10 rounded-t-lg'
-              : 'border-transparent text-slate-400 hover:text-white'
-          }`}
+          className={`r3-tab-btn ${activeTab === 'single' ? 'active' : ''}`}
         >
-          <span>🎯</span> Einzel-Spielbericht
+          <span>Einzel-Spielbericht</span>
         </button>
 
         <button
+          type="button"
           onClick={() => setActiveTab('doubles_match')}
-          className={`pb-3 px-4 font-bold text-sm transition-all border-b-2 whitespace-nowrap cursor-pointer flex items-center gap-2 ${
-            activeTab === 'doubles_match'
-              ? 'border-cyan-400 text-cyan-400 bg-cyan-500/10 rounded-t-lg'
-              : 'border-transparent text-slate-400 hover:text-white'
-          }`}
+          className={`r3-tab-btn ${activeTab === 'doubles_match' ? 'active' : ''}`}
         >
-          <span>👥</span> Doppel-Spielbericht
+          <span>Doppel-Spielbericht</span>
         </button>
 
         <button
+          type="button"
           onClick={() => setActiveTab('doubles_special')}
-          className={`pb-3 px-4 font-bold text-sm transition-all border-b-2 whitespace-nowrap cursor-pointer flex items-center gap-2 ${
-            activeTab === 'doubles_special'
-              ? 'border-cyan-400 text-cyan-400 bg-cyan-500/10 rounded-t-lg'
-              : 'border-transparent text-slate-400 hover:text-white'
-          }`}
+          className={`r3-tab-btn ${activeTab === 'doubles_special' ? 'active-gold' : ''}`}
         >
-          <span>🤝</span> Doppel-Special (Bonus)
+          <span>Doppel-Special (Bonus)</span>
         </button>
       </div>
 
@@ -672,7 +637,7 @@ export default function EingabeClient({
       {/* TAB 1: CSV-SPIELTAGS-IMPORT (ORDNER-SCAN & BATCH-IMPORT)   */}
       {/* ---------------------------------------------------------- */}
       {activeTab === 'csv_import' && (
-        <div className="bg-[#0b1428] border border-cyan-500/30 rounded-2xl p-6 md:p-8 space-y-6 shadow-xl">
+        <div className="r3-card p-6 md:p-7 space-y-6">
           {/* Header Banner */}
           <div className="bg-gradient-to-br from-cyan-500/10 to-blue-600/5 border border-cyan-500/30 rounded-xl p-5">
             <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-black bg-cyan-500/15 text-cyan-300 border border-cyan-400/40 mb-2 shadow-[0_0_12px_rgba(0,212,255,0.25)]">
@@ -1037,7 +1002,7 @@ export default function EingabeClient({
       {activeTab === 'single' && (
         <form
           onSubmit={handleSingleSubmit}
-          className="bg-[#0b1428] border border-cyan-500/30 rounded-2xl p-6 md:p-8 space-y-6 shadow-xl"
+          className="r3-card p-6 md:p-7 space-y-6"
         >
           <div className="border-b border-white/10 pb-4">
             <h2 className="text-xl font-bold text-white flex items-center gap-2">
@@ -1285,7 +1250,7 @@ export default function EingabeClient({
       {activeTab === 'doubles_match' && (
         <form
           onSubmit={handleDoublesMatchSubmit}
-          className="bg-[#0b1428] border border-cyan-500/30 rounded-2xl p-6 md:p-8 space-y-6 shadow-xl"
+          className="r3-card p-6 md:p-7 space-y-6"
         >
           <div className="border-b border-white/10 pb-4">
             <h2 className="text-xl font-bold text-white flex items-center gap-2">
@@ -1552,7 +1517,7 @@ export default function EingabeClient({
       {activeTab === 'doubles_special' && (
         <form
           onSubmit={handleDoublesSpecialSubmit}
-          className="bg-[#0b1428] border border-cyan-500/30 rounded-2xl p-6 md:p-8 space-y-6 shadow-xl"
+          className="r3-card p-6 md:p-7 space-y-6"
         >
           <div className="border-b border-white/10 pb-4">
             <h2 className="text-xl font-bold text-white flex items-center gap-2">

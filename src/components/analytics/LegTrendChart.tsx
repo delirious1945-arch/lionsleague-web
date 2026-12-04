@@ -123,7 +123,7 @@ export default function LegTrendChart({
     .join(' ');
 
   return (
-    <div className="relative bg-gradient-to-b from-[#091630] to-[#050c1e] border border-cyan-500/20 rounded-2xl p-5 shadow-xl">
+    <div className="r3-card p-5 h-full flex flex-col justify-between">
       <div className="flex flex-col xl:flex-row xl:items-center justify-between pb-3 mb-2 border-b border-white/10 gap-3">
         <div>
           <div className="flex items-center gap-2">
@@ -144,7 +144,7 @@ export default function LegTrendChart({
         {/* Umschalter: Aktuelle Saison vs. Gesamt & Legende */}
         <div className="flex flex-wrap items-center gap-3">
           {/* Umschalter Saison vs. Gesamt */}
-          <div className="bg-slate-900/90 p-1 rounded-xl border border-white/15 flex items-center gap-1 shadow-inner">
+          <div className="r3-tabs">
             <button
               type="button"
               onClick={() => setFilterScope('season')}

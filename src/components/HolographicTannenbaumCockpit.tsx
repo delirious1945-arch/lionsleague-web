@@ -20,8 +20,8 @@ export type TannenbaumSceneId = 'lodge' | 'landscape';
 
 const SCENE_STORAGE_KEY = 'lions_tannenbaum_scene_v1';
 const SCENE_BACKGROUNDS: Record<TannenbaumSceneId, string> = {
-  lodge: '/images/tannenbaum-winter-lodge.png',
-  landscape: '/images/tannenbaum-winter-landscape.png',
+  lodge: '/images/tannenbaum-winter-lodge.webp',
+  landscape: '/images/tannenbaum-winter-landscape.webp',
 };
 
 export interface HolographicTannenbaumProps {

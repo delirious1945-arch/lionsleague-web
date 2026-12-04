@@ -170,7 +170,7 @@ export default function HolographicFussballCockpit({
       <div className="fb-canvas">
         <img
           className="fb-arena-background"
-          src="/images/soccer-darts-arena.png"
+          src="/images/soccer-darts-arena.webp"
           alt=""
         />
         <div className="fb-cinematic-grade" />

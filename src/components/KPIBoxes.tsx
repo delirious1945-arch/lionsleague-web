@@ -1,7 +1,7 @@
 import React from 'react';
 import { DashboardKPIs } from '@/lib/data';
 import { getShortName } from '@/lib/scoring';
-import { Target, Flame, CheckCircle, Zap, Users } from 'lucide-react';
+import { Target, Flame, CheckCircle2, Zap, Users } from 'lucide-react';
 
 interface KPIBoxesProps {
   kpis: DashboardKPIs;
@@ -12,65 +12,81 @@ export default function KPIBoxes({ kpis }: KPIBoxesProps) {
     {
       tag: 'HIGHEST AVERAGE',
       sub: getShortName(kpis.highest_avg.player),
-      val: `Ø ${kpis.highest_avg.value ? kpis.highest_avg.value.toFixed(1) : '0.0'}`,
+      val: kpis.highest_avg.value ? kpis.highest_avg.value.toFixed(1) : '0.0',
       icon: Target,
-      color: 'text-cyan-400',
+      accent: true,
+      iconTone: '',
     },
     {
-      tag: 'MEISTE 180er',
+      tag: 'MEISTE 180ER',
       sub: getShortName(kpis.most_180s.player),
-      val: kpis.most_180s.count,
+      val: `${kpis.most_180s.count}×`,
       icon: Flame,
-      color: 'text-amber-400',
+      accent: false,
+      iconTone: 'gold',
     },
     {
       tag: 'HIGH FINISH',
       sub: getShortName(kpis.highest_finish.player),
       val: kpis.highest_finish.value || 0,
-      icon: CheckCircle,
-      color: 'text-emerald-400',
+      icon: CheckCircle2,
+      accent: false,
+      iconTone: 'green',
     },
     {
       tag: 'SHORT GAME',
       sub: getShortName(kpis.best_short_game.player),
       val: kpis.best_short_game.count,
       icon: Zap,
-      color: 'text-blue-400',
+      accent: false,
+      iconTone: '',
     },
     {
       tag: 'BESTES DOPPEL',
       sub: kpis.best_double.pair,
       val: `Ø ${kpis.best_double.avg ? kpis.best_double.avg.toFixed(1) : '0.0'}`,
       icon: Users,
-      color: 'text-indigo-400',
+      accent: false,
+      iconTone: '',
     },
   ];
 
   return (
-    <div className="grid grid-cols-2 md:grid-cols-5 gap-3">
+    <section className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-5 gap-3">
       {items.map((item, idx) => {
+        const IconComp = item.icon;
         return (
           <div
             key={idx}
-            className="lions-card p-3.5 flex items-center justify-between"
+            className={`r3-metric-card ${item.accent ? 'r3-metric-accent' : ''}`}
           >
-            <div className="min-w-0 pr-2">
-              <div className="text-[9px] uppercase font-bold tracking-wider text-slate-500 mb-0.5">
-                {item.tag}
-              </div>
-              <div
-                className="text-xs font-semibold text-slate-300 truncate"
-                title={item.sub}
-              >
-                {item.sub}
-              </div>
+            <div
+              className={`r3-metric-icon absolute right-3.5 top-3.5 ${item.iconTone}`}
+            >
+              <IconComp className="w-4 h-4" />
             </div>
-            <div className="text-right shrink-0">
-              <div className="text-lg font-black text-white">{item.val}</div>
-            </div>
+
+            <span className="r3-eyebrow pr-10">{item.tag}</span>
+
+            <strong
+              className={`block r3-font-display text-2xl font-extrabold leading-none mt-4 mb-1.5 ${
+                item.accent
+                  ? 'text-[#47d2f3] drop-shadow-[0_0_16px_rgba(71,210,243,0.28)]'
+                  : 'text-[#f2f6fa]'
+              }`}
+            >
+              {item.val}
+            </strong>
+
+            <small
+              className="block text-xs font-medium text-[#8794a7] truncate"
+              title={item.sub}
+            >
+              {item.sub}
+            </small>
           </div>
         );
       })}
-    </div>
+    </section>
   );
 }

@@ -279,85 +279,65 @@ export default function VerwaltungClient({
 
   return (
     <div className="space-y-6 animate-fadeIn py-2">
-      {/* Top Breadcrumb & Version 2.0 Badge */}
-      <div className="flex items-center justify-between text-xs pb-1">
-        <div className="flex items-center gap-2">
-          <Link
-            href="/?mode=ranking"
-            className="inline-flex items-center gap-1.5 text-slate-300 hover:text-cyan-400 bg-slate-900/80 hover:bg-slate-800 border border-white/10 px-3 py-1.5 rounded-xl transition-all font-bold text-xs shadow-sm"
-          >
-            <span>←</span> Zurück zum Dashboard
-          </Link>
-          <Link
-            href="/"
-            className="inline-flex items-center gap-1 text-slate-400 hover:text-slate-200 text-xs font-semibold px-2 py-1 transition-colors"
-          >
-            <span>🔄</span> Hauptmenü
-          </Link>
+      {/* Page Title (Ranking System 3.0) */}
+      <section data-ui-id="VERWALTUNG.HEADER.BAR" className="r3-page-title !mb-2">
+        <div>
+          <span className="r3-pill r3-pill-gold">ADMIN · SYSTEMPFLEGE</span>
+          <h1>Verwaltung &amp; Audit</h1>
+          <p>
+            Eingetragene Spielberichte korrigieren, löschen, Spieler-Rollen &amp; Passwörter verwalten sowie Daten-Audits ausführen.
+          </p>
         </div>
-        <span className="text-[10px] font-black bg-cyan-500/15 text-cyan-300 border border-cyan-400/30 px-2 py-0.5 rounded font-mono">
-          VERSION 2.0
-        </span>
-      </div>
 
-      {/* Title */}
-      <div data-ui-id="VERWALTUNG.HEADER.BAR" className="pb-4 border-b border-white/10">
-
-        <h1 className="text-3xl font-extrabold text-white flex items-center gap-3">
-          <span>⚙️</span> Verwaltung & Spielberichts-Bearbeitung
-        </h1>
-        <p className="text-slate-400 text-sm mt-1">
-          Eingetragene Spielberichte korrigieren, löschen oder Spieler-Rollen & Passwörter verwalten.
-        </p>
-        <div className="mt-3 flex items-center gap-3">
-          <button
-            onClick={handleRunAudit}
-            disabled={isAuditing}
-            data-ui-id="VERWALTUNG.HEADER.AUDIT_BTN"
-            className="inline-flex items-center gap-2 bg-gradient-to-r from-cyan-600 to-blue-600 hover:from-cyan-500 hover:to-blue-500 text-white font-bold text-xs sm:text-sm px-4 py-2 rounded-xl transition-all shadow-md disabled:opacity-50 cursor-pointer"
-          >
-            <span>🛡️</span> {isAuditing ? 'Audit läuft...' : 'System-Audit & Daten-Konsistenz prüfen'}
-          </button>
-        </div>
-      </div>
+        <button
+          type="button"
+          onClick={handleRunAudit}
+          disabled={isAuditing}
+          data-ui-id="VERWALTUNG.HEADER.AUDIT_BTN"
+          className="r3-btn-primary disabled:opacity-50"
+        >
+          <span>🛡️</span>
+          <span>{isAuditing ? 'Audit läuft...' : 'System-Audit & Konsistenz prüfen'}</span>
+        </button>
+      </section>
 
       {/* Tabs */}
-      <div data-ui-id="VERWALTUNG.NAV.TABS_BAR" className="flex flex-wrap gap-2 sm:gap-3 border-b border-white/10 pb-4">
+      <div data-ui-id="VERWALTUNG.NAV.TABS_BAR" className="r3-tabs">
         <button
+          type="button"
           onClick={() => setActiveTab('matches')}
           data-ui-id="VERWALTUNG.NAV.TAB_MATCHES"
-          className={`px-4 sm:px-5 py-2.5 rounded-xl font-bold text-xs sm:text-sm transition-all flex items-center gap-2 ${
-            activeTab === 'matches'
-              ? 'bg-cyan-500/20 text-cyan-300 border border-cyan-400/50 shadow-lg shadow-cyan-500/20'
-              : 'bg-white/5 text-slate-400 hover:text-white hover:bg-white/10 border border-transparent'
-          }`}
+          className={`r3-tab-btn ${activeTab === 'matches' ? 'active' : ''}`}
         >
-          <span>🎯</span> Einzel-Spielberichte verwalten ({matches.length})
+          <span>Einzel-Spielberichte ({matches.length})</span>
         </button>
 
         <button
+          type="button"
           onClick={() => setActiveTab('players')}
           data-ui-id="VERWALTUNG.NAV.TAB_PLAYERS"
-          className={`px-4 sm:px-5 py-2.5 rounded-xl font-bold text-xs sm:text-sm transition-all flex items-center gap-2 ${
-            activeTab === 'players'
-              ? 'bg-purple-500/20 text-purple-300 border border-purple-400/50 shadow-lg shadow-purple-500/20'
-              : 'bg-white/5 text-slate-400 hover:text-white hover:bg-white/10 border border-transparent'
-          }`}
+          className={`r3-tab-btn ${activeTab === 'players' ? 'active-gold' : ''}`}
         >
-          <span>👑</span> Spieler & Rollen ({players.length})
+          <span>Spieler &amp; Rollen ({players.length})</span>
         </button>
 
         <button
+          type="button"
           onClick={() => setActiveTab('training')}
           data-ui-id="VERWALTUNG.NAV.TAB_TRAINING"
-          className={`px-4 sm:px-5 py-2.5 rounded-xl font-bold text-xs sm:text-sm transition-all flex items-center gap-2 ${
-            activeTab === 'training'
-              ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-400/50 shadow-lg shadow-emerald-500/20'
-              : 'bg-white/5 text-slate-400 hover:text-white hover:bg-white/10 border border-transparent'
-          }`}
+          className={`r3-tab-btn ${activeTab === 'training' ? 'active' : ''}`}
         >
-          <span>📈</span> Trainingsleistungen ({trainingDoubles.length + trainingPdc.length + trainingFussball.length + trainingStellenChecken.length + trainingScoringLeiter.length + trainingDarts99.length + trainingBiomechanics.length})
+          <span>Trainingsleistungen ({trainingDoubles.length + trainingPdc.length + trainingFussball.length + trainingStellenChecken.length + trainingScoringLeiter.length + trainingDarts99.length + trainingBiomechanics.length})</span>
         </button>
+
+        <Link
+          href="/verwaltung/live-monitor"
+          data-ui-id="VERWALTUNG.NAV.LINK_LIVE_MONITOR"
+          className="r3-tab-btn inline-flex items-center gap-1.5"
+        >
+          <span>📺 Live-Monitor</span>
+          <ExternalLink size={13} />
+        </Link>
       </div>
 
       {statusMessage && (
@@ -384,7 +364,7 @@ export default function VerwaltungClient({
       {/* TAB 1: Spielberichte verwalten */}
       {activeTab === 'matches' && (
         <div className="space-y-4">
-          <div className="overflow-x-auto rounded-xl border border-white/10 bg-[#081022]">
+          <div className="r3-card p-5 r3-table-wrap">
             <table className="w-full text-left border-collapse text-sm">
               <thead>
                 <tr className="bg-white/5 border-b border-white/10 text-xs font-bold text-cyan-400">
@@ -472,7 +452,7 @@ export default function VerwaltungClient({
       {/* TAB 2: Spieler & Rollen */}
       {activeTab === 'players' && (
         <div className="space-y-4">
-          <div className="overflow-x-auto rounded-xl border border-white/10 bg-[#081022]">
+          <div className="r3-card p-5 r3-table-wrap">
             <table className="w-full text-left border-collapse text-sm">
               <thead>
                 <tr className="bg-white/5 border-b border-white/10 text-xs font-bold text-purple-400">

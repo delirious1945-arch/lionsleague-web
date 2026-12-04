@@ -108,7 +108,13 @@ export default function UnifiedBoardLiveClient({ initialBoardId = '1' }: Unified
   const [isHerbstmeisterActive, setIsHerbstmeisterActive] = useState<boolean>(
     () => Date.now() < HERBSTMEISTER_UNTIL_MS
   );
+  const [customBackgroundUrl, setCustomBackgroundUrl] = useState<string | null>(null);
   const loadedUiVersionRef = useRef<string | null>(null);
+  const isIdleRef = useRef<boolean>(true);
+
+  useEffect(() => {
+    isIdleRef.current = liveState.status === 'idle' || liveState.gameType === 'idle';
+  }, [liveState.status, liveState.gameType]);
 
   // Synchronisiere boardId mit URL / localStorage
   const handleSelectBoard = (b: string) => {
@@ -190,8 +196,13 @@ export default function UnifiedBoardLiveClient({ initialBoardId = '1' }: Unified
     return () => window.removeEventListener('storage', handleStorage);
   }, [boardId]);
 
-  // 3. API Polling alle 1.0s für externe Smart-TVs / Fire TV Sticks mit Cache-Busting
+  // 3. Adaptives API Polling für externe Smart-TVs / Fire TV Sticks:
+  //    - Aktives Spiel: 1.0s (sofortige Reaktion beim Werfen)
+  //    - Standby (Idle): 3.5s (~71% weniger Web- & DB-Anfragen im Leerlauf)
   useEffect(() => {
+    let active = true;
+    let timeoutId: ReturnType<typeof setTimeout> | null = null;
+
     const pollApi = async () => {
       try {
         const res = await fetch(`/api/live/board?board=${boardId}&_t=${Date.now()}`, {
@@ -213,15 +224,49 @@ export default function UnifiedBoardLiveClient({ initialBoardId = '1' }: Unified
                 return;
               }
             }
+            const nextIdle = data.status === 'idle' || data.gameType === 'idle';
+            isIdleRef.current = nextIdle;
             setLiveState((prev) => mergeIncomingLiveState(prev, data));
           }
         }
       } catch (e) {}
+
+      if (active) {
+        const nextDelayMs = isIdleRef.current ? 3500 : 1000;
+        timeoutId = setTimeout(pollApi, nextDelayMs);
+      }
     };
 
     pollApi();
-    const interval = setInterval(pollApi, 1000);
-    return () => clearInterval(interval);
+    return () => {
+      active = false;
+      if (timeoutId) clearTimeout(timeoutId);
+    };
+  }, [boardId]);
+
+  // 3b. Hintergrundbild-Sync alle 30s für Standard-Board-Cockpit & Standby (global oder pro Board)
+  useEffect(() => {
+    let active = true;
+    const fetchBackground = async () => {
+      try {
+        const res = await fetch(
+          `/api/live/background?board=${encodeURIComponent(boardId)}&_t=${Date.now()}`,
+          { cache: 'no-store' }
+        );
+        if (!res.ok) return;
+        const data = await res.json();
+        if (active) {
+          setCustomBackgroundUrl(typeof data?.url === 'string' && data.url ? data.url : null);
+        }
+      } catch {}
+    };
+
+    fetchBackground();
+    const interval = setInterval(fetchBackground, 30000);
+    return () => {
+      active = false;
+      clearInterval(interval);
+    };
   }, [boardId]);
 
   // 4. Client-Watchdog: Wenn seit mehr als 20 Sekunden keine Pakete mehr vom Tablet eintreffen -> Auto-Standby
@@ -269,7 +314,7 @@ export default function UnifiedBoardLiveClient({ initialBoardId = '1' }: Unified
         <div className="fixed inset-0 z-50 w-full h-full bg-[#040a1c] text-white overflow-hidden select-none font-sans">
           {/* Vollbild 16:9 Herbstmeister-Grafik für externe Oche-Monitore */}
           <Image
-            src="/herbstmeister-monitor.png"
+            src="/herbstmeister-monitor.webp"
             alt="Lions Weyhausen – Herbstmeister BBDV 2. Kreisklasse 7"
             fill
             sizes="100vw"
@@ -317,6 +362,65 @@ export default function UnifiedBoardLiveClient({ initialBoardId = '1' }: Unified
                 className={`w-8 h-8 rounded-lg font-mono text-xs font-black transition-all cursor-pointer ${
                   boardId === b
                     ? 'bg-gradient-to-b from-amber-300 to-amber-500 text-slate-950 shadow-[0_0_16px_rgba(251,191,36,0.7)] scale-105'
+                    : 'bg-slate-900/80 hover:bg-slate-800 text-slate-300 border border-white/15'
+                }`}
+              >
+                {b}
+              </button>
+            ))}
+          </div>
+        </div>
+      );
+    }
+
+    if (customBackgroundUrl) {
+      return (
+        <div className="fixed inset-0 z-50 w-full h-full bg-[#040711] text-white overflow-hidden select-none font-sans">
+          <img
+            src={customBackgroundUrl}
+            alt={`Lions Weyhausen Live-Monitor Board ${boardId}`}
+            className="absolute inset-0 w-full h-full object-cover"
+          />
+
+          {/* Dezente Kopfzeile: Board-Kennung links, Uhrzeit & Vollbild rechts */}
+          <div className="pointer-events-none absolute top-3 left-4 right-4 z-10 flex items-center justify-between gap-3">
+            <div className="pointer-events-auto flex items-center gap-2.5 px-3.5 py-1.5 rounded-full bg-[#040711]/70 backdrop-blur-md border border-emerald-400/35 shadow-[0_6px_24px_rgba(0,0,0,0.6)]">
+              <span className="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse shadow-[0_0_10px_rgba(16,185,129,0.9)]" />
+              <span className="text-sm sm:text-base font-black tracking-wider text-emerald-300 font-mono">
+                {playerInfo ? `${playerInfo.slug.toUpperCase()} · ${playerInfo.name}` : `BOARD ${boardId}`}
+              </span>
+              <span className="hidden sm:inline text-xs text-slate-300/90 font-mono border-l border-white/15 pl-2.5">
+                Warte auf nächstes Spiel...
+              </span>
+            </div>
+
+            <div className="pointer-events-auto flex items-center gap-2">
+              <div className="px-3 py-1.5 rounded-full bg-[#040711]/70 backdrop-blur-md border border-white/15 font-mono text-xs sm:text-sm text-slate-200 shadow-[0_6px_24px_rgba(0,0,0,0.6)]">
+                {currentTime}
+              </div>
+              <button
+                onClick={toggleFullscreen}
+                className="p-2 rounded-full bg-[#040711]/70 hover:bg-slate-900/90 backdrop-blur-md border border-white/15 text-slate-200 hover:text-emerald-300 transition-colors cursor-pointer shadow-[0_6px_24px_rgba(0,0,0,0.6)]"
+                title={isFullscreen ? 'Vollbild beenden' : 'Vollbild aktivieren'}
+                aria-label={isFullscreen ? 'Vollbild beenden' : 'Vollbild aktivieren'}
+              >
+                {isFullscreen ? <Minimize2 className="w-4 h-4" /> : <Maximize2 className="w-4 h-4" />}
+              </button>
+            </div>
+          </div>
+
+          {/* Kompakte Kanal-Leiste unten mittig */}
+          <div className="absolute bottom-3 left-1/2 -translate-x-1/2 z-10 flex items-center gap-2 px-4 py-1.5 rounded-2xl bg-[#040711]/75 backdrop-blur-md border border-white/15 shadow-[0_8px_30px_rgba(0,0,0,0.75)]">
+            <span className="text-[11px] text-slate-300 font-mono font-bold tracking-wider mr-1">
+              KANAL:
+            </span>
+            {['1', '2', '3', '4', '5'].map((b) => (
+              <button
+                key={b}
+                onClick={() => handleSelectBoard(b)}
+                className={`w-8 h-8 rounded-lg font-mono text-xs font-black transition-all cursor-pointer ${
+                  boardId === b
+                    ? 'bg-emerald-500 text-slate-950 shadow-[0_0_16px_rgba(16,185,129,0.7)] scale-105'
                     : 'bg-slate-900/80 hover:bg-slate-800 text-slate-300 border border-white/15'
                 }`}
               >
@@ -447,6 +551,7 @@ export default function UnifiedBoardLiveClient({ initialBoardId = '1' }: Unified
         currentTime={currentTime}
         isFullscreen={isFullscreen}
         onToggleFullscreen={toggleFullscreen}
+        stageImageSrc={customBackgroundUrl || undefined}
       />
     );
   }
@@ -475,6 +580,7 @@ export default function UnifiedBoardLiveClient({ initialBoardId = '1' }: Unified
         currentTime={currentTime}
         isFullscreen={isFullscreen}
         onToggleFullscreen={toggleFullscreen}
+        stageImageSrc={customBackgroundUrl || undefined}
       />
     );
   }
@@ -540,6 +646,7 @@ export default function UnifiedBoardLiveClient({ initialBoardId = '1' }: Unified
         currentTime={currentTime}
         isFullscreen={isFullscreen}
         onToggleFullscreen={toggleFullscreen}
+        stageImageSrc={customBackgroundUrl || undefined}
       />
     );
   }
@@ -615,6 +722,7 @@ export default function UnifiedBoardLiveClient({ initialBoardId = '1' }: Unified
         currentTime={currentTime}
         isFullscreen={isFullscreen}
         onToggleFullscreen={toggleFullscreen}
+        stageImageSrc={customBackgroundUrl || undefined}
       />
     );
   }

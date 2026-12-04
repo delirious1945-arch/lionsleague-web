@@ -117,86 +117,53 @@ export default function SettingsClient({
 
   return (
     <div className="space-y-6">
-      {/* Top Breadcrumb & Version 2.0 Badge */}
-      <div className="flex items-center justify-between text-xs pb-1">
-        <div className="flex items-center gap-2">
-          <Link
-            href="/?mode=ranking"
-            className="inline-flex items-center gap-1.5 text-slate-300 hover:text-cyan-400 bg-slate-900/80 hover:bg-slate-800 border border-white/10 px-3 py-1.5 rounded-xl transition-all font-bold text-xs shadow-sm"
-          >
-            <span>←</span> Zurück zum Dashboard
-          </Link>
-          <Link
-            href="/"
-            className="inline-flex items-center gap-1 text-slate-400 hover:text-slate-200 text-xs font-semibold px-2 py-1 transition-colors"
-          >
-            <span>🔄</span> Hauptmenü
-          </Link>
+      {/* Page Title (Ranking System 3.0) */}
+      <section className="r3-page-title !mb-2">
+        <div>
+          <span className="r3-pill r3-pill-gold">ADMIN · KONFIGURATION</span>
+          <h1>Optionen &amp; Gewichtungen</h1>
+          <p>
+            Feinjustierung der 5 Bewertungskategorien, Spieler registrieren, Passwort-Reset &amp; Rollen verwalten.
+          </p>
         </div>
-        <span className="text-[10px] font-black bg-cyan-500/15 text-cyan-300 border border-cyan-400/30 px-2 py-0.5 rounded font-mono">
-          VERSION 2.0
-        </span>
-      </div>
-
-      {/* Title */}
-      <div>
-        <h1 className="text-2xl font-black text-white tracking-wide flex items-center gap-2">
-
-          <span>⚙️</span> Einstellungen & Punktegewichtungen
-        </h1>
-        <p className="text-sm text-slate-400 mt-1">
-          Feinjustierung der 5 Bewertungskategorien, Spieler registrieren & Rollen verwalten.
-        </p>
-      </div>
+      </section>
 
       {/* Tabs */}
-      <div className="flex flex-wrap gap-2 border-b border-white/10 pb-2">
+      <div className="r3-tabs">
         <button
+          type="button"
           onClick={() => setActiveTab('weights')}
-          className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold transition-all ${
-            activeTab === 'weights'
-              ? 'bg-cyan-500/20 text-cyan-300 border border-cyan-500/40 shadow-sm'
-              : 'text-slate-400 hover:text-white hover:bg-white/5'
-          }`}
+          className={`r3-tab-btn ${activeTab === 'weights' ? 'active' : ''}`}
         >
           <Sliders className="w-3.5 h-3.5" />
           Kategorie-Gewichtung
         </button>
 
         <button
+          type="button"
           onClick={() => setActiveTab('addPlayer')}
-          className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold transition-all ${
-            activeTab === 'addPlayer'
-              ? 'bg-blue-600/25 text-blue-300 border border-blue-500/40 shadow-sm'
-              : 'text-slate-400 hover:text-white hover:bg-white/5'
-          }`}
+          className={`r3-tab-btn ${activeTab === 'addPlayer' ? 'active' : ''}`}
         >
           <UserPlus className="w-3.5 h-3.5" />
           Spieler registrieren
         </button>
 
         <button
+          type="button"
           onClick={() => setActiveTab('pwReset')}
-          className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold transition-all ${
-            activeTab === 'pwReset'
-              ? 'bg-amber-500/20 text-amber-300 border border-amber-500/40 shadow-sm'
-              : 'text-slate-400 hover:text-white hover:bg-white/5'
-          }`}
+          className={`r3-tab-btn ${activeTab === 'pwReset' ? 'active-gold' : ''}`}
         >
           <KeyRound className="w-3.5 h-3.5" />
           Passwort-Reset
         </button>
 
         <button
+          type="button"
           onClick={() => setActiveTab('roles')}
-          className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold transition-all ${
-            activeTab === 'roles'
-              ? 'bg-purple-600/25 text-purple-300 border border-purple-500/40 shadow-sm'
-              : 'text-slate-400 hover:text-white hover:bg-white/5'
-          }`}
+          className={`r3-tab-btn ${activeTab === 'roles' ? 'active-gold' : ''}`}
         >
           <ShieldCheck className="w-3.5 h-3.5" />
-          Rollen & Admin
+          Rollen &amp; Admin
         </button>
       </div>
 

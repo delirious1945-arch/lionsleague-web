@@ -312,7 +312,7 @@ export default function HolographicAdventskalenderCockpit({
       className="ak-hall-root forced-dark"
       style={
         {
-          '--hall-image': "url('/images/adventskalender-hall.png')",
+          '--hall-image': "url('/images/adventskalender-hall.webp')",
         } as React.CSSProperties
       }
     >

@@ -119,17 +119,17 @@ export default function PlayerPulseAmpel({
   sourceNote?: string;
 }) {
   return (
-    <section className="bg-[#071022] border border-cyan-500/25 rounded-2xl p-4 sm:p-5 shadow-xl space-y-4">
+    <section className="r3-card p-5 space-y-4">
       {/* Kopfzeile mit Gesamt-Ampel-Überblick */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 border-b border-white/10 pb-3.5">
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 border-b border-[rgba(164,187,215,0.12)] pb-3.5">
         <div>
-          <h3 className="text-base sm:text-lg font-black text-white flex items-center gap-2">
-            <span>🚦</span>
-            <span>6 Key Facts & Leistungs-Ampel für {playerName}</span>
+          <span className="r3-eyebrow">PLAYER PULSE · 3-SÄULEN-AMPEL</span>
+          <h3 className="r3-font-display text-base sm:text-lg font-extrabold text-white mt-1">
+            6 Key Facts für {playerName}
           </h3>
-          <p className="text-xs text-slate-400 mt-0.5">
+          <p className="text-xs text-[#8794a7] mt-0.5">
             {sourceNote ||
-              'Kanalisierte Auswertung aus Liga-Einzeln, neuen 100%-Doppel-Werferdaten und Trainingsmodulen.'}
+              'Kanalisierte Auswertung aus Liga-Einzeln, 100%-Doppel-Werferdaten und Trainingsmodulen.'}
           </p>
         </div>
 
@@ -157,13 +157,13 @@ export default function PlayerPulseAmpel({
           return (
             <div
               key={col.id}
-              className={`bg-gradient-to-b ${st.columnBg} border ${st.columnBorder} rounded-2xl p-4 flex flex-col gap-3 shadow-lg`}
+              className={`bg-gradient-to-b ${st.columnBg} border ${st.columnBorder} rounded-xl p-4 flex flex-col gap-3`}
             >
               {/* Säulen-Header */}
               <div className={`flex items-center justify-between gap-2 pb-2.5 border-b ${st.headerBorder}`}>
                 <div>
-                  <h4 className="text-sm font-black text-white">{col.title}</h4>
-                  <p className="text-[11px] text-slate-400">{col.subtitle}</p>
+                  <h4 className="r3-font-display text-sm font-extrabold text-white">{col.title}</h4>
+                  <p className="text-[11px] text-[#8794a7]">{col.subtitle}</p>
                 </div>
                 <TrafficLightDots active={col.status} />
               </div>

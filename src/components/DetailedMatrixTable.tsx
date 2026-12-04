@@ -1,9 +1,9 @@
 'use client';
 
 import React, { useState } from 'react';
+import Link from 'next/link';
 import PlayerAvatar from './PlayerAvatar';
 import { LeaderboardEntry } from '@/lib/data';
-import { Table as TableIcon } from 'lucide-react';
 
 interface DetailedMatrixTableProps {
   leaderboard: LeaderboardEntry[];
@@ -58,164 +58,170 @@ export default function DetailedMatrixTable({
     return sortAsc ? res : -res;
   });
 
+  const sortIndicator = (field: SortField) => {
+    if (sortField !== field) return null;
+    return <span className="ml-1 text-[#47d2f3]">{sortAsc ? '↑' : '↓'}</span>;
+  };
+
   return (
-    <div className="lions-card p-5 mt-6" id="rangliste">
-      {/* Header & Controls */}
-      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 border-b border-white/5 pb-4 mb-4">
-        <div className="flex items-center gap-2">
-          <TableIcon className="w-4 h-4 text-cyan-400" />
-          <div>
-            <h3 className="text-sm font-black tracking-wider uppercase text-white">
-              Vollständige Punkte-Aufschlüsselung
-            </h3>
-            <p className="text-[11px] text-slate-400">
-              Offizielle Rangliste nach Formel & Specials
-            </p>
-          </div>
+    <section className="r3-card p-5" id="rangliste">
+      {/* Header & Team-Filter */}
+      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 mb-5">
+        <div>
+          <span className="r3-eyebrow">DETAILAUSWERTUNG · FORMEL &amp; SPECIALS</span>
+          <h2 className="r3-font-display text-lg font-extrabold text-white tracking-tight mt-1">
+            Spieler-Matrix
+          </h2>
         </div>
 
-        {/* Team Filter Buttons (professionell ohne Tier-Emojis) */}
-        <div className="flex items-center gap-1.5 bg-slate-900 p-1 rounded-xl border border-white/10 text-xs font-bold">
-          <button
-            onClick={() => setFilterTeam('ALL')}
-            className={`px-3 py-1 rounded-lg transition-colors ${
-              filterTeam === 'ALL'
-                ? 'bg-blue-600 text-white shadow'
-                : 'text-slate-400 hover:text-white'
-            }`}
-          >
-            Alle Teams
-          </button>
-          <button
-            onClick={() => setFilterTeam('A-Team')}
-            className={`px-3 py-1 rounded-lg transition-colors ${
-              filterTeam === 'A-Team'
-                ? 'bg-blue-600/30 text-blue-300 border border-blue-500/40'
-                : 'text-slate-400 hover:text-white'
-            }`}
-          >
-            A-Team
-          </button>
-          <button
-            onClick={() => setFilterTeam('B-Team')}
-            className={`px-3 py-1 rounded-lg transition-colors ${
-              filterTeam === 'B-Team'
-                ? 'bg-slate-400/20 text-slate-200 border border-slate-400/30'
-                : 'text-slate-400 hover:text-white'
-            }`}
-          >
-            B-Team
-          </button>
+        <div className="r3-tabs">
+          {[
+            { id: 'ALL', label: 'Alle Teams' },
+            { id: 'A-Team', label: 'A-Team' },
+            { id: 'B-Team', label: 'B-Team' },
+          ].map((t) => (
+            <button
+              key={t.id}
+              type="button"
+              onClick={() => setFilterTeam(t.id)}
+              className={`r3-tab-btn !py-1.5 !px-3 ${
+                filterTeam === t.id ? 'active' : ''
+              }`}
+            >
+              {t.label}
+            </button>
+          ))}
         </div>
       </div>
 
-      {/* Exakte Tabelle wie auf dem Bild */}
-      <div className="overflow-x-auto">
-        <table className="w-full text-left text-xs border-collapse">
+      {/* Tabelle */}
+      <div className="r3-table-wrap">
+        <table className="r3-table min-w-[760px]">
           <thead>
-            <tr className="border-b border-white/10 text-[11px] font-extrabold uppercase tracking-wider text-slate-400 select-none">
+            <tr className="select-none">
               <th
                 onClick={() => handleSort('rank')}
-                className="py-3 px-3 cursor-pointer hover:text-white w-10"
+                className="cursor-pointer hover:text-white w-14"
               >
-                #
+                RANG{sortIndicator('rank')}
               </th>
               <th
                 onClick={() => handleSort('player_name')}
-                className="py-3 px-4 cursor-pointer hover:text-white"
+                className="cursor-pointer hover:text-white"
               >
-                SPIELER
+                SPIELER{sortIndicator('player_name')}
               </th>
               <th
                 onClick={() => handleSort('match_count')}
-                className="py-3 px-3 text-center cursor-pointer hover:text-white"
+                className="text-center cursor-pointer hover:text-white"
               >
-                SPIELE
+                SPIELE{sortIndicator('match_count')}
               </th>
               <th
                 onClick={() => handleSort('pts_win_w')}
-                className="py-3 px-3 text-right cursor-pointer hover:text-white text-slate-400 font-bold"
+                className="text-right cursor-pointer hover:text-white"
               >
-                SIEG (50%)
+                SIEG (50%){sortIndicator('pts_win_w')}
               </th>
               <th
                 onClick={() => handleSort('pts_avg_w')}
-                className="py-3 px-3 text-right cursor-pointer hover:text-white text-slate-400 font-bold"
+                className="text-right cursor-pointer hover:text-white"
               >
-                AVG (20%)
+                AVG (20%){sortIndicator('pts_avg_w')}
               </th>
               <th
                 onClick={() => handleSort('pts_9_18_w')}
-                className="py-3 px-3 text-right cursor-pointer hover:text-white text-slate-400 font-bold"
+                className="text-right cursor-pointer hover:text-white"
               >
-                9/18D (15%)
+                9/18D (15%){sortIndicator('pts_9_18_w')}
               </th>
               <th
                 onClick={() => handleSort('pts_scores_w')}
-                className="py-3 px-3 text-right cursor-pointer hover:text-white text-slate-400 font-bold"
+                className="text-right cursor-pointer hover:text-white"
               >
-                SCORES (15%)
+                SCORES (15%){sortIndicator('pts_scores_w')}
               </th>
               <th
                 onClick={() => handleSort('total_specials_bonus')}
-                className="py-3 px-3 text-right cursor-pointer text-emerald-400 font-extrabold"
+                className="text-right cursor-pointer !text-[#4fd39a]"
               >
-                SPECIALS
+                SPECIALS{sortIndicator('total_specials_bonus')}
               </th>
               <th
                 onClick={() => handleSort('final_rating')}
-                className="py-3 px-4 text-right cursor-pointer text-cyan-400 font-black tracking-wide"
+                className="text-right cursor-pointer !text-[#47d2f3]"
               >
-                GESAMT
+                RATING{sortIndicator('final_rating')}
               </th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-white/5 font-medium">
+          <tbody>
             {sorted.map((p) => {
               const specStr =
                 p.total_specials_bonus > 0
                   ? `+${p.total_specials_bonus.toFixed(2)}`
-                  : '-';
+                  : '—';
+              const rankTone =
+                p.rank === 1
+                  ? 'r3-rank-1'
+                  : p.rank === 2
+                  ? 'r3-rank-2'
+                  : p.rank === 3
+                  ? 'r3-rank-3'
+                  : '';
 
               return (
-                <tr
-                  key={p.player_name}
-                  className="hover:bg-white/[0.03] transition-colors"
-                >
-                  <td className="py-3.5 px-3 font-black text-slate-400 text-sm">
-                    {p.rank}
+                <tr key={p.player_name}>
+                  <td>
+                    <span className={`r3-rank-badge ${rankTone}`}>
+                      {String(p.rank).padStart(2, '0')}
+                    </span>
                   </td>
-                  <td className="py-3.5 px-4">
-                    <div className="flex items-center gap-3">
+                  <td>
+                    <Link
+                      href={`/spieler?player=${encodeURIComponent(p.player_name)}`}
+                      className="flex items-center gap-3 group"
+                    >
                       <PlayerAvatar
                         name={p.player_name}
                         size={32}
-                        borderColor="#334155"
+                        borderColor={
+                          p.rank === 1
+                            ? '#47d2f3'
+                            : p.rank === 3
+                            ? '#f5b74f'
+                            : '#334155'
+                        }
                       />
-                      <span className="font-bold text-white text-sm">
-                        {p.player_name}
-                      </span>
-                    </div>
+                      <div>
+                        <strong className="block text-[13px] font-bold text-[#eef4fa] group-hover:text-[#47d2f3] transition-colors">
+                          {p.player_name}
+                        </strong>
+                        <small className="block text-[10px] font-semibold uppercase tracking-wider text-[#6e7d92]">
+                          {p.team}
+                        </small>
+                      </div>
+                    </Link>
                   </td>
-                  <td className="py-3.5 px-3 text-center text-slate-300 font-semibold text-sm">
+                  <td className="text-center font-semibold text-[#cbd5e1]">
                     {p.match_count}
                   </td>
-                  <td className="py-3.5 px-3 text-right font-mono text-slate-300 font-semibold text-sm">
+                  <td className="text-right font-mono font-semibold text-[#cbd5e1]">
                     {p.pts_win_w.toFixed(2)}
                   </td>
-                  <td className="py-3.5 px-3 text-right font-mono text-slate-300 font-semibold text-sm">
+                  <td className="text-right font-mono font-semibold text-[#cbd5e1]">
                     {p.pts_avg_w.toFixed(2)}
                   </td>
-                  <td className="py-3.5 px-3 text-right font-mono text-slate-300 font-semibold text-sm">
+                  <td className="text-right font-mono font-semibold text-[#cbd5e1]">
                     {p.pts_9_18_w.toFixed(2)}
                   </td>
-                  <td className="py-3.5 px-3 text-right font-mono text-slate-300 font-semibold text-sm">
+                  <td className="text-right font-mono font-semibold text-[#cbd5e1]">
                     {p.pts_scores_w.toFixed(2)}
                   </td>
-                  <td className="py-3.5 px-3 text-right font-mono font-bold text-emerald-400 text-sm">
+                  <td className="text-right font-mono font-bold text-[#4fd39a]">
                     {specStr}
                   </td>
-                  <td className="py-3.5 px-4 text-right font-mono font-black text-cyan-400 text-base">
+                  <td className="text-right r3-font-display font-extrabold text-[#47d2f3] text-[15px]">
                     {p.final_rating.toFixed(2)}
                   </td>
                 </tr>
@@ -226,18 +232,18 @@ export default function DetailedMatrixTable({
       </div>
 
       {/* Fußzeile mit offizieller Formel-Erklärung */}
-      <div className="mt-4 pt-3 border-t border-white/5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2 text-[11px] text-slate-400">
+      <div className="mt-4 pt-3.5 border-t border-[rgba(164,187,215,0.1)] flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2 text-xs text-[#8794a7]">
         <div>
-          <span className="font-bold text-slate-300">Formel: </span>
-          <span className="italic">
+          <span className="font-bold text-[#cbd5e1]">Formel: </span>
+          <span>
             Gesamt = Sieg (50%) + Avg (20%) + 9/18D (15%) + Scores (15%) + Specials
           </span>
         </div>
-        <div className="text-slate-400">
+        <div>
           Max. Basiswertung pro Spiel:{' '}
-          <span className="font-bold text-slate-200">6,45 Pkt</span> (+ Specials)
+          <span className="font-bold text-[#eef4fa]">6,45 Pkt</span> (+ Specials)
         </div>
       </div>
-    </div>
+    </section>
   );
 }
