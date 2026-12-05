@@ -20,10 +20,36 @@ export interface Connect4LiveData {
   activePlayer?: Connect4PlayerId;
   darts?: number;
   turns?: number;
-  columnTargets?: number[];
+  columnTargets?: Array<string | number>;
   winner?: Connect4PlayerId | 'draw' | null;
   winningLine?: Connect4Coord[];
   justRotated?: boolean;
+}
+
+export type Connect4TargetKind = 'single' | 'double' | 'triple' | 'sbull' | 'bull';
+
+export interface ParsedConnect4Target {
+  raw: string;
+  label: string;
+  kicker: string;
+  kind: Connect4TargetKind;
+}
+
+export function parseConnect4Target(target: string | number): ParsedConnect4Target {
+  const raw = String(target).trim().toUpperCase();
+  if (raw === 'BULL' || raw === 'DB' || raw === '50') {
+    return { raw: 'BULL', label: 'BULL', kicker: '50 · BULL', kind: 'bull' };
+  }
+  if (raw === 'S-BULL' || raw === 'SBULL' || raw === 'SB' || raw === '25') {
+    return { raw: 'S-BULL', label: 'S-BULL', kicker: '25 · SINGLE', kind: 'sbull' };
+  }
+  if (/^T\d{1,2}$/.test(raw)) {
+    return { raw, label: raw, kicker: 'TRIPLE', kind: 'triple' };
+  }
+  if (/^D\d{1,2}$/.test(raw)) {
+    return { raw, label: raw, kicker: 'DOPPEL', kind: 'double' };
+  }
+  return { raw, label: raw, kicker: 'ZIEL', kind: 'single' };
 }
 
 interface HolographicConnect4CockpitProps {
@@ -90,8 +116,8 @@ export default function HolographicConnect4Cockpit({
       : createFallbackBoard();
   const columnTargets =
     Array.isArray(data.columnTargets) && data.columnTargets.length === COLS
-      ? data.columnTargets
-      : [18, 4, 12, 9, 20, 7, 15];
+      ? data.columnTargets.map(String)
+      : ['18', 'D16', '12', 'BULL', 'T20', '7', '15'];
   const activePlayer: Connect4PlayerId = data.activePlayer === 2 ? 2 : 1;
   const turns = Number(data.turns || 0);
   const turnsUntilRotation = TURNS_PER_ROTATION - (turns % TURNS_PER_ROTATION);
@@ -161,9 +187,6 @@ export default function HolographicConnect4Cockpit({
               <Mark player={1} playerName={p1Name} />
             </div>
             {winner === 1 && <div className="turn-badge">🏆 SIEGER!</div>}
-            <div className="large-mark">
-              <Mark player={1} playerName={p1Name} />
-            </div>
           </div>
 
           <div className="arena-board">
@@ -176,7 +199,7 @@ export default function HolographicConnect4Cockpit({
                 </strong>
               ) : (
                 <>
-                  <span>↻</span> NEUE ZAHLEN IN <strong>{turnsUntilRotation}</strong>{' '}
+                  <span>↻</span> NEUE ZIELE IN <strong>{turnsUntilRotation}</strong>{' '}
                   {turnsUntilRotation === 1 ? 'AUFNAHME' : 'AUFNAHMEN'}
                 </>
               )}
@@ -185,15 +208,22 @@ export default function HolographicConnect4Cockpit({
             <div className="game-grid">
               {columnTargets.map((target, column) => {
                 const isFull = board[0]?.[column] !== null;
+                const parsed = parseConnect4Target(target);
                 return (
                   <div
-                    className={`column-head ${isFull ? 'col-full' : ''} ${
+                    className={`column-head target-${parsed.kind} ${isFull ? 'col-full' : ''} ${
                       justRotated ? 'just-rotated' : ''
                     } flex flex-col items-center justify-center`}
-                    key={`target-${column}-${target}`}
+                    key={`target-${column}-${parsed.raw}`}
                   >
-                    <span className="target-kicker">{isFull ? 'VOLL' : 'ZIEL'}</span>
-                    <strong>{target}</strong>
+                    <span className="target-kicker">{isFull ? 'VOLL' : parsed.kicker}</span>
+                    <strong
+                      className={
+                        parsed.kind === 'sbull' || parsed.kind === 'bull' ? 'is-text-target' : ''
+                      }
+                    >
+                      {parsed.label}
+                    </strong>
                   </div>
                 );
               })}
@@ -232,16 +262,13 @@ export default function HolographicConnect4Cockpit({
               <Mark player={2} playerName={p2Name} />
             </div>
             {winner === 2 && <div className="turn-badge">🏆 SIEGER!</div>}
-            <div className="large-mark">
-              <Mark player={2} playerName={p2Name} />
-            </div>
           </div>
         </section>
 
         <footer className="arena-footer">
           <span>DARTS FUN ARENA</span>
           <p>
-            <i /> 4 IN EINER REIHE GEWINNT · JEDER TREFFER = 1 CHIP · ZAHLENWECHSEL ALLE 3 AUFNAHMEN
+            <i /> 4 IN EINER REIHE GEWINNT · JEDER TREFFER = 1 CHIP · ZIELWECHSEL ALLE 3 AUFNAHMEN
           </p>
           <span>CONNECT 4</span>
         </footer>

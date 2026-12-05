@@ -20,6 +20,7 @@ import {
   isPlayerSlug,
   isValidBoardId,
 } from '@/lib/playerSlugs';
+import { parseConnect4Target } from '@/components/HolographicConnect4Cockpit';
 import '@/components/SpecialGameHeader.css';
 import './connect4.css';
 
@@ -36,7 +37,7 @@ interface Connect4Snapshot {
   activePlayer: Connect4PlayerId;
   darts: number;
   turns: number;
-  columnTargets: number[];
+  columnTargets: string[];
   winner: Connect4PlayerId | 'draw' | null;
   winningLine: Connect4Coord[];
 }
@@ -59,16 +60,60 @@ function cloneBoard(board: Connect4Cell[][]): Connect4Cell[][] {
   return board.map((row) => [...row]);
 }
 
-function generateRandomColumnTargets(previous?: number[]): number[] {
-  const pool = Array.from({ length: 20 }, (_, i) => i + 1); // 1..20 (kein Bullseye!)
-  for (let i = pool.length - 1; i > 0; i--) {
+function shuffleArray<T>(items: T[]): T[] {
+  const copy = [...items];
+  for (let i = copy.length - 1; i > 0; i--) {
     const j = Math.floor(Math.random() * (i + 1));
-    [pool[i], pool[j]] = [pool[j], pool[i]];
+    [copy[i], copy[j]] = [copy[j], copy[i]];
   }
-  const next = pool.slice(0, COLS);
-  // Verhindern, dass exakt dieselbe Reihenfolge erneut erscheint
-  if (previous && previous.every((v, idx) => v === next[idx])) {
-    return pool.slice(1, COLS + 1);
+  return copy;
+}
+
+function generateRandomColumnTargets(previous?: Array<string | number>): string[] {
+  const numbers = shuffleArray(Array.from({ length: 20 }, (_, i) => i + 1));
+  const usedBaseNumbers = new Set<number>();
+  const picked: string[] = [];
+
+  // 1–2 Doppel-Segmente
+  const doubleCount = Math.random() < 0.45 ? 2 : 1;
+  for (const num of numbers) {
+    if (picked.length >= doubleCount) break;
+    usedBaseNumbers.add(num);
+    picked.push(`D${num}`);
+  }
+
+  // 1 Triple-Segment (mit abweichender Grundzahl)
+  const tripleCandidates = shuffleArray(numbers.filter((n) => !usedBaseNumbers.has(n)));
+  if (tripleCandidates.length > 0) {
+    const tNum = tripleCandidates[0];
+    usedBaseNumbers.add(tNum);
+    picked.push(`T${tNum}`);
+  }
+
+  // Bull oder Single Bull (gelegentlich auch beide)
+  const bullRoll = Math.random();
+  if (bullRoll < 0.42) {
+    picked.push('BULL');
+  } else if (bullRoll < 0.84) {
+    picked.push('S-BULL');
+  } else {
+    picked.push('BULL', 'S-BULL');
+  }
+
+  // Restliche Spalten mit klassischen Single-Segmenten (1–20) auffüllen
+  const singleCandidates = shuffleArray(numbers.filter((n) => !usedBaseNumbers.has(n)));
+  for (const sNum of singleCandidates) {
+    if (picked.length >= COLS) break;
+    picked.push(String(sNum));
+  }
+
+  const next = shuffleArray(picked.slice(0, COLS));
+  if (
+    previous &&
+    previous.length === COLS &&
+    previous.every((v, idx) => String(v).toUpperCase() === next[idx])
+  ) {
+    return [...next.slice(1), next[0]];
   }
   return next;
 }
@@ -167,13 +212,12 @@ function Icon({
   name,
   size = 20,
 }: {
-  name: 'undo' | 'miss' | 'next';
+  name: 'undo' | 'miss';
   size?: number;
 }) {
   const paths = {
     undo: <path d="M9 7 4 12l5 5M5 12h8a6 6 0 1 1 0 12h-2" />,
     miss: <path d="m6 6 12 12M18 6 6 18" />,
-    next: <path d="m8 5 7 7-7 7M18 5v14" />,
   };
   return (
     <svg
@@ -230,7 +274,7 @@ function GameGrid({
   interactive = false,
 }: {
   board: Connect4Cell[][];
-  targets: number[];
+  targets: string[];
   winningLine: Connect4Coord[];
   justRotated: boolean;
   p1Name: string;
@@ -246,19 +290,22 @@ function GameGrid({
     <div className={`game-grid ${interactive ? 'is-interactive' : ''}`}>
       {targets.map((target, column) => {
         const isFull = board[0][column] !== null;
+        const parsed = parseConnect4Target(target);
         return (
           <button
             type="button"
-            className={`column-head ${isFull ? 'col-full' : ''} ${
+            className={`column-head target-${parsed.kind} ${isFull ? 'col-full' : ''} ${
               justRotated ? 'just-rotated' : ''
             }`}
-            key={`target-${column}-${target}`}
+            key={`target-${column}-${parsed.raw}`}
             onClick={() => onColumn?.(column)}
             disabled={!interactive || isFull}
-            aria-label={`Treffer auf Segment ${target} eintragen`}
+            aria-label={`Treffer auf ${parsed.kicker} ${parsed.label} eintragen`}
           >
-            <span className="target-kicker">{isFull ? 'VOLL' : 'ZIEL'}</span>
-            <strong>{target}</strong>
+            <span className="target-kicker">{isFull ? 'VOLL' : parsed.kicker}</span>
+            <strong className={parsed.kind === 'sbull' || parsed.kind === 'bull' ? 'is-text-target' : ''}>
+              {parsed.label}
+            </strong>
             {interactive && <span className="tap-hint">{isFull ? 'GESPERRT' : 'ANTIPPEN'}</span>}
           </button>
         );
@@ -362,7 +409,15 @@ export default function Connect4Client({ players: dbPlayers, currentUser }: Conn
   const [activePlayer, setActivePlayer] = useState<Connect4PlayerId>(1);
   const [darts, setDarts] = useState<number>(0);
   const [turns, setTurns] = useState<number>(0);
-  const [columnTargets, setColumnTargets] = useState<number[]>(() => [18, 4, 12, 9, 20, 7, 15]);
+  const [columnTargets, setColumnTargets] = useState<string[]>(() => [
+    '18',
+    'D16',
+    '12',
+    'BULL',
+    'T20',
+    '7',
+    '15',
+  ]);
   const [winner, setWinner] = useState<Connect4PlayerId | 'draw' | null>(null);
   const [winningLine, setWinningLine] = useState<Connect4Coord[]>([]);
   const [history, setHistory] = useState<Connect4Snapshot[]>([]);
@@ -591,6 +646,39 @@ export default function Connect4Client({ players: dbPlayers, currentUser }: Conn
     if (soundEnabled) playConnect4Sound(kind);
   };
 
+  const advanceAfterDart = (nextBoard: Connect4Cell[][], wasHit: boolean) => {
+    const nextDarts = darts + 1;
+
+    if (nextDarts < 3) {
+      setBoard(nextBoard);
+      setDarts(nextDarts);
+      setRotationBanner(null);
+      triggerSound(wasHit ? 'drop' : 'miss');
+      return;
+    }
+
+    // Nach 3 Eingaben automatisch Zug beenden und zum Gegner wechseln
+    const nextTurns = turns + 1;
+    setBoard(nextBoard);
+    setDarts(0);
+    setActivePlayer((v) => (v === 1 ? 2 : 1));
+    setTurns(nextTurns);
+
+    // Nach jeder 3. gespielten Aufnahme: 7 neue Zufallsziele (Single, Doppel, Triple, Single Bull & Bull)
+    if (nextTurns > 0 && nextTurns % TURNS_PER_ROTATION === 0) {
+      const freshTargets = generateRandomColumnTargets(columnTargets);
+      setColumnTargets(freshTargets);
+      setJustRotated(true);
+      setRotationBanner('🔄 ZIELWECHSEL! Neue Segmente (inkl. Doppel, Triple & Bull)!');
+      triggerSound(wasHit ? 'drop' : 'miss');
+      setTimeout(() => triggerSound('rotate'), 140);
+      setTimeout(() => setJustRotated(false), 750);
+    } else {
+      setRotationBanner(null);
+      triggerSound(wasHit ? 'drop' : 'miss');
+    }
+  };
+
   const recordHit = (column: number) => {
     if (winner || darts >= 3) return;
     const revRow = [...board].reverse().findIndex((row) => row[column] === null);
@@ -602,29 +690,33 @@ export default function Connect4Client({ players: dbPlayers, currentUser }: Conn
     nextBoard[realRow][column] = activePlayer;
 
     const winLine = checkConnect4Win(nextBoard, activePlayer);
-    setBoard(nextBoard);
-    setDarts((v) => v + 1);
-    setRotationBanner(null);
-
     if (winLine) {
+      setBoard(nextBoard);
+      setDarts((v) => v + 1);
+      setRotationBanner(null);
       setWinner(activePlayer);
       setWinningLine(winLine);
       triggerSound('win');
-    } else if (isBoardFull(nextBoard)) {
+      return;
+    }
+
+    if (isBoardFull(nextBoard)) {
+      setBoard(nextBoard);
+      setDarts((v) => v + 1);
+      setRotationBanner(null);
       setWinner('draw');
       setWinningLine([]);
       triggerSound('win');
-    } else {
-      triggerSound('drop');
+      return;
     }
+
+    advanceAfterDart(nextBoard, true);
   };
 
   const handleMiss = () => {
     if (winner || darts >= 3) return;
     pushHistory();
-    setDarts((v) => v + 1);
-    setRotationBanner(null);
-    triggerSound('miss');
+    advanceAfterDart(board, false);
   };
 
   const undo = () => {
@@ -637,28 +729,9 @@ export default function Connect4Client({ players: dbPlayers, currentUser }: Conn
     setColumnTargets(prev.columnTargets);
     setWinner(prev.winner);
     setWinningLine(prev.winningLine);
+    setRotationBanner(null);
+    setJustRotated(false);
     setHistory((items) => items.slice(0, -1));
-  };
-
-  const finishTurn = () => {
-    if (winner) return;
-    pushHistory();
-    const nextTurns = turns + 1;
-    setDarts(0);
-    setActivePlayer((v) => (v === 1 ? 2 : 1));
-    setTurns(nextTurns);
-
-    // Nach jeder 3. gespielten Aufnahme: 7 neue Zufallszahlen (1–20, kein Bull)!
-    if (nextTurns > 0 && nextTurns % TURNS_PER_ROTATION === 0) {
-      const freshTargets = generateRandomColumnTargets(columnTargets);
-      setColumnTargets(freshTargets);
-      setJustRotated(true);
-      setRotationBanner('🔄 ZAHLENWECHSEL! Neue Segmente für alle 7 Spalten!');
-      triggerSound('rotate');
-      setTimeout(() => setJustRotated(false), 750);
-    } else {
-      setRotationBanner(null);
-    }
   };
 
   const startNewGame = (
@@ -706,7 +779,11 @@ export default function Connect4Client({ players: dbPlayers, currentUser }: Conn
     setActivePlayer(cachedResume.activePlayer || 1);
     setDarts(cachedResume.darts || 0);
     setTurns(cachedResume.turns || 0);
-    setColumnTargets(cachedResume.columnTargets || generateRandomColumnTargets());
+    setColumnTargets(
+      Array.isArray(cachedResume.columnTargets) && cachedResume.columnTargets.length === COLS
+        ? cachedResume.columnTargets.map(String)
+        : generateRandomColumnTargets()
+    );
     setWinner(null);
     setWinningLine([]);
     setHistory([]);
@@ -904,8 +981,9 @@ export default function Connect4Client({ players: dbPlayers, currentUser }: Conn
                   Darts Connect 4 einrichten
                 </h1>
                 <p className="text-xs sm:text-sm text-slate-400 mt-1">
-                  Spielpaarung festlegen (7×6 Schwerkraft-Gitter, Zahlenwechsel alle 3 Aufnahmen) –
-                  der gekoppelte Monitor ({boardDisplayName}) aktualisiert sich automatisch.
+                  Spielpaarung festlegen (7×6 Schwerkraft-Gitter, automatischer Zugwechsel nach 3
+                  Würfen, Zielwechsel inkl. Doppel, Triple &amp; Bull alle 3 Aufnahmen) – der
+                  gekoppelte Monitor ({boardDisplayName}) aktualisiert sich automatisch.
                 </p>
               </div>
 
@@ -1022,7 +1100,7 @@ export default function Connect4Client({ players: dbPlayers, currentUser }: Conn
                 <div>
                   <span className="rotate-symbol">↻</span>
                   <span>
-                    <small>NÄCHSTER ZAHLENWECHSEL (1–20)</small>
+                    <small>NÄCHSTER ZIELWECHSEL</small>
                     {rotationBanner ? (
                       <strong className="text-xs text-cyan-200">{rotationBanner}</strong>
                     ) : (
@@ -1116,17 +1194,6 @@ export default function Connect4Client({ players: dbPlayers, currentUser }: Conn
                   <span>
                     <small>DART</small>DANEBEN
                   </span>
-                </button>
-                <button
-                  type="button"
-                  onClick={finishTurn}
-                  disabled={Boolean(winner)}
-                  className="primary"
-                >
-                  <span>
-                    <small>AUFNAHME</small>ABSCHLIESSEN
-                  </span>
-                  <Icon name="next" />
                 </button>
               </footer>
             </main>
