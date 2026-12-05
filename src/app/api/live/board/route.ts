@@ -93,6 +93,48 @@ const inMemoryFallback: Record<string, UnifiedLiveState> = {
   '5': defaultState('5'),
 };
 
+// Normalisiert gespeicherte JSONB-Payloads (inkl. Schutz gegen doppelt serialisierte Strings/Arrays)
+function unwrapStoredPayload(
+  raw: unknown,
+  boardId: string,
+  sessionId: string,
+  gameType: string,
+  status: string
+): Record<string, any> {
+  let obj: Record<string, any> = {};
+  try {
+    if (typeof raw === 'string') {
+      const parsed = JSON.parse(raw);
+      if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
+        obj = parsed;
+      }
+    } else if (Array.isArray(raw)) {
+      for (const item of raw) {
+        if (typeof item === 'string') {
+          try {
+            const parsed = JSON.parse(item);
+            if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
+              obj = { ...obj, ...parsed };
+            }
+          } catch {}
+        } else if (item && typeof item === 'object' && !Array.isArray(item)) {
+          obj = { ...obj, ...(item as Record<string, any>) };
+        }
+      }
+    } else if (raw && typeof raw === 'object') {
+      obj = raw as Record<string, any>;
+    }
+  } catch {}
+
+  return {
+    ...obj,
+    boardId: obj.boardId || boardId,
+    sessionId: obj.sessionId || sessionId,
+    gameType: obj.gameType || gameType,
+    status: obj.status || status,
+  };
+}
+
 export async function GET(req: Request) {
   try {
     const { searchParams } = new URL(req.url);
@@ -123,10 +165,13 @@ export async function GET(req: Request) {
           );
         }
 
-        const payload =
-          typeof row.payload === 'object' && row.payload !== null
-            ? row.payload
-            : JSON.parse(row.payload);
+        const payload = unwrapStoredPayload(
+          row.payload,
+          boardId,
+          String(row.session_id || 'legacy'),
+          String(row.game_type || 'idle'),
+          String(row.status || 'idle')
+        );
 
         return NextResponse.json(
           { ...payload, uiVersion: BOARD_UI_VERSION },
@@ -188,7 +233,7 @@ export async function POST(req: Request) {
       try {
         await sql`
           INSERT INTO board_live_sessions (board_id, session_id, game_type, status, payload, updated_at)
-          VALUES (${boardId}, ${sessionId}, 'idle', 'idle', ${JSON.stringify(idlePayload)}::jsonb, ${now})
+          VALUES (${boardId}, ${sessionId}, 'idle', 'idle', ${JSON.stringify(idlePayload)}::text::jsonb, ${now})
           ON CONFLICT (board_id) DO UPDATE SET
             session_id = EXCLUDED.session_id,
             game_type = 'idle',
@@ -225,7 +270,15 @@ export async function POST(req: Request) {
         await sql`
           UPDATE board_live_sessions
           SET updated_at = ${now},
-              payload = COALESCE(payload, '{}'::jsonb) || jsonb_build_object('updatedAt', ${now}::bigint)
+              payload = (
+                CASE
+                  WHEN jsonb_typeof(payload) = 'object' THEN payload
+                  WHEN jsonb_typeof(payload) = 'string' THEN (payload #>> '{}')::jsonb
+                  WHEN jsonb_typeof(payload) = 'array' AND jsonb_typeof(payload->0) = 'string' THEN (payload->>0)::jsonb
+                  WHEN jsonb_typeof(payload) = 'array' AND jsonb_typeof(payload->0) = 'object' THEN payload->0
+                  ELSE '{}'::jsonb
+                END
+              ) || jsonb_build_object('updatedAt', ${now}::bigint)
           WHERE board_id = ${boardId}
             AND session_id = ${sessionId}
             AND game_type = ${gameType};
@@ -262,7 +315,7 @@ export async function POST(req: Request) {
     try {
       await sql`
         INSERT INTO board_live_sessions (board_id, session_id, game_type, status, payload, updated_at)
-        VALUES (${boardId}, ${sessionId}, ${gameType}, ${status}, ${JSON.stringify(payload)}::jsonb, ${now})
+        VALUES (${boardId}, ${sessionId}, ${gameType}, ${status}, ${JSON.stringify(payload)}::text::jsonb, ${now})
         ON CONFLICT (board_id) DO UPDATE SET
           session_id = EXCLUDED.session_id,
           game_type = EXCLUDED.game_type,

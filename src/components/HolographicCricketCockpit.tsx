@@ -140,7 +140,7 @@ export default function HolographicCricketCockpit({
   const boardDisplayName = getBoardDisplayName(boardId || data.boardId || '1');
 
   return (
-    <div className="cricket-scope cricket-monitor-fullscreen fixed inset-0 z-50 overflow-y-auto select-none">
+    <div className="cricket-scope cricket-monitor-fullscreen fixed inset-0 z-50 w-screen h-screen overflow-hidden select-none">
       <main className="app board-app">
         <section className="spectator-shell">
           <header className="board-header">

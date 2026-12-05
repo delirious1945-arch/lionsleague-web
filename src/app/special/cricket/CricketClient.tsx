@@ -1,8 +1,7 @@
 'use client';
 
-import React, { useEffect, useMemo, useState } from 'react';
-import Link from 'next/link';
-import { ArrowLeft, Dices, RotateCcw, Settings2, Trophy } from 'lucide-react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { Dices, RotateCcw, Trophy } from 'lucide-react';
 import type { Player } from '@/lib/data';
 import { getBoardNumberFromSessionName } from '@/lib/session';
 import {
@@ -246,6 +245,9 @@ export default function CricketClient({ players: dbPlayers, currentUser }: Crick
   );
 
   const handleSelectBoard = (nextBoard: string) => {
+    if (nextBoard !== boardId && gamePhase === 'playing') {
+      sendStandbySignal(boardId, sessionId);
+    }
     setBoardId(nextBoard);
     try {
       localStorage.setItem('lions_tablet_board', nextBoard);
@@ -274,6 +276,72 @@ export default function CricketClient({ players: dbPlayers, currentUser }: Crick
 
   // Crash- & Wisch-Schutz (localStorage Auto-Resume)
   const [cachedResume, setCachedResume] = useState<any | null>(null);
+
+  const boardIdRef = useRef(boardId);
+  const sessionIdRef = useRef(sessionId);
+  const gamePhaseRef = useRef(gamePhase);
+
+  useEffect(() => {
+    boardIdRef.current = boardId;
+  }, [boardId]);
+
+  useEffect(() => {
+    sessionIdRef.current = sessionId;
+  }, [sessionId]);
+
+  useEffect(() => {
+    gamePhaseRef.current = gamePhase;
+  }, [gamePhase]);
+
+  const sendStandbySignal = useCallback((bId?: string, sId?: string) => {
+    const targetBoard = bId || boardIdRef.current;
+    const targetSession = sId || sessionIdRef.current;
+    try {
+      const idlePayload = {
+        boardId: targetBoard,
+        sessionId: targetSession,
+        status: 'idle' as const,
+        gameType: 'idle' as const,
+        reset: true,
+        updatedAt: Date.now(),
+      };
+      if (typeof window !== 'undefined' && 'BroadcastChannel' in window) {
+        const bc = new BroadcastChannel(`lions_board_live_sync_${targetBoard}`);
+        bc.postMessage(idlePayload);
+        bc.close();
+      }
+      localStorage.setItem(`lions_board_live_sync_${targetBoard}`, JSON.stringify(idlePayload));
+
+      const payloadStr = JSON.stringify(idlePayload);
+      if (typeof navigator !== 'undefined' && navigator.sendBeacon) {
+        navigator.sendBeacon('/api/live/board', new Blob([payloadStr], { type: 'application/json' }));
+      } else {
+        fetch('/api/live/board', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: payloadStr,
+          keepalive: true,
+        }).catch(() => {});
+      }
+    } catch {}
+  }, []);
+
+  useEffect(() => {
+    const handleUnload = () => {
+      if (gamePhaseRef.current === 'playing') {
+        sendStandbySignal();
+      }
+    };
+    window.addEventListener('beforeunload', handleUnload);
+    window.addEventListener('pagehide', handleUnload);
+    return () => {
+      window.removeEventListener('beforeunload', handleUnload);
+      window.removeEventListener('pagehide', handleUnload);
+      if (gamePhaseRef.current === 'playing') {
+        sendStandbySignal();
+      }
+    };
+  }, [sendStandbySignal]);
 
   useEffect(() => {
     if (typeof window === 'undefined') return;
@@ -348,51 +416,57 @@ export default function CricketClient({ players: dbPlayers, currentUser }: Crick
 
   const boardDisplayName = getBoardDisplayName(boardId);
 
-  // Echtzeit-Broadcast an externen TV-Monitor (/api/live/board + BroadcastChannel)
+  // Echtzeit-Broadcast an externen TV-Monitor (/api/live/board + BroadcastChannel + 10s Voll-Snapshot-Heartbeat)
   useEffect(() => {
     if (gamePhase !== 'playing') return;
 
-    const payload = {
-      boardId,
-      sessionId,
-      status: winner ? ('completed' as const) : ('playing' as const),
-      gameType: 'cricket' as const,
-      gameTitle: `Darts Cricket · ${modeLabel}`,
-      p1Name: players[0].name,
-      p2Name: players[1].name,
-      activePlayer,
-      gameMode: mode,
-      scoreP1: players[0].score,
-      scoreP2: players[1].score,
-      currentRound: round,
-      winner: winner ? players[winner - 1].name : undefined,
-      cricketData: {
-        mode,
-        modeLabel,
+    const pushPayload = () => {
+      const payload = {
         boardId,
-        round,
+        sessionId,
+        status: winner ? ('completed' as const) : ('playing' as const),
+        gameType: 'cricket' as const,
+        gameTitle: `Darts Cricket · ${modeLabel}`,
+        p1Name: players[0].name,
+        p2Name: players[1].name,
         activePlayer,
-        marksInTurn,
-        dartsUsedInTurn: marksInTurn,
-        winner,
-        players,
-      },
-      updatedAt: Date.now(),
+        gameMode: mode,
+        scoreP1: players[0].score,
+        scoreP2: players[1].score,
+        currentRound: round,
+        winner: winner ? players[winner - 1].name : undefined,
+        cricketData: {
+          mode,
+          modeLabel,
+          boardId,
+          round,
+          activePlayer,
+          marksInTurn,
+          dartsUsedInTurn: marksInTurn,
+          winner,
+          players,
+        },
+        updatedAt: Date.now(),
+      };
+
+      try {
+        if (typeof window !== 'undefined' && 'BroadcastChannel' in window) {
+          const bc = new BroadcastChannel(`lions_board_live_sync_${boardId}`);
+          bc.postMessage(payload);
+          bc.close();
+        }
+        localStorage.setItem(`lions_board_live_sync_${boardId}`, JSON.stringify(payload));
+        fetch('/api/live/board', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload),
+        }).catch(() => {});
+      } catch {}
     };
 
-    try {
-      if (typeof window !== 'undefined' && 'BroadcastChannel' in window) {
-        const bc = new BroadcastChannel(`lions_board_live_sync_${boardId}`);
-        bc.postMessage(payload);
-        bc.close();
-      }
-      localStorage.setItem(`lions_board_live_sync_${boardId}`, JSON.stringify(payload));
-      fetch('/api/live/board', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(payload),
-      }).catch(() => {});
-    } catch {}
+    pushPayload();
+    const interval = setInterval(pushPayload, 10000);
+    return () => clearInterval(interval);
   }, [
     gamePhase,
     boardId,
@@ -405,25 +479,6 @@ export default function CricketClient({ players: dbPlayers, currentUser }: Crick
     round,
     winner,
   ]);
-
-  // 12-Sekunden-Heartbeat während des laufenden Spiels
-  useEffect(() => {
-    if (gamePhase !== 'playing' || winner) return;
-    const interval = setInterval(() => {
-      fetch('/api/live/board', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          boardId,
-          sessionId,
-          gameType: 'cricket',
-          status: 'playing',
-          heartbeat: true,
-        }),
-      }).catch(() => {});
-    }, 12000);
-    return () => clearInterval(interval);
-  }, [gamePhase, boardId, sessionId, winner]);
 
   const active = players[activePlayer - 1];
 
@@ -589,24 +644,6 @@ export default function CricketClient({ players: dbPlayers, currentUser }: Crick
     } catch {}
   };
 
-  const returnToSetup = () => {
-    setSetupP1(players[0].name);
-    setSetupP2(players[1].name);
-    if (!winner && (players[0].totalDarts > 0 || players[1].totalDarts > 0)) {
-      setCachedResume({
-        mode,
-        boardId,
-        players,
-        activePlayer,
-        marksInTurn,
-        round,
-        turnsInRound,
-        winner: null,
-      });
-    }
-    setGamePhase('setup');
-  };
-
   return (
     <div className="cricket-scope">
       <main className="app">
@@ -620,18 +657,6 @@ export default function CricketClient({ players: dbPlayers, currentUser }: Crick
             currentUser={currentUser}
             backHref={`/special?board=${boardId}`}
             statusChips={[gamePhase === 'playing' ? `Runde ${round}` : 'Bereit']}
-            rightExtra={
-              gamePhase === 'playing' ? (
-                <button
-                  type="button"
-                  className="sgh-action-btn"
-                  onClick={returnToSetup}
-                >
-                  <Settings2 className="w-3.5 h-3.5" />
-                  <span>Setup / Neu</span>
-                </button>
-              ) : undefined
-            }
           />
         </div>
 

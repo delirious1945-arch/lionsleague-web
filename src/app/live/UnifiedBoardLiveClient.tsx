@@ -48,6 +48,11 @@ const TARGET_ANGLES: Record<string, { angle: number; color: string; label: strin
 function mergeIncomingLiveState(prev: UnifiedLiveState, incoming: UnifiedLiveState): UnifiedLiveState {
   if (!incoming || typeof incoming !== 'object') return prev;
 
+  // Defekte Pakete ohne gameType und status verwerfen (außer explizites Reset)
+  if (!incoming.gameType && !incoming.status && (incoming as any).reset !== true) {
+    return prev;
+  }
+
   const isIncomingIdle =
     incoming.status === 'idle' ||
     incoming.gameType === 'idle' ||
@@ -904,6 +909,10 @@ export default function UnifiedBoardLiveClient({ initialBoardId = '1' }: Unified
     );
   }
 
-  // Fallback
-  return null;
+  // Fallback (niemals komplett schwarz rendern)
+  return (
+    <div className="fixed inset-0 z-50 bg-[#040711] text-slate-300 flex items-center justify-center font-mono text-sm select-none">
+      BOARD {boardId} · Synchronisiere Live-Ansicht...
+    </div>
+  );
 }

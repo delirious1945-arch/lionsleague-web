@@ -967,3 +967,123 @@
     min-width: 0;
   }
 }
+
+/* =========================================================================
+   EXTERNER 16:9 TV-MONITOR: 100% VIEWPORT-FIT OHNE SCROLLEN (20 BIS BULL)
+   ========================================================================= */
+.cricket-scope.cricket-monitor-fullscreen,
+.cricket-scope.cricket-monitor-fullscreen .board-app {
+  height: 100vh;
+  height: 100dvh;
+  min-height: 0;
+  max-height: 100dvh;
+  overflow: hidden;
+}
+
+.cricket-scope.cricket-monitor-fullscreen .spectator-shell {
+  height: 100%;
+  min-height: 0;
+  max-height: 100%;
+  max-width: 1680px;
+  width: 100%;
+  padding: clamp(8px, 1.5vh, 18px) clamp(18px, 3.5vw, 56px);
+  display: grid;
+  grid-template-rows: auto auto minmax(0, 1fr) auto;
+}
+
+.cricket-scope.cricket-monitor-fullscreen .board-header {
+  padding-bottom: clamp(6px, 1vh, 12px);
+}
+
+.cricket-scope.cricket-monitor-fullscreen .board-header h1 {
+  font-size: clamp(20px, 3.1vh, 32px);
+}
+
+.cricket-scope.cricket-monitor-fullscreen .mode-pill {
+  padding: clamp(4px, 0.6vh, 7px) clamp(12px, 1.4vw, 18px);
+  font-size: clamp(9px, 1.1vh, 11px);
+}
+
+.cricket-scope.cricket-monitor-fullscreen .board-score {
+  padding: clamp(6px, 1.1vh, 14px) 1vw;
+  gap: clamp(20px, 4vw, 64px);
+}
+
+.cricket-scope.cricket-monitor-fullscreen .board-player {
+  min-height: 0;
+  padding: clamp(2px, 0.4vh, 6px) clamp(14px, 1.8vw, 24px);
+}
+
+.cricket-scope.cricket-monitor-fullscreen .board-player h2 {
+  font-size: clamp(20px, 3.5vh, 44px);
+  line-height: 1;
+}
+
+.cricket-scope.cricket-monitor-fullscreen .board-player-info {
+  gap: 2px;
+}
+
+.cricket-scope.cricket-monitor-fullscreen .board-player-info small {
+  font-size: clamp(9px, 1.1vh, 11px);
+}
+
+.cricket-scope.cricket-monitor-fullscreen .big-score {
+  font-size: clamp(38px, 6.8vh, 88px);
+  line-height: 0.85;
+}
+
+.cricket-scope.cricket-monitor-fullscreen .board-table {
+  width: min(86%, 1040px);
+  max-width: 1040px;
+  min-width: 0;
+  height: 100%;
+  min-height: 0;
+  margin: 0 auto;
+  display: grid;
+  grid-template-rows: auto repeat(7, minmax(0, 1fr));
+}
+
+.cricket-scope.cricket-monitor-fullscreen .board-table-head {
+  height: clamp(18px, 2.5vh, 28px);
+  font-size: clamp(8px, 1.05vh, 10px);
+}
+
+.cricket-scope.cricket-monitor-fullscreen .board-row {
+  min-height: 0;
+  height: 100%;
+}
+
+.cricket-scope.cricket-monitor-fullscreen .board-row > strong {
+  font-size: clamp(19px, 3.6vh, 42px);
+  line-height: 1;
+}
+
+.cricket-scope.cricket-monitor-fullscreen .board-row .mark.mark-large {
+  width: clamp(24px, 4.1vh, 46px);
+  height: clamp(24px, 4.1vh, 46px);
+  transform: none;
+}
+
+.cricket-scope.cricket-monitor-fullscreen .board-row .mark.mark-large .mark-stroke {
+  width: clamp(2px, 0.3vh, 3px);
+  height: 86%;
+  top: 7%;
+  left: 50%;
+  margin-left: calc(clamp(2px, 0.3vh, 3px) * -0.5);
+}
+
+.cricket-scope.cricket-monitor-fullscreen .board-row .mark.mark-large .mark-ring {
+  inset: 6%;
+  border-width: clamp(2px, 0.3vh, 3px);
+}
+
+.cricket-scope.cricket-monitor-fullscreen .board-row .mark.mark-large.mark-0::after {
+  font-size: clamp(15px, 2.4vh, 24px);
+}
+
+.cricket-scope.cricket-monitor-fullscreen .board-footer {
+  min-height: 0;
+  padding-top: clamp(5px, 0.9vh, 10px);
+  align-items: center;
+  font-size: clamp(8px, 1.05vh, 10px);
+}
