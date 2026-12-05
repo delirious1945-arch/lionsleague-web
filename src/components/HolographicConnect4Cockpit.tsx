@@ -67,12 +67,12 @@ function createFallbackBoard(): Connect4Cell[][] {
   return Array.from({ length: ROWS }, () => Array<Connect4Cell>(COLS).fill(null));
 }
 
-function getShortName(name: string): string {
-  const parts = name.trim().split(/\s+/).filter(Boolean);
-  if (parts.length >= 2) {
-    return (parts[0][0] + parts[1][0]).toUpperCase();
-  }
-  return name.slice(0, 2).toUpperCase() || 'PL';
+function splitPlayerNameLines(name: string): [string, string | null] {
+  const parts = name.trim().toUpperCase().split(/\s+/).filter(Boolean);
+  if (parts.length === 0) return ['SPIELER', null];
+  if (parts.length === 1) return [parts[0], null];
+  const splitIndex = Math.ceil(parts.length / 2);
+  return [parts.slice(0, splitIndex).join(' '), parts.slice(splitIndex).join(' ')];
 }
 
 function Mark({
@@ -130,6 +130,9 @@ export default function HolographicConnect4Cockpit({
   const isWinCell = (r: number, c: number) =>
     winningLine.some((coord) => coord.row === r && coord.col === c);
 
+  const [p1Line1, p1Line2] = splitPlayerNameLines(p1Name);
+  const [p2Line1, p2Line2] = splitPlayerNameLines(p2Name);
+
   const boardDisplayName = getBoardDisplayName(boardId).toUpperCase();
 
   return (
@@ -181,8 +184,10 @@ export default function HolographicConnect4Cockpit({
               activePlayer === 1 || winner === 1 ? 'active' : ''
             }`}
           >
-            <div className="portrait">{getShortName(p1Name)}</div>
-            <h2>{p1Name.toUpperCase()}</h2>
+            <h2>
+              <span>{p1Line1}</span>
+              {p1Line2 && <span>{p1Line2}</span>}
+            </h2>
             <div className="arena-player-chip">
               <Mark player={1} playerName={p1Name} />
             </div>
@@ -256,8 +261,10 @@ export default function HolographicConnect4Cockpit({
               activePlayer === 2 || winner === 2 ? 'active' : ''
             }`}
           >
-            <div className="portrait">{getShortName(p2Name)}</div>
-            <h2>{p2Name.toUpperCase()}</h2>
+            <h2>
+              <span>{p2Line1}</span>
+              {p2Line2 && <span>{p2Line2}</span>}
+            </h2>
             <div className="arena-player-chip">
               <Mark player={2} playerName={p2Name} />
             </div>
