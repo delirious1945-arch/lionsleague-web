@@ -63,7 +63,15 @@ function Mark({
       className={`player-mark player-${player} ${className}`}
       aria-label={`Chip von ${playerName || `Spieler ${player}`}`}
     >
-      <span />
+      <span className="chip-medallion">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src={player === 1 ? '/logo.png' : '/images/arena/darts-fun-arena-logo.jpg'}
+          alt=""
+          className={`chip-logo ${player === 1 ? 'chip-logo-lions' : 'chip-logo-arena'}`}
+          draggable={false}
+        />
+      </span>
     </span>
   );
 }
@@ -99,7 +107,7 @@ export default function HolographicConnect4Cockpit({
   const boardDisplayName = getBoardDisplayName(boardId).toUpperCase();
 
   return (
-    <div className="connect4-scope connect4-monitor-fullscreen fixed inset-0 z-50 overflow-hidden select-none">
+    <div className="connect4-scope connect4-monitor-fullscreen fixed inset-0 z-50 w-screen h-screen overflow-hidden select-none">
       <main className="arena-shell">
         <div className="arena-glow glow-one" />
         <div className="arena-glow glow-two" />
@@ -149,6 +157,9 @@ export default function HolographicConnect4Cockpit({
           >
             <div className="portrait">{getShortName(p1Name)}</div>
             <h2>{p1Name.toUpperCase()}</h2>
+            <div className="arena-player-chip">
+              <Mark player={1} playerName={p1Name} />
+            </div>
             {winner === 1 && <div className="turn-badge">🏆 SIEGER!</div>}
             <div className="large-mark">
               <Mark player={1} playerName={p1Name} />
@@ -208,10 +219,6 @@ export default function HolographicConnect4Cockpit({
               )}
               <div className="grid-base" />
             </div>
-
-            <div className="arena-rule">
-              <i /> 4 IN EINER REIHE GEWINNT
-            </div>
           </div>
 
           <div
@@ -221,6 +228,9 @@ export default function HolographicConnect4Cockpit({
           >
             <div className="portrait">{getShortName(p2Name)}</div>
             <h2>{p2Name.toUpperCase()}</h2>
+            <div className="arena-player-chip">
+              <Mark player={2} playerName={p2Name} />
+            </div>
             {winner === 2 && <div className="turn-badge">🏆 SIEGER!</div>}
             <div className="large-mark">
               <Mark player={2} playerName={p2Name} />
@@ -231,7 +241,7 @@ export default function HolographicConnect4Cockpit({
         <footer className="arena-footer">
           <span>DARTS FUN ARENA</span>
           <p>
-            <i /> JEDER TREFFER ZÄHLT ALS EIN CHIP · ZAHLENWECHSEL ALLE 3 AUFNAHMEN
+            <i /> 4 IN EINER REIHE GEWINNT · JEDER TREFFER = 1 CHIP · ZAHLENWECHSEL ALLE 3 AUFNAHMEN
           </p>
           <span>CONNECT 4</span>
         </footer>

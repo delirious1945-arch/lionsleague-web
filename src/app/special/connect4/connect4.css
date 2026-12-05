@@ -113,7 +113,7 @@
   width: min(100%, 768px);
   border: 1px solid rgba(255, 255, 255, 0.12);
   border-radius: 22px;
-  overflow: hidden;
+  overflow: visible;
   background:
     linear-gradient(rgba(255, 255, 255, 0.012) 1px, transparent 1px),
     linear-gradient(90deg, rgba(255, 255, 255, 0.012) 1px, transparent 1px),
@@ -123,11 +123,17 @@
 }
 
 .connect4-scope .tablet-header {
-  height: 74px;
+  position: relative;
+  z-index: 30;
+  min-height: 74px;
+  height: auto;
   display: flex;
   align-items: center;
-  padding: 0 26px;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding: 10px 20px;
   border-bottom: 1px solid var(--line);
+  border-radius: 22px 22px 0 0;
   background: rgba(4, 10, 15, 0.94);
 }
 
@@ -203,15 +209,23 @@
 }
 
 .connect4-scope .icon-button {
-  margin-left: 15px;
+  margin-left: 2px;
   padding: 7px;
   color: #8aa0ad;
-  border: 0;
-  background: transparent;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 11px;
+  background: rgba(255, 255, 255, 0.03);
+  min-height: 40px;
+  min-width: 40px;
+  display: inline-grid;
+  place-items: center;
+  transition: 0.2s ease;
 }
 
 .connect4-scope .icon-button:hover {
   color: #fff;
+  border-color: rgba(255, 255, 255, 0.18);
+  background: rgba(255, 255, 255, 0.08);
 }
 
 .connect4-scope .player-panel {
@@ -303,32 +317,64 @@
   border-radius: 50%;
 }
 
-.connect4-scope .player-mark > span {
-  width: 55%;
-  height: 55%;
+.connect4-scope .player-mark > .chip-medallion {
+  width: 70%;
+  height: 70%;
   border-radius: 50%;
-  border: 1px solid rgba(255, 255, 255, 0.18);
-  box-shadow: inset 0 4px 8px rgba(255, 255, 255, 0.25);
+  overflow: hidden;
+  position: relative;
+  display: grid;
+  place-items: center;
+}
+
+.connect4-scope .player-mark > .chip-medallion::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.26) 0%, transparent 48%);
+  pointer-events: none;
+}
+
+.connect4-scope .chip-logo {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  pointer-events: none;
+  user-select: none;
+}
+
+.connect4-scope .chip-logo-lions {
+  object-position: center 28%;
+  transform: scale(1.16);
+  filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.65));
+}
+
+.connect4-scope .chip-logo-arena {
+  object-position: center 44%;
+  transform: scale(1.14);
 }
 
 .connect4-scope .player-1 {
   background: linear-gradient(145deg, #ff5960, #a50d24);
-  border: 2px solid #ff6e71;
+  border: 2px solid #ff7679;
   box-shadow: 0 5px 12px rgba(255, 28, 48, 0.3), inset 0 -5px 9px rgba(90, 0, 8, 0.35);
 }
 
-.connect4-scope .player-1 > span {
-  background: #dd2636;
+.connect4-scope .player-1 > .chip-medallion {
+  background: radial-gradient(circle, #2a040a 0%, #5c0916 75%, #850f22 100%);
+  box-shadow: inset 0 0 0 1.5px rgba(255, 190, 190, 0.45), 0 1px 3px rgba(0, 0, 0, 0.55);
 }
 
 .connect4-scope .player-2 {
-  background: linear-gradient(145deg, #ffe55b, #d19200);
-  border: 2px solid #ffeb65;
+  background: linear-gradient(145deg, #ffe96b, #c98800);
+  border: 2px solid #ffef7a;
   box-shadow: 0 5px 12px rgba(255, 196, 0, 0.24), inset 0 -5px 9px rgba(111, 66, 0, 0.3);
 }
 
-.connect4-scope .player-2 > span {
-  background: #efb916;
+.connect4-scope .player-2 > .chip-medallion {
+  background: #0b151c;
+  box-shadow: inset 0 0 0 1.5px rgba(255, 235, 130, 0.75), 0 1px 3px rgba(0, 0, 0, 0.55);
 }
 
 .connect4-scope .player-mark.winning-chip {
@@ -552,13 +598,13 @@
 }
 
 .connect4-scope .cell .player-mark {
-  width: 78%;
+  width: 82%;
   animation: connect4ChipIn 0.35s cubic-bezier(0.2, 0.8, 0.25, 1.25);
 }
 
-.connect4-scope .cell .player-mark > span {
-  width: 58%;
-  height: 58%;
+.connect4-scope .cell .player-mark > .chip-medallion {
+  width: 72%;
+  height: 72%;
 }
 
 .connect4-scope .grid-base {
@@ -578,6 +624,7 @@
   gap: 10px;
   padding: 15px 22px 22px;
   border-top: 1px solid var(--line);
+  border-radius: 0 0 22px 22px;
   background: rgba(3, 8, 12, 0.7);
 }
 
@@ -1078,4 +1125,140 @@
     min-height: 534px;
     border-radius: 0;
   }
+}
+
+/* =========================================================================
+   EXTERNER 16:9 TV-MONITOR: ZENTRIERTES 7×6-RECHTECK OHNE ÜBERLAUF
+   ========================================================================= */
+.connect4-scope.connect4-monitor-fullscreen {
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  max-height: 100%;
+  overflow: hidden;
+}
+
+.connect4-scope.connect4-monitor-fullscreen .arena-shell {
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  max-height: 100%;
+  aspect-ratio: auto;
+  border-radius: 0;
+  border: 0;
+  overflow: hidden;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+}
+
+.connect4-scope.connect4-monitor-fullscreen .arena-header {
+  height: clamp(42px, 6.8vh, 62px);
+  padding: 0 3.5%;
+}
+
+.connect4-scope.connect4-monitor-fullscreen .arena-content {
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  padding: clamp(6px, 1.2vh, 14px) clamp(16px, 2.8vw, 44px);
+  display: grid;
+  grid-template-columns: minmax(120px, 1fr) auto minmax(120px, 1fr);
+  gap: clamp(14px, 2vw, 34px);
+  align-items: center;
+  justify-items: center;
+}
+
+.connect4-scope.connect4-monitor-fullscreen .arena-board {
+  width: auto;
+  height: 100%;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(5px, 0.9vh, 10px);
+}
+
+.connect4-scope.connect4-monitor-fullscreen .next-change {
+  margin: 0;
+  flex-shrink: 0;
+  line-height: 1;
+  font-size: clamp(8px, 1.25vh, 12px);
+}
+
+.connect4-scope.connect4-monitor-fullscreen .arena-board .game-grid {
+  --c4-cell: clamp(26px, 8.0vh, 84px);
+  width: clamp(440px, 55vw, 98vh);
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  column-gap: clamp(8px, 1.15vw, 18px);
+  row-gap: clamp(3px, 0.65vh, 7px);
+  padding: clamp(6px, 0.9vh, 10px) clamp(10px, 1.3vw, 18px) clamp(8px, 1.1vh, 12px);
+  justify-items: center;
+  align-items: center;
+}
+
+.connect4-scope.connect4-monitor-fullscreen .arena-board .game-grid::before {
+  inset: calc(clamp(28px, 5.6vh, 56px) + clamp(8px, 1.1vh, 12px)) clamp(10px, 1.3vw, 18px) clamp(8px, 1.1vh, 12px);
+  background: linear-gradient(90deg, transparent calc(100% - 1px), rgba(70, 168, 204, 0.12) calc(100% - 1px));
+  background-size: calc(100% / 7) 100%;
+}
+
+.connect4-scope.connect4-monitor-fullscreen .arena-board .column-head {
+  width: 100%;
+  height: clamp(28px, 5.6vh, 56px);
+  padding: 2px 4px;
+}
+
+.connect4-scope.connect4-monitor-fullscreen .arena-board .column-head strong {
+  font-size: clamp(17px, 3.5vh, 36px);
+  line-height: 0.92;
+}
+
+.connect4-scope.connect4-monitor-fullscreen .arena-board .cell {
+  width: var(--c4-cell);
+  height: var(--c4-cell);
+  aspect-ratio: 1;
+}
+
+.connect4-scope.connect4-monitor-fullscreen .arena-board .cell .player-mark {
+  width: 82%;
+}
+
+.connect4-scope.connect4-monitor-fullscreen .arena-board .grid-base {
+  bottom: -5px;
+  height: 6px;
+}
+
+.connect4-scope.connect4-monitor-fullscreen .arena-footer {
+  height: clamp(28px, 4.6vh, 40px);
+  padding: 0 3.5%;
+}
+
+.connect4-scope.connect4-monitor-fullscreen .arena-player {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+.connect4-scope.connect4-monitor-fullscreen .arena-player .portrait {
+  width: clamp(54px, 9.5vh, 104px);
+  margin: 0 auto clamp(8px, 1.5vh, 16px);
+  font-size: clamp(16px, 3vh, 30px);
+}
+
+.connect4-scope.connect4-monitor-fullscreen .arena-player h2 {
+  margin: 0 0 clamp(6px, 1.2vh, 12px);
+  font-size: clamp(16px, 3.1vh, 32px);
+}
+
+.connect4-scope.connect4-monitor-fullscreen .arena-player-chip {
+  display: flex;
+  justify-content: center;
+  margin-bottom: clamp(6px, 1.1vh, 12px);
+}
+
+.connect4-scope.connect4-monitor-fullscreen .arena-player-chip .player-mark {
+  width: clamp(34px, 5.8vh, 58px);
 }

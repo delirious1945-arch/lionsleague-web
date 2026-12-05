@@ -1,17 +1,26 @@
 'use client';
 
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
-import { ArrowLeft, Dices, RotateCcw, Settings2, Trophy, Volume2, VolumeX } from 'lucide-react';
+import {
+  ChevronDown,
+  Dices,
+  ExternalLink,
+  RotateCcw,
+  Trophy,
+  Volume2,
+  VolumeX,
+} from 'lucide-react';
 import type { Player } from '@/lib/data';
 import { getBoardNumberFromSessionName } from '@/lib/session';
 import {
   getBoardDisplayName,
+  getPlayerBySlug,
   getPlayerSlug,
   isPlayerSlug,
   isValidBoardId,
 } from '@/lib/playerSlugs';
-import SpecialGameHeader from '@/components/SpecialGameHeader';
+import '@/components/SpecialGameHeader.css';
 import './connect4.css';
 
 export type Connect4PlayerId = 1 | 2;
@@ -197,7 +206,15 @@ function Mark({
       className={`player-mark player-${player} ${className}`}
       aria-label={`Chip von ${playerName || `Spieler ${player}`}`}
     >
-      <span />
+      <span className="chip-medallion">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src={player === 1 ? '/logo.png' : '/images/arena/darts-fun-arena-logo.jpg'}
+          alt=""
+          className={`chip-logo ${player === 1 ? 'chip-logo-lions' : 'chip-logo-arena'}`}
+          draggable={false}
+        />
+      </span>
     </span>
   );
 }
@@ -310,6 +327,9 @@ export default function Connect4Client({ players: dbPlayers, currentUser }: Conn
   );
 
   const handleSelectBoard = (nextBoard: string) => {
+    if (nextBoard !== boardId && gamePhase === 'playing') {
+      sendStandbySignal(boardId, sessionId);
+    }
     setBoardId(nextBoard);
     try {
       localStorage.setItem('lions_tablet_board', nextBoard);
@@ -320,6 +340,23 @@ export default function Connect4Client({ players: dbPlayers, currentUser }: Conn
     } catch {}
   };
   const [soundEnabled, setSoundEnabled] = useState<boolean>(true);
+  const [boardMenuOpen, setBoardMenuOpen] = useState<boolean>(false);
+  const boardMenuRef = useRef<HTMLDivElement | null>(null);
+
+  const isAdmin = currentUser?.role === 'admin';
+  const canSelectBoard = !sessionBoardNum || isAdmin;
+  const userPlayer = validUserSlug ? getPlayerBySlug(validUserSlug) : null;
+
+  useEffect(() => {
+    if (!boardMenuOpen) return;
+    const handleOutside = (e: MouseEvent) => {
+      if (boardMenuRef.current && !boardMenuRef.current.contains(e.target as Node)) {
+        setBoardMenuOpen(false);
+      }
+    };
+    document.addEventListener('mousedown', handleOutside);
+    return () => document.removeEventListener('mousedown', handleOutside);
+  }, [boardMenuOpen]);
 
   const [board, setBoard] = useState<Connect4Cell[][]>(() => createEmptyBoard());
   const [activePlayer, setActivePlayer] = useState<Connect4PlayerId>(1);
@@ -339,6 +376,72 @@ export default function Connect4Client({ players: dbPlayers, currentUser }: Conn
 
   // Crash- & Wisch-Schutz
   const [cachedResume, setCachedResume] = useState<any | null>(null);
+
+  const boardIdRef = useRef(boardId);
+  const sessionIdRef = useRef(sessionId);
+  const gamePhaseRef = useRef(gamePhase);
+
+  useEffect(() => {
+    boardIdRef.current = boardId;
+  }, [boardId]);
+
+  useEffect(() => {
+    sessionIdRef.current = sessionId;
+  }, [sessionId]);
+
+  useEffect(() => {
+    gamePhaseRef.current = gamePhase;
+  }, [gamePhase]);
+
+  const sendStandbySignal = useCallback((bId?: string, sId?: string) => {
+    const targetBoard = bId || boardIdRef.current;
+    const targetSession = sId || sessionIdRef.current;
+    try {
+      const idlePayload = {
+        boardId: targetBoard,
+        sessionId: targetSession,
+        status: 'idle' as const,
+        gameType: 'idle' as const,
+        reset: true,
+        updatedAt: Date.now(),
+      };
+      if (typeof window !== 'undefined' && 'BroadcastChannel' in window) {
+        const bc = new BroadcastChannel(`lions_board_live_sync_${targetBoard}`);
+        bc.postMessage(idlePayload);
+        bc.close();
+      }
+      localStorage.setItem(`lions_board_live_sync_${targetBoard}`, JSON.stringify(idlePayload));
+
+      const payloadStr = JSON.stringify(idlePayload);
+      if (typeof navigator !== 'undefined' && navigator.sendBeacon) {
+        navigator.sendBeacon('/api/live/board', new Blob([payloadStr], { type: 'application/json' }));
+      } else {
+        fetch('/api/live/board', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: payloadStr,
+          keepalive: true,
+        }).catch(() => {});
+      }
+    } catch {}
+  }, []);
+
+  useEffect(() => {
+    const handleUnload = () => {
+      if (gamePhaseRef.current === 'playing') {
+        sendStandbySignal();
+      }
+    };
+    window.addEventListener('beforeunload', handleUnload);
+    window.addEventListener('pagehide', handleUnload);
+    return () => {
+      window.removeEventListener('beforeunload', handleUnload);
+      window.removeEventListener('pagehide', handleUnload);
+      if (gamePhaseRef.current === 'playing') {
+        sendStandbySignal();
+      }
+    };
+  }, [sendStandbySignal]);
 
   useEffect(() => {
     if (typeof window === 'undefined') return;
@@ -402,49 +505,55 @@ export default function Connect4Client({ players: dbPlayers, currentUser }: Conn
 
   const boardDisplayName = getBoardDisplayName(boardId);
 
-  // Echtzeit-Broadcast an externen TV-Monitor (/api/live/board + BroadcastChannel)
+  // Echtzeit-Broadcast an externen TV-Monitor (/api/live/board + BroadcastChannel + 10s Voll-Snapshot-Heartbeat)
   useEffect(() => {
     if (gamePhase !== 'playing') return;
 
-    const payload = {
-      boardId,
-      sessionId,
-      status: winner ? ('completed' as const) : ('playing' as const),
-      gameType: 'connect4' as const,
-      gameTitle: 'Darts Connect 4',
-      p1Name,
-      p2Name,
-      activePlayer,
-      currentRound: turns + 1,
-      winner: winner === 1 ? p1Name : winner === 2 ? p2Name : winner === 'draw' ? 'Unentschieden' : undefined,
-      connect4Data: {
+    const pushPayload = () => {
+      const payload = {
+        boardId,
+        sessionId,
+        status: winner ? ('completed' as const) : ('playing' as const),
+        gameType: 'connect4' as const,
+        gameTitle: 'Darts Connect 4',
         p1Name,
         p2Name,
-        board,
         activePlayer,
-        darts,
-        turns,
-        columnTargets,
-        winner,
-        winningLine,
-        justRotated,
-      },
-      updatedAt: Date.now(),
+        currentRound: turns + 1,
+        winner: winner === 1 ? p1Name : winner === 2 ? p2Name : winner === 'draw' ? 'Unentschieden' : undefined,
+        connect4Data: {
+          p1Name,
+          p2Name,
+          board,
+          activePlayer,
+          darts,
+          turns,
+          columnTargets,
+          winner,
+          winningLine,
+          justRotated,
+        },
+        updatedAt: Date.now(),
+      };
+
+      try {
+        if (typeof window !== 'undefined' && 'BroadcastChannel' in window) {
+          const bc = new BroadcastChannel(`lions_board_live_sync_${boardId}`);
+          bc.postMessage(payload);
+          bc.close();
+        }
+        localStorage.setItem(`lions_board_live_sync_${boardId}`, JSON.stringify(payload));
+        fetch('/api/live/board', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload),
+        }).catch(() => {});
+      } catch {}
     };
 
-    try {
-      if (typeof window !== 'undefined' && 'BroadcastChannel' in window) {
-        const bc = new BroadcastChannel(`lions_board_live_sync_${boardId}`);
-        bc.postMessage(payload);
-        bc.close();
-      }
-      localStorage.setItem(`lions_board_live_sync_${boardId}`, JSON.stringify(payload));
-      fetch('/api/live/board', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(payload),
-      }).catch(() => {});
-    } catch {}
+    pushPayload();
+    const interval = setInterval(pushPayload, 10000);
+    return () => clearInterval(interval);
   }, [
     gamePhase,
     boardId,
@@ -460,25 +569,6 @@ export default function Connect4Client({ players: dbPlayers, currentUser }: Conn
     winningLine,
     justRotated,
   ]);
-
-  // 12-Sekunden-Heartbeat während des laufenden Spiels
-  useEffect(() => {
-    if (gamePhase !== 'playing' || winner) return;
-    const interval = setInterval(() => {
-      fetch('/api/live/board', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          boardId,
-          sessionId,
-          gameType: 'connect4',
-          status: 'playing',
-          heartbeat: true,
-        }),
-      }).catch(() => {});
-    }, 12000);
-    return () => clearInterval(interval);
-  }, [gamePhase, boardId, sessionId, winner]);
 
   const turnsUntilRotation = TURNS_PER_ROTATION - (turns % TURNS_PER_ROTATION);
 
@@ -631,59 +721,149 @@ export default function Connect4Client({ players: dbPlayers, currentUser }: Conn
     } catch {}
   };
 
-  const returnToSetup = () => {
-    setSetupP1(p1Name);
-    setSetupP2(p2Name);
-    if (!winner && (turns > 0 || darts > 0)) {
-      setCachedResume({
-        p1Name,
-        p2Name,
-        boardId,
-        board,
-        activePlayer,
-        darts,
-        turns,
-        columnTargets,
-        winner: null,
-        winningLine,
-      });
-    }
-    setGamePhase('setup');
-  };
-
   const winnerName = winner === 1 ? p1Name : winner === 2 ? p2Name : null;
+
+  const renderTabletHeader = (extraClass = '') => (
+    <header className={`tablet-header ${extraClass}`.trim()}>
+      <div className="flex items-center gap-3 min-w-0">
+        <Link
+          href={`/special?board=${boardId}`}
+          className="sgh-icon-btn"
+          aria-label="Zurück zur Event-Arena"
+          title="Zurück zur Event-Arena"
+        >
+          <svg
+            width="18"
+            height="18"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+            aria-hidden="true"
+          >
+            <path d="m15 18-6-6 6-6" />
+          </svg>
+        </Link>
+        <div className="brand">
+          <span className="brand-icon">
+            <span />
+            <span />
+            <span />
+            <span />
+          </span>
+          <div>
+            <strong>DARTS</strong>
+            <span>CONNECT 4</span>
+          </div>
+        </div>
+      </div>
+
+      <div className="ml-auto flex items-center gap-2 flex-wrap">
+        <div className="sgh-monitor-wrap" ref={boardMenuRef}>
+          <button
+            type="button"
+            className="sgh-pill"
+            onClick={() => setBoardMenuOpen((v) => !v)}
+            aria-expanded={boardMenuOpen}
+            title={`Aktives Tablet / Monitor: ${boardDisplayName}`}
+          >
+            <span className="sgh-dot sgh-dot-mint" />
+            <span className="sgh-pill-label">{boardDisplayName}</span>
+            <ChevronDown
+              className={`w-3.5 h-3.5 text-slate-400 transition-transform ${
+                boardMenuOpen ? 'rotate-180' : ''
+              }`}
+            />
+          </button>
+
+          {boardMenuOpen && (
+            <div className="sgh-dropdown" role="dialog" aria-label="Tablet / Monitor Übersicht">
+              <div className="sgh-dropdown-title">
+                {canSelectBoard ? 'Tablet / Monitor wählen' : 'Gekoppeltes Tablet / Monitor'}
+              </div>
+
+              {canSelectBoard ? (
+                <div className="sgh-monitor-grid">
+                  {userPlayer && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        handleSelectBoard(userPlayer.slug);
+                        setBoardMenuOpen(false);
+                      }}
+                      className={`sgh-monitor-opt personal ${
+                        boardId === userPlayer.slug ? 'active' : ''
+                      }`}
+                    >
+                      👤 Mein Monitor ({userPlayer.slug.toUpperCase()})
+                    </button>
+                  )}
+                  {['1', '2', '3', '4', '5'].map((b) => (
+                    <button
+                      key={b}
+                      type="button"
+                      onClick={() => {
+                        handleSelectBoard(b);
+                        setBoardMenuOpen(false);
+                      }}
+                      className={`sgh-monitor-opt ${boardId === b ? 'active' : ''}`}
+                    >
+                      Board {b}
+                    </button>
+                  ))}
+                </div>
+              ) : (
+                <div className="sgh-dropdown-note">
+                  Automatisch gekoppelt mit <strong>{boardDisplayName}</strong>.
+                </div>
+              )}
+
+              <Link
+                href={`/live/${boardId}`}
+                target="_blank"
+                className="sgh-tv-link"
+                onClick={() => setBoardMenuOpen(false)}
+              >
+                <span>TV-Monitor ({boardDisplayName}) öffnen</span>
+                <ExternalLink className="w-3.5 h-3.5" />
+              </Link>
+            </div>
+          )}
+        </div>
+
+        <div
+          className="sgh-pill"
+          title={
+            isAdmin
+              ? `Angemeldet als ${currentUser?.name || 'Admin'} · Admin-Zugang`
+              : `Angemeldet als ${currentUser?.name || 'Spieler'} · Normaler Spieler`
+          }
+        >
+          <span className={`sgh-dot ${isAdmin ? 'sgh-dot-mint' : 'sgh-dot-player'}`} />
+          <span className="sgh-pill-label">{isAdmin ? 'Admin-Zugang' : 'Spieler'}</span>
+        </div>
+
+        <button
+          type="button"
+          className="icon-button"
+          onClick={() => setSoundEnabled((v) => !v)}
+          aria-label="Ton umschalten"
+          title={soundEnabled ? 'Ton aus' : 'Ton an'}
+        >
+          {soundEnabled ? <Volume2 className="w-5 h-5" /> : <VolumeX className="w-5 h-5" />}
+        </button>
+      </div>
+    </header>
+  );
 
   return (
     <div className="connect4-scope">
       <div className="app">
-        <div className="max-w-5xl mx-auto px-2 sm:px-0 mb-4">
-          <SpecialGameHeader
-            title="Darts Connect 4"
-            activeBoard={boardId}
-            onSelectBoard={
-              !sessionBoardNum || currentUser?.role === 'admin' ? handleSelectBoard : undefined
-            }
-            currentUser={currentUser}
-            backHref={`/special?board=${boardId}`}
-            statusChips={[gamePhase === 'playing' ? `Aufnahme ${turns + 1}` : 'Bereit']}
-            rightExtra={
-              gamePhase === 'playing' ? (
-                <button
-                  type="button"
-                  className="sgh-action-btn"
-                  onClick={returnToSetup}
-                  title="Zurück zur Spielpaarung / Neues Spiel"
-                >
-                  <Settings2 className="w-3.5 h-3.5" />
-                  <span>Setup / Neu</span>
-                </button>
-              ) : undefined
-            }
-          />
-        </div>
-
         {gamePhase === 'setup' ? (
-          <section className="max-w-2xl mx-auto px-2 sm:px-4 py-4 sm:py-8 space-y-5">
+          <div className="tablet-preview">
+            <div className="tablet-shell">
+              {renderTabletHeader()}
+              <section className="px-4 sm:px-6 py-5 sm:py-7 space-y-5">
             {/* Wiederherstellungs-Dialog */}
             {cachedResume && (
               <div className="rounded-2xl p-4 sm:p-5 bg-cyan-500/15 border border-cyan-400/50 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
@@ -731,8 +911,9 @@ export default function Connect4Client({ players: dbPlayers, currentUser }: Conn
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div className="space-y-2">
-                  <label className="text-xs font-bold uppercase tracking-wider text-red-400 block">
-                    Spieler 1 (Rot)
+                  <label className="text-xs font-bold uppercase tracking-wider text-red-400 flex items-center gap-2">
+                    <Mark player={1} playerName="Spieler 1" className="!w-6" />
+                    <span>Spieler 1 (Rot · Lions)</span>
                   </label>
                   <input
                     type="text"
@@ -743,8 +924,9 @@ export default function Connect4Client({ players: dbPlayers, currentUser }: Conn
                   />
                 </div>
                 <div className="space-y-2">
-                  <label className="text-xs font-bold uppercase tracking-wider text-yellow-300 block">
-                    Spieler 2 (Gelb)
+                  <label className="text-xs font-bold uppercase tracking-wider text-yellow-300 flex items-center gap-2">
+                    <Mark player={2} playerName="Spieler 2" className="!w-6" />
+                    <span>Spieler 2 (Gelb · Darts Fun Arena)</span>
                   </label>
                   <input
                     type="text"
@@ -796,36 +978,13 @@ export default function Connect4Client({ players: dbPlayers, currentUser }: Conn
                 🟡🔴 Connect-4-Match starten
               </button>
             </div>
-          </section>
+              </section>
+            </div>
+          </div>
         ) : (
           <div className="tablet-preview">
             <main className="tablet-shell">
-              <header className="tablet-header">
-                <div className="brand">
-                  <span className="brand-icon">
-                    <span />
-                    <span />
-                    <span />
-                    <span />
-                  </span>
-                  <div>
-                    <strong>DARTS</strong>
-                    <span>CONNECT 4</span>
-                  </div>
-                </div>
-                <div className="live-pill">
-                  <i /> {boardDisplayName.toUpperCase()} · LIVE
-                </div>
-                <button
-                  type="button"
-                  className="icon-button"
-                  onClick={() => setSoundEnabled((v) => !v)}
-                  aria-label="Ton umschalten"
-                  title={soundEnabled ? 'Ton aus' : 'Ton an'}
-                >
-                  {soundEnabled ? <Volume2 className="w-5 h-5" /> : <VolumeX className="w-5 h-5" />}
-                </button>
-              </header>
+              {renderTabletHeader()}
 
               <section className="player-panel">
                 <div
