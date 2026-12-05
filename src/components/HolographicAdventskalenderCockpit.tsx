@@ -99,10 +99,12 @@ function getSlotToneClass(ev: AdventsDartEvent): string {
 function CurrentTurnRow({
   darts,
   isActive,
+  allDoorsOpen = false,
   activeCurses = [],
 }: {
   darts: AdventsDartEvent[];
   isActive: boolean;
+  allDoorsOpen?: boolean;
   activeCurses?: AdventsCurseType[];
 }) {
   if (activeCurses.includes('skip_round')) {
@@ -141,12 +143,12 @@ function CurrentTurnRow({
           );
         }
 
-        const isCurrent = isActive && idx === darts.length;
+        const isCurrent = isActive && !allDoorsOpen && idx === darts.length;
         return (
           <div key={idx} className={`dart-slot ${isCurrent ? 'current' : ''}`}>
             <span>Dart {idx + 1}</span>
-            <b>{isCurrent ? 'Bereit' : '—'}</b>
-            <small>{isCurrent ? 'Nächster Wurf' : '—'}</small>
+            <b>{allDoorsOpen ? 'Beendet' : isCurrent ? 'Bereit' : '—'}</b>
+            <small>{allDoorsOpen ? 'Alle 24 offen' : isCurrent ? 'Nächster Wurf' : '—'}</small>
           </div>
         );
       })}
@@ -196,6 +198,7 @@ export default function HolographicAdventskalenderCockpit({
   const safeP2 = p2 || p1;
   const openCount = countOpenDoors(doors);
   const totalDoors = doors.length || 24;
+  const allDoorsOpen = openCount >= totalDoors;
 
   const renderPlayerCard = (
     playerNum: 1 | 2,
@@ -217,7 +220,17 @@ export default function HolographicAdventskalenderCockpit({
       >
         <div className="score-card-top">
           <span>{is1vs1 ? `Spieler ${playerNum}` : 'Solo-Modus'}</span>
-          <b>{isWinner ? 'Sieger' : isAct ? 'Am Wurf' : 'Wartet'}</b>
+          <b>
+            {isWinner
+              ? 'Sieger'
+              : allDoorsOpen && !winnerPlayer
+              ? activePlayer === playerNum
+                ? 'Letzter Wurf'
+                : 'Beendet'
+              : isAct
+              ? 'Am Wurf'
+              : 'Wartet'}
+          </b>
         </div>
 
         <h2>{firstName}</h2>
@@ -296,10 +309,15 @@ export default function HolographicAdventskalenderCockpit({
         </div>
 
         <div className="ak-card-throws">
-          <span className="ak-throws-label">Aktuelle Aufnahme</span>
+          <span className="ak-throws-label">
+            {allDoorsOpen && !winnerPlayer && activePlayer === playerNum
+              ? 'Letzte Aufnahme'
+              : 'Aktuelle Aufnahme'}
+          </span>
           <CurrentTurnRow
             darts={state.currentTurnDarts || []}
             isActive={isAct}
+            allDoorsOpen={allDoorsOpen}
             activeCurses={activeCurses}
           />
         </div>
@@ -360,6 +378,16 @@ export default function HolographicAdventskalenderCockpit({
         {renderPlayerCard(1, is1vs1 ? p1Name : activeName || p1Name, p1)}
 
         <section className="tv-calendar" aria-label="Adventskalender-Brett">
+          {allDoorsOpen && !winnerPlayer && lastAction && (
+            <div className="ak-final-throw-bar" role="status">
+              <span className="ak-final-icon">{lastAction.icon}</span>
+              <div className="ak-final-copy">
+                <small>Alle {totalDoors} Türchen offen · Letzter Wurf</small>
+                <strong>{lastAction.headline}</strong>
+                {lastAction.subline && <span>{lastAction.subline}</span>}
+              </div>
+            </div>
+          )}
           <div className="tv-cabinet">
             <div className="door-grid">
               {doors.map((door) => {

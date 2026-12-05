@@ -28,7 +28,7 @@ interface AdventskalenderClientProps {
 type Tone = 'good' | 'jackpot' | 'social' | 'curse' | 'grinch' | 'niete';
 type Curse = AdventsCurseType;
 type Mode = 'duel' | 'solo';
-type Status = 'playing' | 'shootout' | 'finished';
+type Status = 'playing' | 'awaiting_finish' | 'shootout' | 'finished';
 type SoundKind = 'good' | 'jackpot' | 'social' | 'grinch' | 'curse' | 'niete' | 'miss' | 'win';
 
 interface V3Player {
@@ -939,9 +939,23 @@ export default function AdventskalenderClient({
 
   const finalizeIfComplete = (state: V3Session): V3Session => {
     if (state.doors.some((door) => door.openedBy === undefined)) return state;
-    if (state.mode === 'duel' && state.players[0].score === state.players[1].score) {
-      return {
-        ...state,
+    // Nach der letzten (24.) Tür zuerst den letzten Wurf anzeigen, statt sofort zum Gewinnerbildschirm zu wechseln
+    return {
+      ...state,
+      status: 'awaiting_finish',
+      winner: undefined,
+    };
+  };
+
+  const isDuelTie =
+    session.mode === 'duel' && session.players[0].score === session.players[1].score;
+
+  const revealWinnerScreen = () => {
+    if (session.status !== 'awaiting_finish') return;
+    pushHistory();
+    if (isDuelTie) {
+      setSession({
+        ...session,
         status: 'shootout',
         message: 'Goldener Nikolaus-Shootout',
         lastBanner: {
@@ -950,14 +964,15 @@ export default function AdventskalenderClient({
           icon: '🎅',
           headline: 'Gleichstand nach 24 Türchen!',
           subline: 'Goldener Nikolaus-Shootout auf Bullseye',
-          actorPlayer: (state.activePlayer + 1) as 1 | 2,
+          actorPlayer: (session.activePlayer + 1) as 1 | 2,
         },
-      };
+      });
+      return;
     }
-    const winner =
-      state.mode === 'solo' || state.players[0].score > state.players[1].score ? 0 : 1;
+    const winner: 0 | 1 =
+      session.mode === 'solo' || session.players[0].score > session.players[1].score ? 0 : 1;
     playSound('win');
-    return { ...state, status: 'finished', winner };
+    setSession({ ...session, status: 'finished', winner });
   };
 
   const completeDoor = (number: AdventsDoorNumber, base: V3Session) => {
@@ -1284,14 +1299,24 @@ export default function AdventskalenderClient({
             <section className="turn-tracker" aria-label="Aktuelle 3-Dart-Aufnahme">
               <div className="turn-heading">
                 <div>
-                  <small>Aktuelle Aufnahme</small>
+                  <small>
+                    {session.status === 'awaiting_finish'
+                      ? 'Alle 24 Türchen geöffnet · Letzter Wurf'
+                      : 'Aktuelle Aufnahme'}
+                  </small>
                   <strong>
-                    {remainingDarts > 0
+                    {session.status === 'awaiting_finish'
+                      ? `Letzter Wurf von ${active.name} erfasst`
+                      : remainingDarts > 0
                       ? `Noch ${remainingDarts} ${remainingDarts === 1 ? 'Dart' : 'Darts'} für ${active.name}`
                       : `Alle ${activeMaxDarts} Darts geworfen`}
                   </strong>
                 </div>
-                <span>Bis zu {activeMaxDarts} Türchen in dieser Aufnahme</span>
+                <span>
+                  {session.status === 'awaiting_finish'
+                    ? 'Bereit für den Gewinnerbildschirm'
+                    : `Bis zu ${activeMaxDarts} Türchen in dieser Aufnahme`}
+                </span>
               </div>
               <div className="dart-slots">
                 {[0, 1, 2].map((idx) => {
@@ -1314,16 +1339,56 @@ export default function AdventskalenderClient({
                       </div>
                     );
                   }
-                  const isCurrent = idx === session.turnDarts.length;
+                  const isCurrent =
+                    session.status === 'playing' && idx === session.turnDarts.length;
                   return (
                     <div key={idx} className={`dart-slot ${isCurrent ? 'current' : ''}`}>
                       <span>Dart {idx + 1}</span>
-                      <b>{isCurrent ? 'Bereit' : '—'}</b>
-                      <small>{isCurrent ? 'Nächster Wurf' : 'Wartet'}</small>
+                      <b>
+                        {session.status === 'awaiting_finish'
+                          ? 'Beendet'
+                          : isCurrent
+                          ? 'Bereit'
+                          : '—'}
+                      </b>
+                      <small>
+                        {session.status === 'awaiting_finish'
+                          ? 'Alle 24 offen'
+                          : isCurrent
+                          ? 'Nächster Wurf'
+                          : 'Wartet'}
+                      </small>
                     </div>
                   );
                 })}
               </div>
+            </section>
+          )}
+
+          {session.status === 'awaiting_finish' && (
+            <section className="rounded-xl border-2 border-amber-400/75 bg-gradient-to-r from-[#24180d]/95 via-[#18120a]/95 to-[#121a13]/95 p-4 sm:p-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 shadow-2xl">
+              <div className="space-y-1 min-w-0">
+                <div className="text-[11px] font-extrabold uppercase tracking-[0.18em] text-amber-300">
+                  {session.lastBanner?.icon || '🎁'} Alle 24 Türchen offen · Letzter Wurf
+                </div>
+                <div className="text-lg sm:text-xl font-black text-amber-50">
+                  {session.lastBanner?.headline || `Letzter Wurf von ${active.name}`}
+                </div>
+                {session.lastBanner?.subline && (
+                  <p className="text-xs sm:text-sm text-amber-100/85 m-0">
+                    {session.lastBanner.subline}
+                  </p>
+                )}
+              </div>
+              <button
+                type="button"
+                onClick={revealWinnerScreen}
+                className="w-full sm:w-auto min-h-[54px] px-6 rounded-xl bg-gradient-to-r from-amber-400 to-yellow-300 hover:brightness-105 text-slate-950 font-black text-sm uppercase tracking-wider shadow-lg shadow-amber-500/20 shrink-0"
+              >
+                {isDuelTie
+                  ? '🎅 Gleichstand · Shootout starten'
+                  : '🏆 Gewinnerbildschirm anzeigen'}
+              </button>
             </section>
           )}
 
