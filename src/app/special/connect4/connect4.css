@@ -1188,18 +1188,23 @@
 }
 
 .connect4-scope.connect4-monitor-fullscreen .arena-header {
-  height: clamp(42px, 6.8vh, 62px);
-  padding: 0 3.5%;
+  height: clamp(38px, 5.8vh, 56px);
+  padding: 0 3%;
+}
+
+.connect4-scope.connect4-monitor-fullscreen .round-label {
+  color: #cbd5e1;
+  font-size: clamp(10px, 1.5vh, 15px);
 }
 
 .connect4-scope.connect4-monitor-fullscreen .arena-content {
   width: 100%;
   height: 100%;
   min-height: 0;
-  padding: clamp(6px, 1.2vh, 14px) clamp(16px, 2.8vw, 44px);
+  padding: clamp(4px, 0.8vh, 10px) clamp(14px, 2.2vw, 34px);
   display: grid;
-  grid-template-columns: minmax(120px, 1fr) auto minmax(120px, 1fr);
-  gap: clamp(14px, 2vw, 34px);
+  grid-template-columns: minmax(110px, 1fr) auto minmax(110px, 1fr);
+  gap: clamp(12px, 1.8vw, 28px);
   align-items: center;
   justify-items: center;
 }
@@ -1212,46 +1217,51 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: clamp(5px, 0.9vh, 10px);
+  gap: clamp(4px, 0.7vh, 8px);
 }
 
 .connect4-scope.connect4-monitor-fullscreen .next-change {
   margin: 0;
   flex-shrink: 0;
   line-height: 1;
-  font-size: clamp(8px, 1.25vh, 12px);
+  color: #9cb2c0;
+  font-size: clamp(11px, 1.75vh, 17px);
 }
 
 .connect4-scope.connect4-monitor-fullscreen .arena-board .game-grid {
-  --c4-cell: clamp(26px, 8.0vh, 84px);
-  width: clamp(440px, 55vw, 98vh);
+  --c4-cell: clamp(30px, 10.6vh, 114px);
+  width: clamp(500px, 60vw, 116vh);
   grid-template-columns: repeat(7, minmax(0, 1fr));
   column-gap: clamp(8px, 1.15vw, 18px);
-  row-gap: clamp(3px, 0.65vh, 7px);
-  padding: clamp(6px, 0.9vh, 10px) clamp(10px, 1.3vw, 18px) clamp(8px, 1.1vh, 12px);
+  row-gap: clamp(4px, 0.75vh, 8px);
+  padding: clamp(6px, 0.8vh, 10px) clamp(10px, 1.3vw, 18px) clamp(8px, 1vh, 12px);
   justify-items: center;
   align-items: center;
 }
 
 .connect4-scope.connect4-monitor-fullscreen .arena-board .game-grid::before {
-  inset: calc(clamp(28px, 5.6vh, 56px) + clamp(8px, 1.1vh, 12px)) clamp(10px, 1.3vw, 18px) clamp(8px, 1.1vh, 12px);
+  inset: calc(clamp(34px, 7vh, 68px) + clamp(8px, 1vh, 12px)) clamp(10px, 1.3vw, 18px) clamp(8px, 1vh, 12px);
   background: linear-gradient(90deg, transparent calc(100% - 1px), rgba(70, 168, 204, 0.12) calc(100% - 1px));
   background-size: calc(100% / 7) 100%;
 }
 
 .connect4-scope.connect4-monitor-fullscreen .arena-board .column-head {
   width: 100%;
-  height: clamp(28px, 5.6vh, 56px);
+  height: clamp(34px, 7vh, 68px);
   padding: 2px 4px;
 }
 
+.connect4-scope.connect4-monitor-fullscreen .arena-board .column-head .target-kicker {
+  font-size: clamp(8px, 1.1vh, 12px);
+}
+
 .connect4-scope.connect4-monitor-fullscreen .arena-board .column-head strong {
-  font-size: clamp(17px, 3.5vh, 36px);
+  font-size: clamp(20px, 4.4vh, 46px);
   line-height: 0.92;
 }
 
 .connect4-scope.connect4-monitor-fullscreen .arena-board .column-head strong.is-text-target {
-  font-size: clamp(12px, 2.2vh, 24px);
+  font-size: clamp(13px, 2.7vh, 30px);
   line-height: 1;
 }
 
@@ -1271,8 +1281,24 @@
 }
 
 .connect4-scope.connect4-monitor-fullscreen .arena-footer {
-  height: clamp(28px, 4.6vh, 40px);
-  padding: 0 3.5%;
+  height: clamp(36px, 5.6vh, 52px);
+  padding: 0 3%;
+  color: #9fb2bf;
+  font-size: clamp(12px, 1.9vh, 18px);
+  letter-spacing: 0.12em;
+}
+
+.connect4-scope.connect4-monitor-fullscreen .arena-footer p {
+  margin: 0;
+  color: #eef5f9;
+  font-size: clamp(12px, 2.05vh, 19px);
+  font-weight: 800;
+  letter-spacing: 0.08em;
+}
+
+.connect4-scope.connect4-monitor-fullscreen .arena-footer p i {
+  width: clamp(6px, 0.85vh, 9px);
+  height: clamp(6px, 0.85vh, 9px);
 }
 
 .connect4-scope.connect4-monitor-fullscreen .arena-player {
