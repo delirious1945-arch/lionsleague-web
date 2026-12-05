@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { Player } from '@/lib/data';
 import { generateSessionId } from '@/lib/liveSession';
 import SpecialGameHeader from '@/components/SpecialGameHeader';
+import EventRankingButton from '@/components/EventRankingButton';
 import {
   TANNENBAUM_ROWS,
   TannenbaumBallNumber,
@@ -1637,6 +1638,16 @@ export default function TannenbaumClient({
               Zurück zum Setup
             </button>
           </div>
+          <EventRankingButton
+            sessionId={gameSessionId}
+            gameType="tannenbaum"
+            gameTitle="Lions Tannenbaum"
+            boardId={activeBoard}
+            participants={gameMode === '1vs1' ? [p1Name, p2Name] : [p1Name]}
+            winners={[winnerPlayer === 1 ? p1Name : p2Name]}
+            isTeamGame={false}
+            summary={`Runde ${roundNumber} · ${winLit}/${requiredToWin} Lichter`}
+          />
         </div>
       )}
 

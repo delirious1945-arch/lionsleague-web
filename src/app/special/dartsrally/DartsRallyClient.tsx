@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { ArrowLeft, RotateCcw, Tv, ExternalLink } from 'lucide-react';
 import { Player } from '@/lib/data';
 import { UserSession } from '@/app/actions';
+import EventRankingButton from '@/components/EventRankingButton';
 import {
   RALLY_ITEM_META,
   RALLY_ITEM_OPTIONS,
@@ -1269,6 +1270,20 @@ export default function DartsRallyClient({
                         Zum Setup
                       </button>
                     </div>
+                    <EventRankingButton
+                      sessionId={rally.sessionId}
+                      gameType="dartsrally"
+                      gameTitle={`Darts Rally (${rally.targetDistance.toLocaleString('de-DE')} Pkt)`}
+                      boardId={rally.boardId}
+                      participants={[...rally.team1.members, ...rally.team2.members]}
+                      winners={
+                        rally.winnerTeam === 1 ? rally.team1.members : rally.team2.members
+                      }
+                      isTeamGame={
+                        rally.team1.members.length > 1 || rally.team2.members.length > 1
+                      }
+                      summary={`${rally.team1.teamName} ${rally.team1.score} : ${rally.team2.score} ${rally.team2.teamName}`}
+                    />
                   </div>
                 </div>
               )}

@@ -21,6 +21,7 @@ import {
   isValidBoardId,
 } from '@/lib/playerSlugs';
 import { parseConnect4Target } from '@/components/HolographicConnect4Cockpit';
+import EventRankingButton from '@/components/EventRankingButton';
 import '@/components/SpecialGameHeader.css';
 import './connect4.css';
 
@@ -1152,6 +1153,16 @@ export default function Connect4Client({ players: dbPlayers, currentUser }: Conn
                       🔄 Revanche starten
                     </button>
                   </div>
+                  <EventRankingButton
+                    sessionId={sessionId}
+                    gameType="connect4"
+                    gameTitle="Darts Connect 4"
+                    boardId={boardId}
+                    participants={[p1Name, p2Name]}
+                    winners={winner === 1 ? [p1Name] : winner === 2 ? [p2Name] : []}
+                    isTeamGame={false}
+                    summary={`4 in einer Reihe in Aufnahme ${turns + 1}`}
+                  />
                 </div>
               )}
 

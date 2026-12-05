@@ -4,6 +4,7 @@ import React, { useState, useEffect, useRef, useCallback } from 'react';
 import Link from 'next/link';
 import { Player } from '@/lib/data';
 import { generateSessionId } from '@/lib/liveSession';
+import EventRankingButton from '@/components/EventRankingButton';
 import {
   GOLF_BOT_CONFIGS,
   GolfBotDifficulty,
@@ -1637,6 +1638,24 @@ export default function DartsGolfClient({
               Zurück zum Setup
             </button>
           </div>
+          <EventRankingButton
+            sessionId={gameSessionId}
+            gameType="dartsgolf"
+            gameTitle={`Lions Darts-Golf (${holes.length} Holes)`}
+            boardId={activeBoard}
+            participants={
+              gameMode === '1vsComputer' ? [p1Name] : [p1Name, effectiveP2Name]
+            }
+            winners={
+              winnerPlayer === 1
+                ? [p1Name]
+                : winnerPlayer === 2
+                ? [effectiveP2Name]
+                : []
+            }
+            isTeamGame={false}
+            summary={`${p1Name}: ${p1State.totalStrokes} (${formatToPar(p1State.scoreToPar)}) vs ${effectiveP2Name}: ${p2State.totalStrokes} (${formatToPar(p2State.scoreToPar)})`}
+          />
         </div>
       )}
 

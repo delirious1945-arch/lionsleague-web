@@ -11,6 +11,7 @@ import {
   isValidBoardId,
 } from '@/lib/playerSlugs';
 import SpecialGameHeader from '@/components/SpecialGameHeader';
+import EventRankingButton from '@/components/EventRankingButton';
 import './cricket.css';
 
 export type CricketSegment = '20' | '19' | '18' | '17' | '16' | '15' | 'bull';
@@ -902,6 +903,16 @@ export default function CricketClient({ players: dbPlayers, currentUser }: Crick
                     🔄 Revanche starten
                   </button>
                 </div>
+                <EventRankingButton
+                  sessionId={sessionId}
+                  gameType="cricket"
+                  gameTitle={`Darts Cricket (${modeLabel})`}
+                  boardId={boardId}
+                  participants={[players[0].name, players[1].name]}
+                  winners={[players[winner - 1].name]}
+                  isTeamGame={false}
+                  summary={`${players[0].score} : ${players[1].score} Pkt · Runde ${round}`}
+                />
               </div>
             )}
 

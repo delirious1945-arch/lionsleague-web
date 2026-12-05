@@ -149,6 +149,15 @@ export default function SpecialHubClient({
             {menuOpen && (
               <nav className="menu" aria-label="Hauptmenü">
                 <Link
+                  href="/weihnachtsfeier"
+                  className="menu-item"
+                  onClick={() => setMenuOpen(false)}
+                >
+                  <span>🏆 Weihnachts-Ranking</span>
+                  <small>11.12. · Live</small>
+                </Link>
+
+                <Link
                   href={`/board/${activeBoard}`}
                   target="_blank"
                   className="menu-item"

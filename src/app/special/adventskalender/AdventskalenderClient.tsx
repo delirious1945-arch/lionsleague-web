@@ -6,6 +6,7 @@ import { ArrowLeft, Volume2, VolumeX } from 'lucide-react';
 import { Player } from '@/lib/data';
 import { generateSessionId } from '@/lib/liveSession';
 import SpecialGameHeader from '@/components/SpecialGameHeader';
+import EventRankingButton from '@/components/EventRankingButton';
 import AdventsItemIcon from './AdventsItemIcon';
 import {
   AdventsCurseType,
@@ -1511,6 +1512,20 @@ export default function AdventskalenderClient({
           <span>
             {session.players[session.winner].score} Punkte · gewinnt den verflixten Adventskalender
           </span>
+          <EventRankingButton
+            sessionId={session.sessionId || `adventskalender-${session.round}`}
+            gameType="adventskalender"
+            gameTitle="Der verflixte Adventskalender"
+            boardId={activeBoard}
+            participants={
+              session.mode === 'duel'
+                ? [session.players[0].name, session.players[1].name]
+                : [session.players[0].name]
+            }
+            winners={[session.players[session.winner].name]}
+            isTeamGame={false}
+            summary={`${session.players[0].score} : ${session.players[1].score} Pkt`}
+          />
           <button type="button" onClick={() => setSetupOpen(true)}>
             Neues Spiel
           </button>
